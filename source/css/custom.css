@@ -193,3 +193,27 @@ figure.highlight {
   padding-bottom: 0;
 }
 
+/* ===========================================================
+   装备页：产品照铺满卡片顶部图区
+   主题默认 object-fit: contain + width 260px，是给透明底线稿
+   图标准备的。照片按 contain 放进窄卡片会在左右留下大片空白，
+   这里对 data-lazy-src 指向 /photo/ 的图改成 cover，
+   线稿 SVG 不受影响，随时可以换回去。 */
+#equipment .equipment-item-content-item-cover {
+  overflow: hidden;
+}
+#equipment img.equipment-item-content-item-image[data-lazy-src*='/photo/'] {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform .45s ease;
+}
+#equipment .equipment-item-content-item:hover img.equipment-item-content-item-image[data-lazy-src*='/photo/'] {
+  transform: scale(1.05);
+}
+/* 深色模式下照片的浅灰背景会亮成一块，压亮度降饱和让它融进卡片 */
+[data-theme='dark'] #equipment img.equipment-item-content-item-image[data-lazy-src*='/photo/'] {
+  filter: brightness(.78) saturate(.94);
+}
+
