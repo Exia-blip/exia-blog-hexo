@@ -1,7 +1,22 @@
-# 友情链接
-# 页面：/link/ （source/link/index.md，type: link）
-# flink_style: anzhiyu 走安知鱼卡片样式；需要别的样式见主题文档
-# 下面是示例条目，换成你自己的友链即可，删空也不会报错
+# 友情链接数据（页面：/link/，模板 source/link/index.md，type: link）
+#
+# 字段说明（改这里就够，不用动主题）：
+#   class_name    必填  分组名
+#   class_desc    可选  分组描述
+#   flink_style   必填  anzhiyu | flexcard | telescopic
+#                       anzhiyu    小卡片网格，10 条以内最合适
+#                       flexcard   大卡片带站点截图，需要 siteshot，条数太少会大片留白
+#                       telescopic 折叠展开，条数多时用它
+#   link_list     必填
+#     name        必填  站点名
+#     link        必填  站点地址
+#     avatar      必填  头像（本地路径或完整 URL）
+#     descr       必填  一句话描述
+#     siteshot    可选  站点截图，flexcard / telescopic 用
+#     tag / color 可选  左上角标签，color 支持 vip / speed / #646cff
+#     recommend   可选  true 等价于 tag: 荐
+#
+# 新增分组直接往下追加一段，保持缩进即可。
 
 - class_name: 常逛
   class_desc: 一些长期在看的站点
@@ -9,23 +24,15 @@
   link_list:
     - name: Hexo
       link: https://hexo.io/
-      avatar: /img/avatar.jpg
+      avatar: /img/links/hexo.png
       descr: 快速、简洁且高效的博客框架
-      recommend: true
-    - name: AnZhiYu
+      tag: 框架
+    - name: 安知鱼
       link: https://docs.anheyu.com/
-      avatar: /img/avatar.jpg
-      descr: 安知鱼主题官方文档
+      avatar: /img/links/anzhiyu.png
+      descr: 本站所用主题的官方文档
       recommend: true
     - name: Cloudflare Pages
       link: https://pages.cloudflare.com/
-      avatar: /img/avatar.jpg
-      descr: 免费的前端托管平台
-- class_name: 示例分组
-  class_desc: 换成你自己的站点
-  flink_style: anzhiyu
-  link_list:
-    - name: 待补充
-      link: /
-      avatar: /img/avatar.jpg
-      descr: 这一栏是占位，编辑 source/_data/link.yml 替换
+      avatar: /img/links/cfpages.png
+      descr: 免费的前端托管与边缘网络

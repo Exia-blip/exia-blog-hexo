@@ -161,3 +161,35 @@ figure.highlight {
   max-height: 2.8em;
   overflow: hidden;
 }
+
+/* ---------- 友链卡片 ----------
+   主题按 20%（五列）设计，那是给全宽容器的。
+   本站正文区约 780px，五列会把单卡压到 144px，
+   减去 60px 头像和边距后名字只剩 40 多像素，
+   「Cloudflare Pages」直接变成「Cloudf...」。
+   改成三列，单卡约 248px，名字和两行描述都放得下。
+   小屏规则交给主题自带（≤1200 两列、≤600 一列，带 !important）。 */
+#article-container .anzhiyu-flink-list .flink-list-item {
+  width: calc(33.333% - 12px);
+}
+/* 卡片和下面的正文之间留一口气，不然「本站信息」会紧贴卡片底边 */
+#article-container .anzhiyu-flink-list {
+  margin-bottom: 1.2rem;
+}
+/* 友链页的「本站信息」表：手机宽度下第一列会被挤成竖排单字
+   （名 / 称 各一行），固定列宽并禁止换行。
+   注意 body 的 data-type 固定是 anzhiyu，不能拿 link 当选择器。 */
+#article-container .flink table th:first-child,
+#article-container .flink table td:first-child {
+  width: 4.8em;
+  white-space: nowrap;
+}
+/* 名字和描述各留一点余量，避免贴边 */
+#article-container .anzhiyu-flink-list .flink-item-name {
+  font-size: 1.05rem;
+  max-width: 100%;
+}
+#article-container .anzhiyu-flink-list .flink-item-desc {
+  padding-bottom: 0;
+}
+
