@@ -46,36 +46,50 @@ source/css/custom.css    自定义样式（覆盖主题）
 
 ## 部署
 
-### 方式 A：Cloudflare Pages 对接 GitHub（推荐，一次配置长期自动）
+### 方式 A：本地一条命令发布（现在用的就是这个）
 
-1. 把仓库推到 GitHub。
-2. Cloudflare Dashboard → Workers & Pages → Create → Pages → Connect to Git → 选仓库。
-3. 构建设置：
-   - Framework preset：`None`
-   - Build command：`npm ci && npx hexo generate`
-   - Build output directory：`public`
-   - 环境变量：`NODE_VERSION=22`
-4. 保存部署。之后每次 `git push` 到 `main` 都会自动构建发布。
+```bash
+npm run deploy
+```
 
-### 方式 B：GitHub Actions 直接推（仓库里已配好）
+等价于 `hexo clean && hexo generate && npx wrangler pages deploy public --project-name=exia-blog --branch=main`，推到现有的 `exia-blog` 项目。需要本机 `npx wrangler login` 过一次（已登录）。
 
-`.github/workflows/deploy.yml` 会在 push 到 `main` 时构建并 `wrangler pages deploy`。
+### 方式 B：GitHub Actions 自动推（推荐，一次配置长期自动）
 
-需要在 GitHub 仓库 Secrets 里加两项：
+`.github/workflows/deploy.yml` 会在 push 到 `main` 时构建并 `wrangler pages deploy` 到 `exia-blog`。
+
+**注意：现有的 `exia-blog` 是 Direct Upload 项目，Cloudflare 不允许改成 Git 集成。**
+所以想用 Dashboard 的「Connect to Git」，必须新建一个项目（名字不能重复，比如 `exia-blog-git`），
+新建后站点域名会变成 `<新名字>.pages.dev`，记得同步改 `_config.yml` 的 `url`。
+
+走 Actions 就不用新建项目，推到同一个 `exia-blog` 即可。需要在 GitHub 仓库 Secrets 加两项：
 
 | Secret | 取值 |
 | --- | --- |
-| `CLOUDFLARE_API_TOKEN` | Cloudflare → My Profile → API Tokens，权限 `Cloudflare Pages:Edit` |
-| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare Dashboard 右侧 Account ID |
+| `CLOUDFLARE_API_TOKEN` | My Profile → API Tokens → Create Token → Custom token，权限 `Account` / `Cloudflare Pages` / `Edit` |
+| `CLOUDFLARE_ACCOUNT_ID` | Workers & Pages 概览页右侧的 Account ID |
 
-两种方式选一个即可，不要同时开，否则每次 push 会重复部署。
+两种方式选一个即可，不要同时开，否则每次 push 会重复部署两次。
 
-### 方式 C：本地手动发布
+### 方式 C：如果一定要 Git 集成（Dashboard 全自动构建）
 
-```bash
-npm run build
-npx wrangler pages deploy public --project-name=exia-blog --branch=main
-```
+1. 仓库先推到 GitHub。
+2. Workers & Pages → Create application → Pages → Connect to Git → 授权 GitHub，**只勾这一个仓库**。
+3. 填项目名（不能是 `exia-blog`，会重名）→ 构建设置：
+
+   | 字段 | 值 |
+   | --- | --- |
+   | Framework preset | `None` |
+   | Build command | `npm ci && npx hexo generate` |
+   | Build output directory | `public` |
+   | Root directory | 留空 |
+
+4. Node 版本不用管：v3 构建镜像默认就是 Node 22，仓库根目录的 `.node-version`（内容 `22`）也会被自动读取。**不需要**再设 `NODE_VERSION`。
+5. 删掉或停用 `.github/workflows/deploy.yml`，避免和 Git 集成重复部署。
+
+### 关于 Node 版本（补充）
+
+Cloudflare Pages v3 构建镜像预装 Node **22.23.4**，优先级：`NODE_VERSION` 环境变量 > 仓库里的 `.node-version` / `.nvmrc` > 默认版本。根目录已有 `.node-version`，什么都不用配。
 
 ---
 
