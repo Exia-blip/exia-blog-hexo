@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" width="240" height="160" fill="none">
+  <defs>
+    <linearGradient id="c1" x1="60" y1="30" x2="180" y2="130" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#5B7CFA"/><stop offset="1" stop-color="#2F49E0"/>
+    </linearGradient>
+  </defs>
+  <!-- 引脚 -->
+  <g stroke="#B7C0DA" stroke-width="3" stroke-linecap="round">
+    <path d="M70 34v-9M90 34v-9M110 34v-9M130 34v-9M150 34v-9M170 34v-9"/>
+    <path d="M70 126v9M90 126v9M110 126v9M130 126v9M150 126v9M170 126v9"/>
+    <path d="M66 50h-9M66 70h-9M66 90h-9M66 110h-9"/>
+    <path d="M174 50h9M174 70h9M174 90h9M174 110h9"/>
+  </g>
+  <!-- 芯片本体 -->
+  <rect x="62" y="30" width="116" height="100" rx="10" fill="url(#c1)"/>
+  <rect x="62" y="30" width="116" height="100" rx="10" stroke="#2A3FB8" stroke-width="2" opacity=".5"/>
+  <!-- 内框 -->
+  <rect x="82" y="50" width="76" height="60" rx="4" fill="none" stroke="#DCE4FF" stroke-width="2" opacity=".75"/>
+  <!-- 核心 -->
+  <rect x="94" y="62" width="52" height="36" rx="3" fill="#1F31A8" opacity=".55"/>
+  <path d="M100 74h40M100 86h28" stroke="#9FB2FF" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

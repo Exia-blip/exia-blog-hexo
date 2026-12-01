@@ -14,7 +14,11 @@ const lazyload = htmlContent => {
     ? urlFor(hexo.theme.config.lazyload.placeholder)
     : "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
   return htmlContent.replace(
-    /(<img(?!.class[\t]*=[\t]*['"].*?nolazyload.*?['"]).*? src=)/gi,
+    // 注意 [^>]*? 不能写成 .*? ：后者会跨标签匹配，一旦页面上出现
+    // 只带 data-lazy-src、没有 src 的 <img>（如装备页卡片），正则就会
+    // 从那个 img 一路吞到后面第一个 " src="，把 <script src="..."> 也
+    // 改成懒加载图片，导致全站 JS 直接失效。
+    /(<img(?!.class[\t]*=[\t]*['"].*?nolazyload.*?['"])[^>]*? src=)/gi,
     `$1 "${bg}" onerror="this.onerror=null,this.src=&quot;${error_img}&quot;" data-lazy-src=`
   );
 }

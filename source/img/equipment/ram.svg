@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" width="240" height="160" fill="none">
+  <defs>
+    <linearGradient id="r1" x1="30" y1="40" x2="210" y2="120" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#5B7CFA"/><stop offset="1" stop-color="#2B3ECC"/>
+    </linearGradient>
+  </defs>
+  <!-- 上面一条 -->
+  <g transform="translate(0,6)">
+    <rect x="26" y="34" width="188" height="40" rx="6" fill="url(#r1)" transform="skewX(-12)"/>
+    <rect x="26" y="34" width="188" height="40" rx="6" fill="none" stroke="#2436B0" stroke-width="1.5" transform="skewX(-12)" opacity=".55"/>
+    <!-- 马甲纹路 -->
+    <g stroke="#DCE4FF" stroke-width="2" opacity=".5" transform="skewX(-12)">
+      <path d="M52 40v28M64 40v28M76 40v28M88 40v28M100 40v28M112 40v28M124 40v28M136 40v28M148 40v28M160 40v28M172 40v28M184 40v28"/>
+    </g>
+    <!-- 金手指 -->
+    <g fill="#F2C46B" transform="skewX(-12)">
+      <rect x="40" y="74" width="10" height="6" rx="1"/>
+      <rect x="56" y="74" width="10" height="6" rx="1"/>
+      <rect x="72" y="74" width="10" height="6" rx="1"/>
+      <rect x="88" y="74" width="10" height="6" rx="1"/>
+      <rect x="104" y="74" width="10" height="6" rx="1"/>
+      <rect x="120" y="74" width="10" height="6" rx="1"/>
+      <rect x="136" y="74" width="10" height="6" rx="1"/>
+      <rect x="152" y="74" width="10" height="6" rx="1"/>
+      <rect x="168" y="74" width="10" height="6" rx="1"/>
+      <rect x="184" y="74" width="10" height="6" rx="1"/>
+    </g>
+  </g>
+  <!-- 下面一条（错开） -->
+  <g transform="translate(0,54)">
+    <rect x="26" y="34" width="188" height="40" rx="6" fill="url(#r1)" transform="skewX(-12)" opacity=".82"/>
+    <g stroke="#DCE4FF" stroke-width="2" opacity=".4" transform="skewX(-12)">
+      <path d="M52 40v28M64 40v28M76 40v28M88 40v28M100 40v28M112 40v28M124 40v28M136 40v28M148 40v28M160 40v28M172 40v28M184 40v28"/>
+    </g>
+    <g fill="#F2C46B" opacity=".85" transform="skewX(-12)">
+      <rect x="40" y="74" width="10" height="6" rx="1"/>
+      <rect x="56" y="74" width="10" height="6" rx="1"/>
+      <rect x="72" y="74" width="10" height="6" rx="1"/>
+      <rect x="88" y="74" width="10" height="6" rx="1"/>
+      <rect x="104" y="74" width="10" height="6" rx="1"/>
+      <rect x="120" y="74" width="10" height="6" rx="1"/>
+      <rect x="136" y="74" width="10" height="6" rx="1"/>
+      <rect x="152" y="74" width="10" height="6" rx="1"/>
+      <rect x="168" y="74" width="10" height="6" rx="1"/>
+      <rect x="184" y="74" width="10" height="6" rx="1"/>
+    </g>
+  </g>
+</svg>

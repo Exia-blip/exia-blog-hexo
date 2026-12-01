@@ -1,0 +1,45 @@
+# 我的装备数据（页面：/equipment/，模板 source/equipment/index.md，type: equipment）
+#
+# 字段结构：
+#   class_name       分组大标题
+#   description      大标题下面那行副标题
+#   tip              副标题下面小字
+#   top_background   顶部大卡片背景图（横图，object-fit: cover）
+#   good_things[]
+#     title          小标题
+#     description    小标题说明
+#     equipment_list[]
+#       name / specification / description / image / link
+#       image 建议透明底产品图，容器 200px 高、object-fit: contain
+#       link 以 http(s) 开头显示「详情」，否则显示「查看文章」（可填站内路径）
+#
+# 新增装备：在 equipment_list 下面按同样缩进追加一段即可。
+
+- class_name: 桌面主机
+  description: 这台机器的几个关键选择
+  tip: 跑分好看和跑得稳，是两件不同的事
+  top_background: /img/banner.jpg
+  good_things:
+    - title: 核心硬件
+      description: 主板、处理器、内存、系统盘
+      equipment_list:
+        - name: Intel Core i9-13900K
+          specification: 8P + 16E / 24 核 32 线程
+          description: Raptor Lake 的顶配，8 个性能核扛前台、16 个能效核扛后台编译和虚拟机。代价是发热和功耗都不客气，散热和供电不能省。
+          image: /img/equipment/cpu.svg
+          link: https://www.intel.cn/content/www/cn/zh/products/sku/230496/intel-core-i913900k-processor-36m-cache-up-to-5-80-ghz/specifications.html
+        - name: MSI Z790 MPower
+          specification: LGA1700 / 双 DIMM
+          description: 只有两条内存插槽，为的就是 1DPC 的高频稳定性。想要 DDR5 冲高频，槽越少越好走线，这块板就是按这个思路做的。
+          image: /img/equipment/motherboard.svg
+          link: https://www.msi.cn/Motherboard/Z790-MPOWER
+        - name: G.Skill Trident Z5 DDR5-7600 C36
+          specification: 16G × 2 / 海力士 A-die
+          description: XMP 标称 7600 C36，实际直接开 7600 并不稳。最后落在 7200 C34 日常跑，内存测试的通过率反而更高。
+          image: /img/equipment/ram.svg
+          link: /posts/6ebd4c6e/
+        - name: NVMe Gen4 固态
+          specification: Gen4 / 系统盘
+          description: 系统、编译缓存、虚拟机镜像全放这块。Gen4 的随机读写对日常体感影响最大，容量反而是次要的。
+          image: /img/equipment/ssd.svg
+          link: /posts/6ebd4c6e/

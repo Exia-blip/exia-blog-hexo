@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" width="240" height="160" fill="none">
+  <defs>
+    <linearGradient id="m1" x1="40" y1="20" x2="200" y2="140" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2E3B57"/><stop offset="1" stop-color="#161C2B"/>
+    </linearGradient>
+  </defs>
+  <!-- 板身 -->
+  <rect x="34" y="22" width="172" height="116" rx="8" fill="url(#m1)"/>
+  <rect x="34" y="22" width="172" height="116" rx="8" stroke="#3F4F72" stroke-width="1.5"/>
+  <!-- CPU 插槽 -->
+  <rect x="52" y="40" width="58" height="52" rx="4" fill="none" stroke="#7C90C4" stroke-width="2"/>
+  <rect x="62" y="50" width="38" height="32" rx="2" fill="#425AEF" opacity=".55"/>
+  <!-- 内存插槽 -->
+  <g stroke="#9FB0D6" stroke-width="3" stroke-linecap="round">
+    <path d="M126 44h64M126 56h64M126 68h64M126 80h64"/>
+  </g>
+  <!-- PCIe -->
+  <g stroke="#7C90C4" stroke-width="4" stroke-linecap="round">
+    <path d="M52 108h104"/>
+    <path d="M52 124h64"/>
+  </g>
+  <!-- 芯片组散热 -->
+  <rect x="168" y="98" width="26" height="26" rx="4" fill="#425AEF" opacity=".45"/>
+  <!-- 供电散热 -->
+  <rect x="116" y="30" width="6" height="34" rx="3" fill="#5B7CFA" opacity=".35"/>
+</svg>
