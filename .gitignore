@@ -11,3 +11,6 @@ _multiconfig.yml
 .tmp/
 .chrome-profile/
 chrome-profile/
+
+# 本地 agent 工作数据，不进公开仓库
+.workbuddy/
