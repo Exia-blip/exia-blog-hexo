@@ -1297,6 +1297,10 @@ CDN:
     # 音乐接口：api.injahow.cn（腾讯云北京，国内直连、CORS 全开、音频 302 到 126.net 源站）
     # 挂了可换：https://api.moeyao.cn/meting/?server=:server&type=:type&id=:id
     meting_api: https://api.injahow.cn/meting/?server=:server&type=:type&id=:id&r=:r
+    # Waline 客户端三件套也本地化（@waline/client 3.8.0），国内不用等 cbd
+    waline_js: /js/waline.js
+    waline_css: /css/waline.css
+    waline_meta_css: /css/waline-meta.css
     # main_css:
     # main:
     # utils:
