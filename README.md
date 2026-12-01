@@ -67,6 +67,14 @@ git clone --depth 1 -b 1.7.2 https://github.com/anzhiyu-c/hexo-theme-anzhiyu.git
 | PWA / Service Worker | `pwa.enable` + `hexo-offline.config.cjs` | 图标在 `source/img/siteicon/`，HTML 走 network-first 不会看到旧页面 |
 | 文章 AI 摘要 | `post_head_ai_description.mode: local` | local 模式是**自己写摘要**，不是真调模型，见下 |
 | 音乐球 | `nav_music.enable` + `CDN.option.meting_api` | 接口 `api.injahow.cn`（腾讯云北京），歌单 `8152976493`；APlayer/Meting 已本地化到 `source/js`、`source/css` |
+| 顶栏应用列表 | `nav.enable` + `nav.menu` | 站名左边九宫格，分「本站 / 订阅」两组，图标在 `source/img/nav/` |
+| 欢迎语弹窗 | `greetingBox.enable` + 全天候 `list` | 0–23 点全覆盖，缺段会顶出小白条 |
+| 标签卖萌 | `diytitle.enable` | 切走标签页改标题文案 |
+| 深色模式粒子 | `universe.enable` | 仅暗色下 canvas 粒子 |
+| 文章顶部波浪 | `dynamicEffect.postTopWave` | |
+| 双栏文章 | `article_double_row: true` | |
+| 分享按钮 | `sharejs.enable` | 文章底部 + ptool |
+| 无障碍快捷键 | `accesskey.enable` | 首页 `shift + ?` |
 
 **需要你补凭据才能开**
 
@@ -79,6 +87,19 @@ git clone --depth 1 -b 1.7.2 https://github.com/anzhiyu-c/hexo-theme-anzhiyu.git
 | Google AdSense | `client` 发布商 ID |
 | 聊天（Chatra / Tidio / Crisp） | 各自的站点 key |
 | Tianli GPT 真 AI 摘要 | 付费 key；不用的话 `mode: local` 自己写摘要即可 |
+| 打赏二维码 `reward` | 自己的收款码图片，放 `source/img/` 后改 `QR_code` 路径 |
+| 51.LA 统计 / 灵雀监控 | `ck`、`LingQueMonitorID`，且要在 51.LA 后台开数据挂件 |
+| Umami 统计 | 自建实例 + `websiteId` + API token |
+| 留言弹幕 `comment_barrage_config` | 需要 Twikoo 的 accessToken 和博主邮箱 md5 |
+| 网站验证 `site_verification` | Google / 百度 / Bing 的验证码，占位代码已注释掉，不会输出假 meta |
+
+**看过后没开的**
+
+| 功能 | 为什么 |
+| --- | --- |
+| 气泡升起 `bubble` | 它从 `npm.elemecdn.com` 拉 `bubble.js`（国内 CDN 挂了就整页发灰），且实测会把整页压成半透明 |
+| 友链顶部 banner `linkPageTop` | 默认 76% 高度，友链不到二十个时下半截全空，比原来难看 |
+| 缩略图后缀 `pageThumbnailSuffix` | 本站图片本地托管，没有图片处理服务，加后缀直接 404 |
 
 **AI 摘要的 local 模式怎么用**
 

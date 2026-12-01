@@ -15,10 +15,29 @@ menu:
 
 # nav相关配置
 nav:
-  enable: false
+  enable: true # 顶栏站名左侧的应用列表（九宫格按钮）
   travelling: false
   clock: false
-  menu: []
+  menu:
+    - title: 本站
+      item:
+        - name: 归档
+          link: /archives/
+          icon: /img/nav/archive.svg
+        - name: 相册
+          link: /album/
+          icon: /img/nav/album.svg
+        - name: 友链
+          link: /link/
+          icon: /img/nav/link.svg
+        - name: 关于
+          link: /about/
+          icon: /img/nav/user.svg
+    - title: 订阅
+      item:
+        - name: RSS
+          link: /atom.xml
+          icon: /img/nav/rss.svg
 
 # mourn （哀悼日，指定日期网站简单变灰，不包括滚动条）
 # 注意： 仅网站首页变灰，其他页面正常显示
@@ -583,13 +602,15 @@ google_adsense:
 # Verification (站长验证)
 # --------------------------------------
 
+# 网站验证（Google / 百度 / Bing）。填了真实验证码再取消注释，
+# 留着 content: xxx 会往每个页面塞一段无效 meta。
 site_verification:
-  - name: google-site-verification
-    content: xxx
-  - name: baidu-site-verification
-    content: code-xxx
-  - name: msvalidate.01
-    content: xxx
+  # - name: google-site-verification
+  #   content: 你的 google 验证码
+  # - name: baidu-site-verification
+  #   content: code-你的百度验证码
+  # - name: msvalidate.01
+  #   content: 你的 bing 验证码
 
 # Beautify/Effect (美化/效果)
 # --------------------------------------
@@ -1148,33 +1169,31 @@ ptool:
 
 # 欢迎语配置
 greetingBox:
-  enable: false #开启后必须配置下面的list对应的时间段，不然会出现小白条
+  enable: true
   default: 晚上好👋
+  # 时间段要 0~24 全覆盖，缺段会顶出一条小白条
   list:
-    # - greeting: 晚安😴
-    #   startTime: 0
-    #   endTime: 5
-    # - greeting: 早上好鸭👋, 祝你一天好心情！
-    #   startTime: 6
-    #   endTime: 9
-    # - greeting: 上午好👋, 状态很好，鼓励一下～
-    #   startTime: 10
-    #   endTime: 10
-    # - greeting: 11点多啦, 在坚持一下就吃饭啦～
-    #   startTime: 11
-    #   endTime: 11
-    # - greeting: 午安👋, 宝贝
-    #   startTime: 12
-    #   endTime: 14
-    # - greeting: 🌈充实的一天辛苦啦！
-    #   startTime: 14
-    #   endTime: 18
-    # - greeting: 19点喽, 奖励一顿丰盛的大餐吧🍔。
-    #   startTime: 19
-    #   endTime: 19
-    # - greeting: 晚上好👋, 在属于自己的时间好好放松😌~
-    #   startTime: 20
-    #   endTime: 24
+    - greeting: 夜深了，早点睡呀😴
+      startTime: 0
+      endTime: 4
+    - greeting: 早上好鸭👋, 祝你一天好心情！
+      startTime: 5
+      endTime: 8
+    - greeting: 上午好👋, 状态很好，鼓励一下～
+      startTime: 9
+      endTime: 11
+    - greeting: 午安👋, 记得吃饭
+      startTime: 12
+      endTime: 13
+    - greeting: 下午好，来杯咖啡吧☕
+      startTime: 14
+      endTime: 17
+    - greeting: 🌈充实的一天辛苦啦！
+      startTime: 18
+      endTime: 19
+    - greeting: 晚上好👋, 在属于自己的时间好好放松😌~
+      startTime: 20
+      endTime: 23
 
 # 文章顶部ai摘要
 post_head_ai_description:
@@ -1199,6 +1218,8 @@ accesskey:
   enable: true
 
 # 友情链接顶部相关配置
+# 开了会在友链页顶上加一块 76% 高的 banner（滚动的友链头像），友链少于二十个时
+# 下半截基本是空白，反而难看；等友链攒多了再改成 true。
 linkPageTop:
   enable: false
   title: 与数百名博主无限进步
@@ -1206,6 +1227,7 @@ linkPageTop:
   addFriendPlaceholder: "昵称（请勿包含博客等字样）：\n网站地址（要求博客地址，请勿提交个人主页）：\n头像图片url（请提供尽可能清晰的图片，我会上传到我自己的图床）：\n描述：\n站点截图（可选）：\n"
 
 # 缩略图后缀 archive/tag/category 页面单独开启后缀
+# 本站图片全部本地托管，没有图片处理服务，加后缀会 404，保持留空
 pageThumbnailSuffix: ""
 
 # 隐私协议弹窗
