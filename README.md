@@ -8,23 +8,27 @@ Hexo 8 + [安知鱼 AnZhiYu](https://github.com/anzhiyu-c/hexo-theme-anzhiyu) 1.
 
 ## 主题版本说明
 
-npm 上的 `hexo-theme-anzhiyu` 停在 **1.7.0**（作者没发 1.7.1 到 npm），GitHub 上已经有 1.7.1。
-所以 `package.json` 里用的是 git 源：
+npm 上的 `hexo-theme-anzhiyu` 停在 **1.7.0** 不再更新（作者新版本只发 GitHub Release），所以**不从 npm 装主题**。
 
-```json
-"hexo-theme-anzhiyu": "github:anzhiyu-c/hexo-theme-anzhiyu#1.7.1"
-```
+主题已 vendor 进仓库：`themes/anzhiyu/`（等于 GitHub tag `1.7.1`，已删掉 `.git`）。
+`package.json` 里没有 `hexo-theme-anzhiyu` 依赖，`npm ci` 不会再去拉任何主题包。
 
-升级主题：
+好处：不会误装回 npm 的 1.7.0，构建也少一次 git clone。
+
+升级主题（手动覆盖）：
 
 ```bash
-npm install github:anzhiyu-c/hexo-theme-anzhiyu#<tag>   # 如 #1.7.2
+# 1. 拉新版到临时目录（把 1.7.2 换成目标 tag）
+git clone --depth 1 -b 1.7.2 https://github.com/anzhiyu-c/hexo-theme-anzhiyu.git /tmp/anzhiyu-new
+
+# 2. 删掉临时目录里的 .git，整体覆盖到 themes/anzhiyu
 ```
 
-如果 npm 报 `safe-delete` / `trash` 失败，先手动删掉 `node_modules/hexo-theme-anzhiyu` 再装。
-升完记得对比主题自带的 `_config.yml` 和根目录的 `_config.anzhiyu.yml`，把新增的配置键补过去。
+覆盖后对比新旧 `themes/anzhiyu/_config.yml`，把新增的配置键补进根目录 `_config.anzhiyu.yml`
+（根目录这份的优先级高于主题自带那份，不会被覆盖）。
 
-> Cloudflare 构建时 `npm ci` 会去 GitHub 拉这个包，公开仓库没问题，但比走 npm 慢几秒。
+> 之前用 git 依赖时留下的坑：npm 会把 `git+https://...` 规范化成 `github:` 简写，
+> 锁文件里解析成 `git+ssh://git@github.com/...`，Cloudflare 上没有 SSH key，`npm ci` 必挂。
 
 ---
 
@@ -54,7 +58,8 @@ front-matter 必填 `title`，`abbrlink` 会自动生成（URL 形如 `/posts/f4
 
 ```
 _config.yml              站点配置（标题、URL、permalink、插件）
-_config.anzhiyu.yml      主题配置（导航、外观、功能开关）
+_config.anzhiyu.yml      主题配置（导航、外观、功能开关）——优先级高于主题自带配置
+themes/anzhiyu/          安知鱼主题本体（vendor，不要在 npm 里装）
 source/_posts/           文章
 source/_data/            主题数据（creativity.yml 首页技术栈图标）
 source/img/              图片资源（含本地技术图标 tech/）
