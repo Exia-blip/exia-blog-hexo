@@ -1,9 +1,15 @@
 name: Deploy to Cloudflare Pages
 
-# 日常发布走本地 `npm run deploy`（wrangler 直传），这条路只是备用。
-# 所以只留手动触发：没配 secrets 时 push 不会把 CI 打成红的。
+# push 到 main 自动构建并发布到 Cloudflare Pages 的 exia-blog 项目
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
+
+# 同分支连续推送时只保留最新一次部署，避免并发上传互相覆盖
+concurrency:
+  group: pages-deploy-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   deploy:
