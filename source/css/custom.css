@@ -25,26 +25,44 @@
   }
 }
 
-/* 首页技术栈图标：simple-icons 是纯黑的，反相成白色放在品牌色圆底上 */
-#skills-tags-group-all .tags-group-icon img {
-  width: 60%;
-  height: 60%;
+/* 首页技术栈图标：simple-icons 是纯黑的，反相成白色放在品牌色方块上。
+   主题在暗色下有条 filter:none 的规则，这里用同等选择器写回来，
+   否则深色模式图标会变成黑块看不见。
+   尺寸交给主题的 .tags-group-icon img { width: 60px }，别再覆盖。 */
+#skills-tags-group-all .tags-group-icon img,
+[data-theme='dark'] #skills-tags-group-all .tags-group-icon img {
   filter: brightness(0) invert(1);
 }
 
-/* 图标云缩小一点、往右下让位，别糊到左边的标题上 */
+/* 图标云：主题默认 120px 方块 + 7rem 上边距，在这块 240px 高的卡里
+   只露出一行，改成 84px、上边距 3rem，能铺满三行才像图标墙。 */
 #random-banner #skills-tags-group-all {
-  transform: rotate(-30deg) scale(.84);
-  transform-origin: 60% 45%;
+  transform: rotate(-30deg);
+  transform-origin: 50% 50%;
   opacity: .95;
 }
+#random-banner #skills-tags-group-all .tags-group-wrapper {
+  margin-top: 3rem;
+}
+#random-banner #skills-tags-group-all .tags-group-icon {
+  width: 84px;
+  height: 84px;
+  border-radius: 22px;
+}
+#random-banner #skills-tags-group-all .tags-group-icon img {
+  width: 42px;
+}
+#random-banner #skills-tags-group-all .tags-group-icon-pair .tags-group-icon:nth-child(even) {
+  transform: translate(-42px);
+}
 
-/* 左侧渐隐成卡片底色，保证「生活明朗 / 万物可爱」始终干净可读 */
+/* 左侧渐隐成卡片底色，保证「生活明朗 / 万物可爱」始终干净可读。
+   渐隐只盖到 55%，右边留给图标云。 */
 #random-banner::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(100deg, var(--anzhiyu-card-bg) 20%, rgba(255, 255, 255, 0) 62%);
+  background: linear-gradient(100deg, var(--anzhiyu-card-bg) 32%, rgba(255, 255, 255, 0) 56%);
   pointer-events: none;
   z-index: 1;
 }

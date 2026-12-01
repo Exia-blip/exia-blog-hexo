@@ -68,12 +68,14 @@ local_search:
 
 | 参数 | 值 |
 | --- | --- |
-| Framework preset | Hexo |
-| Build command | `npm run build` |
+| Framework preset | `None`（预设列表里没有 Hexo） |
+| Build command | `npm ci && npx hexo generate` |
 | Build output directory | `public` |
-| 环境变量 `NODE_VERSION` | `22` |
+| Root directory | 留空 |
 
-最坑的一点：Cloudflare 默认 Node 版本偏老，Hexo 8 跑不起来，必须显式设 `NODE_VERSION`。
+Node 版本不用配。Cloudflare Pages 的 v3 构建镜像默认就是 Node 22，优先级是 `NODE_VERSION` 环境变量 > 仓库里的 `.node-version` / `.nvmrc` > 镜像默认。仓库根目录放一个内容为 `22` 的 `.node-version` 就够了。
+
+真正容易踩的是这个：**用 wrangler 建的项目是 Direct Upload 类型，之后不能改成 Git 集成**，想用 Dashboard 自动构建必须新建项目。
 
 ## 小结
 

@@ -1,10 +1,30 @@
 # Exia 的博客
 
-Hexo 8 + [安知鱼 AnZhiYu](https://github.com/anzhiyu-c/hexo-theme-anzhiyu) 1.7.0，部署在 Cloudflare Pages。
+Hexo 8 + [安知鱼 AnZhiYu](https://github.com/anzhiyu-c/hexo-theme-anzhiyu) 1.7.1，部署在 Cloudflare Pages。
 
 - 站点：https://exia-blog.pages.dev
 - 源码：Hexo Markdown，`main` 分支
 - 构建：`npx hexo generate` → `public/`
+
+## 主题版本说明
+
+npm 上的 `hexo-theme-anzhiyu` 停在 **1.7.0**（作者没发 1.7.1 到 npm），GitHub 上已经有 1.7.1。
+所以 `package.json` 里用的是 git 源：
+
+```json
+"hexo-theme-anzhiyu": "github:anzhiyu-c/hexo-theme-anzhiyu#1.7.1"
+```
+
+升级主题：
+
+```bash
+npm install github:anzhiyu-c/hexo-theme-anzhiyu#<tag>   # 如 #1.7.2
+```
+
+如果 npm 报 `safe-delete` / `trash` 失败，先手动删掉 `node_modules/hexo-theme-anzhiyu` 再装。
+升完记得对比主题自带的 `_config.yml` 和根目录的 `_config.anzhiyu.yml`，把新增的配置键补过去。
+
+> Cloudflare 构建时 `npm ci` 会去 GitHub 拉这个包，公开仓库没问题，但比走 npm 慢几秒。
 
 ---
 

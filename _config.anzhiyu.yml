@@ -1097,6 +1097,14 @@ LA:
   ck:
   LingQueMonitorID:
 
+# Umami 统计配置（1.7.1 新增，关于页面访问统计卡片）
+# 文档: https://umami.is/docs/api
+umami:
+  enable: false
+  apiHost: # 如 https://analytics.example.com
+  websiteId:
+  token: # Umami 后台 Settings -> API Keys 生成
+
 # 标签卖萌
 diytitle:
   enable: true
