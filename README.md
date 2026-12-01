@@ -3,7 +3,7 @@
 Hexo 8 + [安知鱼 AnZhiYu](https://github.com/anzhiyu-c/hexo-theme-anzhiyu) 1.7.1，部署在 Cloudflare Pages。
 
 - 站点：https://exia-blog.pages.dev
-- 源码：Hexo Markdown，`main` 分支
+- 源码：https://github.com/Exia-blip/exia-blog-hexo（`main`）
 - 构建：`npx hexo generate` → `public/`
 
 ## 主题版本说明
@@ -132,7 +132,7 @@ source/img/              图片资源（含本地技术图标 tech/、PWA 图标
 source/js/               本地化的第三方脚本（color-thief、dark.js）
 source/{essay,album,link,privacy}/  说说 / 相册 / 友链 / 隐私说明页
 source/css/custom.css    自定义样式（覆盖主题：图标云、脚注、公式、mermaid）
-.github/workflows/       推送到 main 自动部署 Cloudflare Pages
+.github/workflows/       GitHub Actions 部署（手动触发，备用）
 ```
 
 **渲染器说明**：`hexo-renderer-marked` 已换成 `hexo-renderer-markdown-it`
@@ -159,9 +159,10 @@ npm run deploy
 
 等价于 `hexo clean && hexo generate && npx wrangler pages deploy public --project-name=exia-blog --branch=main`，推到现有的 `exia-blog` 项目。需要本机 `npx wrangler login` 过一次（已登录）。
 
-### 方式 B：GitHub Actions 自动推（推荐，一次配置长期自动）
+### 方式 B：GitHub Actions 手动触发（备用）
 
-`.github/workflows/deploy.yml` 会在 push 到 `main` 时构建并 `wrangler pages deploy` 到 `exia-blog`。
+`.github/workflows/deploy.yml` 只留了 `workflow_dispatch`，在 Actions 页面点 **Run workflow** 才会跑，
+没配 Secrets 也不会因为 push 把 CI 打成红的。
 
 **注意：现有的 `exia-blog` 是 Direct Upload 项目，Cloudflare 不允许改成 Git 集成。**
 所以想用 Dashboard 的「Connect to Git」，必须新建一个项目（名字不能重复，比如 `exia-blog-git`），
