@@ -6,6 +6,10 @@ name: Waline Keep Alive
 on:
   schedule:
     - cron: '*/7 * * * *'
+  # 改本文件时顺带跑一次，便于验证脚本可用（不影响日常定时）
+  push:
+    paths:
+      - '.github/workflows/keepalive.yml'
   workflow_dispatch:
 
 concurrency:
