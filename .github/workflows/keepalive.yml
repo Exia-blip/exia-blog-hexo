@@ -1,0 +1,33 @@
+name: Waline Keep Alive
+
+# 目的：定时 ping 一次评论接口
+#  - 让 Vercel 函数实例保持温热，避免闲置回收后首个请求 3~4s
+#  - 同时唤醒 Neon Postgres 的 compute（免费版会 scale to zero）
+on:
+  schedule:
+    - cron: '*/7 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: keepalive
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping Waline API
+        env:
+          WALINE: https://exia-waline.vercel.app
+        run: |
+          set -euo pipefail
+          for i in 1 2; do
+            code=$(curl -sS -m 25 -o /tmp/r.json -w '%{http_code} %{time_total}' "$WALINE/api/comment?path=/&type=count") || true
+            echo "try#$i -> $code  body=$(head -c 120 /tmp/r.json)"
+            case "$code" in
+              200*) exit 0 ;;
+            esac
+            sleep 5
+          done
+          echo "::warning::Waline 未在预期时间内返回 200"
