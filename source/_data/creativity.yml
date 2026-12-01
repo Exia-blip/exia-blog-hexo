@@ -1,0 +1,52 @@
+# 首页「生活明朗 / 万物可爱」卡片里滚动的技术栈图标
+# 图标全部是本地 SVG（source/img/tech/），不依赖外部图床
+- class_name: 常用技术栈
+  creativity_list:
+    - name: Hexo
+      color: '#0E83CD'
+      icon: /img/tech/hexo.svg
+    - name: JavaScript
+      color: '#B58A00'
+      icon: /img/tech/javascript.svg
+    - name: TypeScript
+      color: '#3178C6'
+      icon: /img/tech/typescript.svg
+    - name: React
+      color: '#087EA4'
+      icon: /img/tech/react.svg
+    - name: Vue
+      color: '#3A9B6E'
+      icon: /img/tech/vuedotjs.svg
+    - name: Node.js
+      color: '#4E8A40'
+      icon: /img/tech/nodedotjs.svg
+    - name: Python
+      color: '#3776AB'
+      icon: /img/tech/python.svg
+    - name: TailwindCSS
+      color: '#0B8FC0'
+      icon: /img/tech/tailwindcss.svg
+    - name: GitHub
+      color: '#24292F'
+      icon: /img/tech/github.svg
+    - name: Cloudflare
+      color: '#D97706'
+      icon: /img/tech/cloudflare.svg
+    - name: Docker
+      color: '#2496ED'
+      icon: /img/tech/docker.svg
+    - name: Linux
+      color: '#3B3B3B'
+      icon: /img/tech/linux.svg
+    - name: Git
+      color: '#E0502F'
+      icon: /img/tech/git.svg
+    - name: Markdown
+      color: '#083FA1'
+      icon: /img/tech/markdown.svg
+    - name: Bash
+      color: '#3F8F1F'
+      icon: /img/tech/gnubash.svg
+    - name: npm
+      color: '#CB3837'
+      icon: /img/tech/npm.svg

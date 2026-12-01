@@ -1,0 +1,67 @@
+/* ===========================================================
+   自定义样式（覆盖在主题样式之后加载）
+   =========================================================== */
+
+/* 安知鱼 1.7.0 的 #page-header 只给首页写入了内联背景，
+   分类 / 标签 / 关于 这类内置页会丢掉 front-matter 里的 top_img，
+   这里统一兜底成同一张 banner。想单独换图就替换下面的路径。
+   叠一层上暗下亮的渐变，保证白色标题和导航在任何图上都看得清。 */
+#page-header.not-home-page {
+  background:
+    linear-gradient(180deg, rgba(8, 12, 28, .55) 0%, rgba(8, 12, 28, .15) 38%, rgba(8, 12, 28, .42) 100%),
+    url('/img/banner.jpg') center / cover no-repeat;
+}
+
+/* 导航栏在任何底色上都有可读性：滚动前加一点阴影 */
+#page-header:not(.nav-fixed) #nav #site-name,
+#page-header:not(.nav-fixed) #nav #menus .nav-button a {
+  text-shadow: 0 1px 6px rgba(0, 0, 0, .35);
+}
+
+/* 首页 banner 固定背景在移动端容易抖动，关掉 */
+@media screen and (max-width: 768px) {
+  #page-header.full_page {
+    background-attachment: scroll !important;
+  }
+}
+
+/* 首页技术栈图标：simple-icons 是纯黑的，反相成白色放在品牌色圆底上 */
+#skills-tags-group-all .tags-group-icon img {
+  width: 60%;
+  height: 60%;
+  filter: brightness(0) invert(1);
+}
+
+/* 图标云缩小一点、往右下让位，别糊到左边的标题上 */
+#random-banner #skills-tags-group-all {
+  transform: rotate(-30deg) scale(.84);
+  transform-origin: 60% 45%;
+  opacity: .95;
+}
+
+/* 左侧渐隐成卡片底色，保证「生活明朗 / 万物可爱」始终干净可读 */
+#random-banner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, var(--anzhiyu-card-bg) 20%, rgba(255, 255, 255, 0) 62%);
+  pointer-events: none;
+  z-index: 1;
+}
+#random-banner .banners-title {
+  position: relative;
+  z-index: 2;
+}
+#random-banner #random-hover {
+  z-index: 3;
+}
+
+/* 正文图片圆角，和卡片风格保持一致 */
+#article-container img {
+  border-radius: 8px;
+}
+
+/* 长代码块横向滚动更顺滑 */
+figure.highlight {
+  -webkit-overflow-scrolling: touch;
+}

@@ -1,0 +1,13 @@
+.DS_Store
+Thumbs.db
+db.json
+*.log
+node_modules/
+public/
+.deploy*/
+_multiconfig.yml
+
+# 本地临时文件（截图脚本、生成的中间图等）
+.tmp/
+.chrome-profile/
+chrome-profile/
