@@ -132,7 +132,7 @@ source/img/              图片资源（含本地技术图标 tech/、PWA 图标
 source/js/               本地化的第三方脚本（color-thief、dark.js）
 source/{essay,album,link,privacy}/  说说 / 相册 / 友链 / 隐私说明页
 source/css/custom.css    自定义样式（覆盖主题：图标云、脚注、公式、mermaid）
-.github/workflows/       GitHub Actions 部署（手动触发，备用）
+.github/workflows/deploy.yml  push 到 main 自动构建并发布到 Cloudflare Pages
 ```
 
 **渲染器说明**：`hexo-renderer-marked` 已换成 `hexo-renderer-markdown-it`
@@ -151,31 +151,24 @@ source/css/custom.css    自定义样式（覆盖主题：图标云、脚注、�
 
 ## 部署
 
-### 方式 A：本地一条命令发布（现在用的就是这个）
+### 方式 A：push 自动部署（现在用的就是这个）
+
+推到 `main` 就跑：`.github/workflows/deploy.yml` → `npm ci` → `npx hexo generate` → `wrangler pages deploy public`，直接更新现有的 `exia-blog` 项目。
+
+- Secrets 已配好：`CLOUDFLARE_API_TOKEN`（权限 `Account` / `Cloudflare Pages` / `Edit`）、`CLOUDFLARE_ACCOUNT_ID`
+- 有 concurrency，同分支连续推送只保留最新一次部署
+- 也可以在 Actions 页面点 **Run workflow** 手动跑一次
+- 想看日志：仓库 Actions → Deploy to Cloudflare Pages
+
+### 方式 B：本地一条命令发布（应急用）
 
 ```bash
 npm run deploy
 ```
 
-等价于 `hexo clean && hexo generate && npx wrangler pages deploy public --project-name=exia-blog --branch=main`，推到现有的 `exia-blog` 项目。需要本机 `npx wrangler login` 过一次（已登录）。
+等价于 `hexo clean && hexo generate && npx wrangler pages deploy public --project-name=exia-blog --branch=main`。需要本机 `npx wrangler login` 过一次（已登录）。
 
-### 方式 B：GitHub Actions 手动触发（备用）
-
-`.github/workflows/deploy.yml` 只留了 `workflow_dispatch`，在 Actions 页面点 **Run workflow** 才会跑，
-没配 Secrets 也不会因为 push 把 CI 打成红的。
-
-**注意：现有的 `exia-blog` 是 Direct Upload 项目，Cloudflare 不允许改成 Git 集成。**
-所以想用 Dashboard 的「Connect to Git」，必须新建一个项目（名字不能重复，比如 `exia-blog-git`），
-新建后站点域名会变成 `<新名字>.pages.dev`，记得同步改 `_config.yml` 的 `url`。
-
-走 Actions 就不用新建项目，推到同一个 `exia-blog` 即可。需要在 GitHub 仓库 Secrets 加两项：
-
-| Secret | 取值 |
-| --- | --- |
-| `CLOUDFLARE_API_TOKEN` | My Profile → API Tokens → Create Token → Custom token，权限 `Account` / `Cloudflare Pages` / `Edit` |
-| `CLOUDFLARE_ACCOUNT_ID` | Workers & Pages 概览页右侧的 Account ID |
-
-两种方式选一个即可，不要同时开，否则每次 push 会重复部署两次。
+> 平时不用跑这一步，push 已经自动发了；CI 挂了再用它兜底，别两边同时发。
 
 ### 方式 C：如果一定要 Git 集成（Dashboard 全自动构建）
 
