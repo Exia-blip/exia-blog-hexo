@@ -46,6 +46,37 @@ post_asset_folder: true # 新建文章时自动生成同名图片文件夹
 marked:
   prependRoot: true
   postAsset: true
+# 渲染器用 hexo-renderer-markdown-it（不用 marked），因为 marked v12 之后
+# 移除了脚注语法，而主题文档里脚注是支持项。这里保持和原来的输出尽量一致。
+markdown:
+  preset: 'default'
+  render:
+    html: true
+    xhtmlOut: false
+    langPrefix: 'language-'
+    breaks: true
+    linkify: true
+    typographer: false
+    quotes: '“”‘’'
+  enable_rules:
+  disable_rules:
+  plugins:
+    - markdown-it-footnote
+    - markdown-it-task-lists
+    - markdown-it-mathjax3
+  anchors:
+    level: 2
+    collisionSuffix: ''
+    permalink: true
+    permalinkClass: 'headerlink'
+    permalinkSide: 'left'
+    permalinkSymbol: ''
+    case: 0
+    separator: '-'
+  images:
+    lazyload: false
+    prepend_root: true
+    post_asset: true
 relative_link: false
 future: true
 syntax_highlighter: highlight.js
@@ -53,7 +84,7 @@ highlight:
   line_number: false
   auto_detect: false
   tab_replace: ''
-  wrap: false
+  wrap: true
   hljs: false
 prismjs:
   preprocess: false
@@ -137,3 +168,6 @@ sitemap:
 ## 本站由 Cloudflare Pages 直接从 GitHub 仓库构建，无需 hexo deploy
 deploy:
   type: ''
+
+# PWA 的 Service Worker 配置见根目录 hexo-offline.config.cjs（hexo-offline 5
+# 只认那个文件，不读 _config.yml 里的 offline 段）

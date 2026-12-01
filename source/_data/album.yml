@@ -1,0 +1,53 @@
+# 相册集
+# 列表页：/album/        （source/album/index.md，type: album）
+# 详情页：/album/daily/  （source/album/daily/index.md，type: album_detail，path_name 必须与目录同名）
+
+- class_name: 日常
+  path_name: /album/daily/
+  cover: /img/cover-1.jpg
+  description: 随手拍下的日常片段
+  top_background: /img/banner.jpg
+  type: 1
+  album_list:
+    - content: 夜里写代码的桌面，一盏灯一台机器，外面是城市的光。
+      date: 2026-12-01 22:00:00
+      image:
+        - /img/cover-1.jpg
+
+    - content: 部署成功那一刻的界面，绿色对勾比什么都好看。
+      date: 2026-11-30 21:00:00
+      image:
+        - /img/cover-2.jpg
+
+    - content: RGB 拉满的机箱，风扇转速压到最低，安静得像没开机。
+      date: 2026-11-29 20:00:00
+      image:
+        - /img/cover-4.jpg
+
+    - content: 随便一张渐变壁纸，当封面意外地好用。
+      date: 2026-11-28 19:00:00
+      image:
+        - /img/cover-3.jpg
+
+- class_name: 折腾
+  path_name: /album/tech/
+  cover: /img/cover-2.jpg
+  description: 桌面、机箱和部署成功的那一刻
+  top_background: /img/banner.jpg
+  type: 1
+  album_list:
+    - content: 一台机器、一个终端，能折腾一整晚。
+      date: 2026-11-27 21:00:00
+      image:
+        - /img/cover-2.jpg
+
+    - content: 渐变壁纸当封面意外地好用，配色不用自己挑。
+      date: 2026-11-26 20:00:00
+      image:
+        - /img/cover-3.jpg
+
+    - content: RF 风扇拉满的机箱，关了灯只剩一片光。
+      date: 2026-11-25 22:00:00
+      image:
+        - /img/cover-4.jpg
+

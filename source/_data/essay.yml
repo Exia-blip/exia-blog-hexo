@@ -1,0 +1,43 @@
+# 说说 / 即刻短文（瀑布流）
+# 页面：/essay/  （source/essay/index.md，type: essay）
+# 字段说明：
+#   content  正文，支持 HTML
+#   date     时间，格式 YYYY-MM-DD HH:mm:ss
+#   image    图片数组，可空
+#   from     来源（显示一个火苗小图标）
+#   address  地点
+#   link     相关链接
+#   top_background 顶部大图
+
+- title: 闲言碎语
+  subTitle: 随手记下的碎片
+  tips: 想到什么写什么，不定期更新
+  buttonLink: /about/
+  buttonText: 关于本人
+  limit: 20
+  top_background: /img/banner.jpg
+  essay_list:
+    - content: 把博客从 Hexo 默认主题一路折腾到安知鱼，中间踩的坑比写的文章还多。记录一下，省得下次再踩。
+      date: 2026-12-01 22:40:00
+      image:
+        - /img/cover-1.jpg
+      from: 博客搭建
+
+    - content: 13900K + DDR5-7600 C36 这套平台，调内存比调 CPU 费神多了。TM5 一轮跑下来二十分钟，改一个时序又是二十分钟。
+      date: 2026-12-01 21:10:00
+      image:
+        - /img/cover-4.jpg
+      address: 书桌
+      from: 硬件
+
+    - content: "主题换成 1.7.1 之后图标云尺寸全变了，原来 120px 的图标配 margin-top 7rem，在 240px 高的卡片里只露出一行。改成 84px 才正常。"
+      date: 2026-11-30 23:05:00
+      from: 前端
+
+    - content: Cloudflare Pages 的 Direct Upload 项目不能后接 Git 集成，这是官方明确写的限制。想自动部署得从一开始就选 Connect to Git，或者用 GitHub Actions 推。
+      date: 2026-11-30 20:30:00
+      from: 部署
+
+    - content: 纯前端算图片主色（colorthief）比走 API 靠谱，至少不会因为对方接口挂了整站变色失效。同源图片也没跨域问题。
+      date: 2026-11-29 19:45:00
+      from: 折腾

@@ -83,3 +83,81 @@
 figure.highlight {
   -webkit-overflow-scrolling: touch;
 }
+
+/* ---------- 脚注（markdown-it-footnote 输出，主题没带样式） ---------- */
+#article-container .footnote-ref {
+  margin: 0 .2em;
+  font-size: .85em;
+  vertical-align: super;
+  line-height: 0;
+}
+#article-container .footnote-ref a {
+  padding: 0 .25em;
+  border-radius: 4px;
+  background: var(--anzhiyu-theme-op, rgba(66, 90, 239, .12));
+  color: var(--anzhiyu-main);
+  font-weight: 500;
+}
+#article-container .footnotes-sep {
+  margin: 2.4rem 0 1.2rem;
+  border: none;
+  border-top: 1px dashed var(--anzhiyu-border, rgba(128, 128, 128, .3));
+}
+#article-container .footnotes {
+  font-size: .92rem;
+  color: var(--anzhiyu-secondtext);
+}
+#article-container .footnotes-list {
+  padding-left: 1.4rem;
+}
+#article-container .footnotes-list li {
+  margin: .4rem 0;
+}
+#article-container .footnote-backref {
+  margin-left: .35em;
+  text-decoration: none;
+}
+
+/* ---------- 数学公式（构建时已渲染成 SVG） ---------- */
+#article-container mjx-container[display='true'],
+#article-container .math-block {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: .4rem 0;
+  text-align: center;
+}
+#article-container mjx-container {
+  color: inherit;
+}
+
+/* ---------- mermaid 流程图 ---------- */
+#article-container .mermaid-wrap {
+  overflow-x: auto;
+  padding: .6rem 0;
+  text-align: center;
+}
+#article-container .mermaid-wrap svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* ---------- 相册卡片：图片原始比例会把卡片拉成竖长条 ---------- */
+#album .card-album .card {
+  height: auto;
+}
+#album .card-album .card .card_cover {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+/* 标题限两行，否则长描述会溢出卡片 */
+#album .card-album .card {
+  overflow: hidden;
+}
+#album .card-album .card__heading {
+  font-size: .95rem;
+  line-height: 1.4;
+  max-height: 2.8em;
+  overflow: hidden;
+}
