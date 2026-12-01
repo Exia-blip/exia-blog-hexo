@@ -171,3 +171,27 @@ deploy:
 
 # PWA 的 Service Worker 配置见根目录 hexo-offline.config.cjs（hexo-offline 5
 # 只认那个文件，不读 _config.yml 里的 offline 段）
+
+# 信笺样式留言板（hexo-butterfly-envelope）
+# 原始素材挂在 npm.elemecdn.com，国内时好时坏，这里全部本地化到 source/img/envelope
+# 效果：/comments/ 页一个信封，鼠标悬停展开成留言表单，表单下方就是 Waline 评论
+envelope_comment:
+  enable: true
+  custom_pic:
+    cover: /img/envelope/violet.jpg
+    line: /img/envelope/line.png
+    beforeimg: /img/envelope/before.png
+    afterimg: /img/envelope/after.png
+  message:
+    - 有什么想问的？
+    - 有什么想说的？
+    - 有什么想吐槽的？
+    - 哪怕是有什么想吃的，都可以告诉我哦~
+  bottom: 自动书记人偶竭诚为您服务！
+  height: 1050px
+  path: comments
+  front_matter:
+    title: 留言板
+    comments: true
+    top_img: false
+    type: envelope
