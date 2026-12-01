@@ -37,3 +37,9 @@ if theme.blog_title_font && theme.blog_title_font.font_link && theme.blog_title_
 
 if !theme.asset.busuanzi && (theme.busuanzi.site_uv || theme.busuanzi.site_pv || theme.busuanzi.page_pv)
   link(rel="preconnect" href="//busuanzi.ibruce.info")
+
+//- 评论服务端：提前建连，省掉滚动到评论区时的 DNS + TLS 往返
+if theme.comments && theme.comments.use && theme.comments.use.includes('Waline') && theme.waline && theme.waline.serverURL
+  - var walineOrigin = theme.waline.serverURL.replace(/\/+$/, '')
+  link(rel="preconnect" href=walineOrigin crossorigin='')
+  link(rel="dns-prefetch" href=walineOrigin)
