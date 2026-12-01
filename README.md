@@ -66,6 +66,7 @@ git clone --depth 1 -b 1.7.2 https://github.com/anzhiyu-c/hexo-theme-anzhiyu.git
 | 隐私协议弹窗 | `agreementPopup.enable` + `/privacy/` | 只在首页首次访问弹 |
 | PWA / Service Worker | `pwa.enable` + `hexo-offline.config.cjs` | 图标在 `source/img/siteicon/`，HTML 走 network-first 不会看到旧页面 |
 | 文章 AI 摘要 | `post_head_ai_description.mode: local` | local 模式是**自己写摘要**，不是真调模型，见下 |
+| 音乐球 | `nav_music.enable` + `CDN.option.meting_api` | 接口 `api.injahow.cn`（腾讯云北京），歌单 `8152976493`；APlayer/Meting 已本地化到 `source/js`、`source/css` |
 
 **需要你补凭据才能开**
 
@@ -77,7 +78,6 @@ git clone --depth 1 -b 1.7.2 https://github.com/anzhiyu-c/hexo-theme-anzhiyu.git
 | 百度 / Google / Cloudflare / CNZZ / Clarity 统计 | 各自的站点 ID |
 | Google AdSense | `client` 发布商 ID |
 | 聊天（Chatra / Tidio / Crisp） | 各自的站点 key |
-| 音乐球 `nav_music` | 依赖第三方 Meting 接口，国内访问不稳，默认关着 |
 | Tianli GPT 真 AI 摘要 | 付费 key；不用的话 `mode: local` 自己写摘要即可 |
 
 **AI 摘要的 local 模式怎么用**

@@ -1122,7 +1122,7 @@ comment_barrage_config:
 # 左下角音乐配置项
 # https://github.com/metowolf/MetingJS
 nav_music:
-  enable: false # 依赖第三方 meting 接口，国内/海外都可能抽风，需要时再打开
+  enable: true # 接口已换成国内 api.injahow.cn，播放器资源本地化
   console_widescreen_music: false # 宽屏状态控制台显示音乐而不是标签 enable为true 控制台依然会显示
   id: 8152976493
   server: netease
@@ -1268,6 +1268,13 @@ CDN:
     # 主题默认指向 mathjax@4.0.0，该路径在 cbd / jsdelivr 上都是 404；
     # 模板里的配置是按 MathJax 3 写的，所以钉到 3.2.2
     mathjax: https://cdn.cbd.int/mathjax@3.2.2/es5/tex-mml-chtml.js
+    # 播放器三件套本地化，不再依赖 cbd/jsdelivr
+    aplayer_css: /css/APlayer.min.css
+    aplayer_js: /js/APlayer.min.js
+    meting_js: /js/Meting2.min.js
+    # 音乐接口：api.injahow.cn（腾讯云北京，国内直连、CORS 全开、音频 302 到 126.net 源站）
+    # 挂了可换：https://api.moeyao.cn/meting/?server=:server&type=:type&id=:id
+    meting_api: https://api.injahow.cn/meting/?server=:server&type=:type&id=:id&r=:r
     # main_css:
     # main:
     # utils:
