@@ -156,7 +156,15 @@ var changeMusicListFlag = false;
 var defaultPlayMusicList = [];
 var themeColorMeta, pageHeaderEl, navMusicEl, consoleEl;
 
-document.addEventListener("DOMContentLoaded", function () {
+// 主题初始化入口。
+// 原本直接 document.addEventListener("DOMContentLoaded", ...)，但 Cloudflare 会在响应里
+// 注入 static.cloudflareinsights.com 的 beacon（defer，curl 看不到）。国内该域名会挂起，
+// defer 脚本不完成 → DOMContentLoaded 永不触发 → 这里所有初始化全部不执行（表现为
+// 图片不加载、播放器空白、目录/控制台失效）。所以改成「DCL 正常触发就跑，超时没跑就自己跑」。
+function anzhiyuPageInit() {
+  if (window.__anzhiyuInited) return;
+  window.__anzhiyuInited = true;
+
   let headerContentWidth, $nav, $rightMenu;
   let mobileSidebarOpen = false;
 
@@ -1853,4 +1861,16 @@ document.addEventListener("DOMContentLoaded", function () {
   initRightMenu();
   refreshFn();
   unRefreshFn();
-});
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", anzhiyuPageInit);
+} else {
+  // 解析已结束但 DCL 可能被挂起的 defer 脚本卡住，直接自己启动
+  anzhiyuPageInit();
+}
+// 兜底：DCL 迟迟不来时强制启动。2s 足够让首屏脚本各就各位，又不会明显延后视觉。
+setTimeout(() => {
+  if (!window.__anzhiyuInited) anzhiyuPageInit();
+}, 2000);
+
