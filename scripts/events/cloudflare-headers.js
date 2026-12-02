@@ -31,8 +31,9 @@ const ASSET_RULES = `# 注意：多个规则命中同一路径时 CF 会「追�
   Cache-Control: public, max-age=86400
 `;
 
-// HTML 页面：边缘缓存 60 秒，允许过期后边刷边返回旧页
-const HTML_CACHE = 'public, max-age=0, s-maxage=60, stale-while-revalidate=600';
+// HTML 页面：边缘缓存 5 分钟；过期后 24 小时内先返回旧页、后台异步刷新，
+// 用户永远不用等回源。Pages 部署会主动清缓存，所以改版不会卡在这 5 分钟上。
+const HTML_CACHE = 'public, max-age=0, s-maxage=300, stale-while-revalidate=86400';
 
 // 无论产物结构如何都必须覆盖的路径
 const ALWAYS_HTML = ['/', '/posts/*', '/page/*'];
