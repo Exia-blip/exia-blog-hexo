@@ -546,3 +546,71 @@ figure.highlight {
 #bber .bber-content-img:hover img {
   transform: scale(1.03);
 }
+
+/* ---------- 标签页（/tags/） ----------
+   主题在窄屏给 #tag #tag-page-tags a 直接放大到 1.8rem、上下 margin 1rem，
+   10 个标签要占五行、行间留白比胶囊还高；桌面卡片又只有 130px 高，和右侧栏不齐。
+   统一成紧凑胶囊 + 卡片给个最小高度、内容垂直居中。 */
+body[data-type="tags"] #tag #tag-page-tags {
+  gap: 10px 8px;
+  justify-content: center;
+  align-content: center;
+  align-items: center;
+  min-height: 190px;
+  padding: .9rem .4rem;
+}
+body[data-type="tags"] #tag #tag-page-tags a {
+  margin: 0;
+  padding: .3rem .75rem;
+  font-size: .94rem;
+  line-height: 1.5;
+  zoom: 1;
+}
+body[data-type="tags"] #tag #tag-page-tags a .tagsPageCount {
+  margin-left: 5px;
+}
+@media (max-width: 768px) {
+  body[data-type="tags"] #tag #tag-page-tags {
+    gap: 8px 6px;
+    min-height: 0;
+    padding: .8rem .2rem;
+  }
+  body[data-type="tags"] #tag #tag-page-tags a {
+    font-size: .88rem;
+    padding: .28rem .6rem;
+  }
+}
+
+/* ---------- 标签页（/tags/） ----------
+   主题在窄屏给 #tag #tag-page-tags a 直接放大到 1.8rem、上下 margin 1rem，
+   10 个标签要占五行、行间留白比胶囊还高；桌面卡片又只有 130px 高，和右侧栏不齐。
+   统一成紧凑胶囊 + 卡片给个最小高度、内容垂直居中。 */
+body[data-type="tags"] #tag #tag-page-tags {
+  gap: 10px 8px;
+  justify-content: center;
+  align-content: center;
+  align-items: center;
+  min-height: 190px;
+  padding: .9rem .4rem;
+}
+body[data-type="tags"] #tag #tag-page-tags a {
+  margin: 0;
+  padding: .3rem .75rem;
+  font-size: .94rem;
+  line-height: 1.5;
+  zoom: 1;
+}
+body[data-type="tags"] #tag #tag-page-tags a .tagsPageCount {
+  margin-left: 5px;
+}
+@media (max-width: 768px) {
+  body[data-type="tags"] #tag #tag-page-tags {
+    gap: 8px 6px;
+    min-height: 0;
+    padding: .8rem .2rem;
+  }
+  body[data-type="tags"] #tag #tag-page-tags a {
+    font-size: .88rem;
+    padding: .28rem .6rem;
+  }
+}

@@ -30,13 +30,15 @@ if is_post()
             .label=_p('pagination.next')
             .next_info=next.title
 else
-  nav#pagination
-    .pagination
-      if is_home()
-        - options.format = 'page/%d/#content-inner'
-      !=paginator(options)
-      if is_home()
-        div(class="toPageGroup")
-          input(id="toPageText" oninput="value=value.replace(/[^0-9]/g,'')" maxlength="3" onkeyup="this.value=this.value.replace(/[^u4e00-u9fa5w]/g,'')" aria-label="toPage")
-          a(id="toPageButton" onclick="anzhiyu.toPage()")
-            i.anzhiyufont.anzhiyu-icon-angles-right(style="font-weight: inherit; font-size: 1rem;")
+  //- 只有一页时不渲染翻页器，否则标签/分类页底部会挂一个孤零零的「1」
+  if page.total > 1
+    nav#pagination
+      .pagination
+        if is_home()
+          - options.format = 'page/%d/#content-inner'
+        !=paginator(options)
+        if is_home()
+          div(class="toPageGroup")
+            input(id="toPageText" oninput="value=value.replace(/[^0-9]/g,'')" maxlength="3" onkeyup="this.value=this.value.replace(/[^u4e00-u9fa5w]/g,'')" aria-label="toPage")
+            a(id="toPageButton" onclick="anzhiyu.toPage()")
+              i.anzhiyufont.anzhiyu-icon-angles-right(style="font-weight: inherit; font-size: 1rem;")
