@@ -19,12 +19,6 @@ module.exports = {
       options: {
         cacheName: 'pages',
         networkTimeoutSeconds: 5,
-        // 关键：CF 的 Browser Cache TTL 会把 HTML 改写成 max-age=14400，
-        // workbox 的 fetch() 默认也吃浏览器 HTTP 缓存，于是回访 4 小时内会
-        // 拿到旧 HTML（实测三次导航第 2、3 次 fromDiskCache: true）。
-        // cache: 'reload' 强制绕过 HTTP 缓存直接到 CF 边缘，HTML 最多旧 60 秒
-        // （边缘 s-maxage=60）。离线仍由 networkTimeoutSeconds 回退缓存兜底。
-        fetchOptions: { cache: 'reload' },
         expiration: { maxEntries: 50, maxAgeSeconds: 60 * 60 * 24 * 7 }
       }
     },
