@@ -77,6 +77,13 @@ function htmlPaths() {
 }
 
 function writeHeaders() {
+  // hexo clean 也会走 exit，此时 public 已被清空。不拦住的话会写出一份只有
+  // ALWAYS_HTML 三条规则的 _headers，看着像成功了，实际缺所有页面规则。
+  if (!fs.existsSync(path.join(hexo.public_dir, 'index.html'))) {
+    hexo.log.info('[cloudflare-headers] public 里没有产物（clean 阶段），跳过');
+    return;
+  }
+
   fs.mkdirSync(hexo.public_dir, { recursive: true });
 
   const pages = htmlPaths()
