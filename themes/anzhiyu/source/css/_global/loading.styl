@@ -8,7 +8,7 @@ if hexo-config('preloader')
     z-index: 1001;
     opacity: 1;
     overflow hidden
-    transition: 0.2s;
+    transition: opacity 0.36s ease, visibility 0s linear 0.36s;
     animation: showLoading 0.3s 0s backwards;
     &::-webkit-scrollbar 
       display: none
@@ -38,7 +38,8 @@ if hexo-config('preloader')
     &.loaded
       .loading-bg
         opacity: 0;
-        z-index: -1000;
+        visibility: hidden;
+        pointer-events: none;
 
   @keyframes loadingAction
     0% {

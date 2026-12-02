@@ -807,6 +807,10 @@ preloader:
   avatar: /img/avatar.jpg # 自定义加载动画头像
   # 骨架屏最长等待（毫秒）：到点即放行内容并尝试自动刷新，不再死等 window.load
   max_wait: 3000
+  # 骨架屏最短展示（毫秒）：防止秒开时一闪而过
+  min_show: 600
+  # 加载完成后的缓冲（毫秒）：先等首帧稳定，再开始淡出
+  fade_delay: 200
   # 自动刷新的冷却时间（毫秒）：同一会话内避免刷新死循环
   reload_cooldown: 20000
 

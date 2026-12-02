@@ -1,5 +1,7 @@
 - loading_img = theme.preloader.avatar ? theme.preloader.avatar : theme.avatar.img
 - preloader_max_wait = theme.preloader.max_wait || 3000
+- preloader_min_show = theme.preloader.min_show || 600
+- preloader_fade_delay = theme.preloader.fade_delay || 200
 - preloader_reload_cooldown = theme.preloader.reload_cooldown || 20000
 #loading-box(onclick='document.getElementById("loading-box").classList.add("loaded")')
   .loading-bg
@@ -8,17 +10,39 @@
 script.
   (() => {
     const MAX_WAIT = !{preloader_max_wait};
+    const MIN_SHOW = !{preloader_min_show};
+    const FADE_DELAY = !{preloader_fade_delay};
     const COOLDOWN = !{preloader_reload_cooldown};
     const RELOAD_KEY = 'preloader_last_reload';
     const box = document.getElementById('loading-box');
+    const startedAt = performance.now();
     let timer = null;
+    let showTimer = null;
     let interacted = false;
 
-    const finish = () => { box && box.classList.add('loaded'); };
+    const fadeOut = () => {
+      if (showTimer) { clearTimeout(showTimer); showTimer = null; }
+      box && box.classList.add('loaded');
+    };
+
+    // immediate=true 直接淡出；否则先凑齐最短展示时长，再留出 FADE_DELAY 的缓冲
+    const finish = (immediate) => {
+      if (!box) return;
+      if (showTimer) { clearTimeout(showTimer); showTimer = null; }
+      if (immediate) return fadeOut();
+
+      const elapsed = performance.now() - startedAt;
+      const wait = Math.max(0, MIN_SHOW - elapsed) + FADE_DELAY;
+      if (wait <= 0) return fadeOut();
+      showTimer = setTimeout(fadeOut, wait);
+    };
 
     const preloader = {
-      endLoading: finish,
-      initLoading: () => { box && box.classList.remove('loaded'); }
+      endLoading: () => finish(false),
+      initLoading: () => {
+        if (showTimer) { clearTimeout(showTimer); showTimer = null; }
+        box && box.classList.remove('loaded');
+      }
     };
     window.__preloader = preloader;
 
@@ -28,8 +52,8 @@ script.
     );
 
     const onLoad = () => {
-      finish();
       if (timer) { clearTimeout(timer); timer = null; }
+      finish(false); // 走缓冲，不一加载完就闪走
     };
     window.addEventListener('load', onLoad, { once: true });
 
@@ -37,7 +61,7 @@ script.
     timer = setTimeout(() => {
       timer = null;
       const stuck = document.readyState !== 'complete';
-      finish();
+      finish(true); // 已经等了 MAX_WAIT，不再加缓冲
       if (!stuck || interacted) return;
 
       let last = 0;
@@ -54,11 +78,11 @@ script.
       let pjaxTimer = null;
       document.addEventListener('pjax:send', () => {
         preloader.initLoading();
-        pjaxTimer = setTimeout(finish, MAX_WAIT); // pjax 卡住也不让遮罩一直盖着
+        pjaxTimer = setTimeout(() => finish(true), MAX_WAIT); // pjax 卡住也不让遮罩一直盖着
       });
       document.addEventListener('pjax:complete', () => {
         if (pjaxTimer) { clearTimeout(pjaxTimer); pjaxTimer = null; }
-        finish();
+        finish(true); // 页内切换不重复摆骨架屏
       });
     }
   })();
