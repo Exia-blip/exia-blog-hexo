@@ -1,21 +1,64 @@
 - loading_img = theme.preloader.avatar ? theme.preloader.avatar : theme.avatar.img
+- preloader_max_wait = theme.preloader.max_wait || 3000
+- preloader_reload_cooldown = theme.preloader.reload_cooldown || 20000
 #loading-box(onclick='document.getElementById("loading-box").classList.add("loaded")')
   .loading-bg
     img.loading-img(alt="加载头像" class='nolazyload' src=url_for(loading_img))
     .loading-image-dot
 script.
-  const preloader = {
-    endLoading: () => {
-      document.getElementById('loading-box').classList.add("loaded");
-    },
-    initLoading: () => {
-      document.getElementById('loading-box').classList.remove("loaded")
-    }
-  }
-  window.addEventListener('load',()=> { preloader.endLoading() })
-  setTimeout(function(){preloader.endLoading();},10000)
+  (() => {
+    const MAX_WAIT = !{preloader_max_wait};
+    const COOLDOWN = !{preloader_reload_cooldown};
+    const RELOAD_KEY = 'preloader_last_reload';
+    const box = document.getElementById('loading-box');
+    let timer = null;
+    let interacted = false;
 
-  if (!{theme.pjax && theme.pjax.enable}) {
-    document.addEventListener('pjax:send', () => { preloader.initLoading() })
-    document.addEventListener('pjax:complete', () => { preloader.endLoading() })
-  }
+    const finish = () => { box && box.classList.add('loaded'); };
+
+    const preloader = {
+      endLoading: finish,
+      initLoading: () => { box && box.classList.remove('loaded'); }
+    };
+    window.__preloader = preloader;
+
+    // 用户已经在操作（滚动/点击/按键）时不再强制刷新，避免打断阅读
+    ['scroll', 'click', 'keydown', 'touchstart', 'pointerdown'].forEach((ev) =>
+      window.addEventListener(ev, () => { interacted = true; }, { once: true, passive: true })
+    );
+
+    const onLoad = () => {
+      finish();
+      if (timer) { clearTimeout(timer); timer = null; }
+    };
+    window.addEventListener('load', onLoad, { once: true });
+
+    // 到点：先放行内容（不再死等 10 秒），再判断是否值得自动刷新一次
+    timer = setTimeout(() => {
+      timer = null;
+      const stuck = document.readyState !== 'complete';
+      finish();
+      if (!stuck || interacted) return;
+
+      let last = 0;
+      try { last = Number(sessionStorage.getItem(RELOAD_KEY) || 0); } catch (e) { last = 0; }
+      if (last && Date.now() - last < COOLDOWN) return;
+      try { sessionStorage.setItem(RELOAD_KEY, String(Date.now())); } catch (e) {}
+
+      setTimeout(() => location.reload(), 400);
+    }, MAX_WAIT);
+
+    if (document.readyState === 'complete') onLoad();
+
+    if (!{theme.pjax && theme.pjax.enable}) {
+      let pjaxTimer = null;
+      document.addEventListener('pjax:send', () => {
+        preloader.initLoading();
+        pjaxTimer = setTimeout(finish, MAX_WAIT); // pjax 卡住也不让遮罩一直盖着
+      });
+      document.addEventListener('pjax:complete', () => {
+        if (pjaxTimer) { clearTimeout(pjaxTimer); pjaxTimer = null; }
+        finish();
+      });
+    }
+  })();
