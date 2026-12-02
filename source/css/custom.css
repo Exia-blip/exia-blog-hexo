@@ -428,3 +428,121 @@ figure.highlight {
     padding: 0 .5rem;
   }
 }
+
+/* ---------- 说说 / 即刻短文（/essay/） ----------
+   主题给 .bber-item 固定 32% 三列、图片只有 100px 高的横条，
+   单图卡片右边会空出一大片。卡片仍保持主题的三列（关掉侧栏后每张约 430px，
+   短文本按三列读着正合适），只把图片改成网格铺满，规则与相册详情页一致：
+   1 张通栏 4:3、2 张各半 1:1、3 张首图通栏 + 下两张、4 张 2x2。 */
+#bber .bber-container-img {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  width: 100%;
+  height: auto;
+  margin: .3rem 0 0;
+}
+/* 主题为凑列塞的空 div，不隐藏会占掉网格单元 */
+#bber .bber-container-img .bber-content-noimg {
+  display: none;
+}
+#bber .bber-content-img,
+#bber .bber-content-video {
+  grid-column: span 3;
+  width: auto;
+  height: auto;
+  max-height: none;
+  border-radius: 10px;
+  overflow: hidden;
+}
+/* bilibili 播放器是裸 div，通栏 */
+#bber .bber-container-img > div {
+  grid-column: span 6;
+}
+#bber .bber-container-img > a:only-of-type {
+  grid-column: span 6;
+}
+#bber .bber-container-img > a:nth-last-of-type(3):first-child {
+  grid-column: span 6;
+}
+#bber .bber-container-img > a:nth-last-of-type(4):first-child,
+#bber .bber-container-img > a:nth-last-of-type(4):first-child ~ a {
+  grid-column: span 3;
+}
+#bber .bber-content-img img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  margin: 0;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 0;
+  transition: transform .3s ease;
+}
+#bber .bber-container-img > a:only-of-type img,
+#bber .bber-container-img > a:nth-last-of-type(3):first-child img {
+  aspect-ratio: 4 / 3;
+}
+#bber .bber-content-img:hover img {
+  transform: scale(1.03);
+}
+
+/* ---------- 说说 / 即刻短文（/essay/） ----------
+   主题给 .bber-item 固定 32% 三列、图片只有 100px 高的横条，
+   单图卡片右边会空出一大片。卡片仍保持主题的三列（关掉侧栏后每张约 430px，
+   短文本按三列读着正合适），只把图片改成网格铺满，规则与相册详情页一致：
+   1 张通栏 4:3、2 张各半 1:1、3 张首图通栏 + 下两张、4 张 2x2。 */
+#bber .bber-container-img {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  width: 100%;
+  height: auto;
+  margin: .3rem 0 0;
+}
+/* 主题为凑列塞的空 div，不隐藏会占掉网格单元 */
+#bber .bber-container-img .bber-content-noimg {
+  display: none;
+}
+#bber .bber-content-img,
+#bber .bber-content-video {
+  grid-column: span 3;
+  width: auto;
+  height: auto;
+  max-height: none;
+  border-radius: 10px;
+  overflow: hidden;
+}
+/* bilibili 播放器是裸 div，通栏 */
+#bber .bber-container-img > div {
+  grid-column: span 6;
+}
+#bber .bber-container-img > a:only-of-type {
+  grid-column: span 6;
+}
+#bber .bber-container-img > a:nth-last-of-type(3):first-child {
+  grid-column: span 6;
+}
+#bber .bber-container-img > a:nth-last-of-type(4):first-child,
+#bber .bber-container-img > a:nth-last-of-type(4):first-child ~ a {
+  grid-column: span 3;
+}
+#bber .bber-content-img img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  margin: 0;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 0;
+  transition: transform .3s ease;
+}
+#bber .bber-container-img > a:only-of-type img,
+#bber .bber-container-img > a:nth-last-of-type(3):first-child img {
+  aspect-ratio: 4 / 3;
+}
+#bber .bber-content-img:hover img {
+  transform: scale(1.03);
+}

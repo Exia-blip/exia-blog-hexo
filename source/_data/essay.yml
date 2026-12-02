@@ -1,12 +1,17 @@
 # 说说 / 即刻短文（瀑布流）
 # 页面：/essay/  （source/essay/index.md，type: essay）
+# 首页滚动条：home_essay: true 时，首页顶部会出现「即刻短文」横条（只取前 10 条）
 # 字段说明：
 #   content  正文，支持 HTML
-#   date     时间，格式 YYYY-MM-DD HH:mm:ss
-#   image    图片数组，可空
-#   from     来源（显示一个火苗小图标）
-#   address  地点
-#   link     相关链接
+#   date     时间，格式 YYYY-MM-DD HH:mm:ss（模板里走 new Date()，别用斜杠格式）
+#   image    图片数组，可放 1~4 张（排版见 custom.css 的「说说」段）
+#   video    视频数组，player.bilibili.com 链接会渲染成 bilibili 播放器，
+#            其余当普通 mp4 走灯箱；bilibili 链接记得拼 &autoplay=0
+#   aplayer  音乐 {id, server}，走 meting
+#   from     来源（火苗小图标）
+#   address  地点（定位小图标）
+#   link     相关链接（回形针小图标）
+#   limit    最多展示多少条
 #   top_background 顶部大图
 
 - title: 闲言碎语
@@ -15,8 +20,25 @@
   buttonLink: /about/
   buttonText: 关于本人
   limit: 20
+  home_essay: true
   top_background: /img/banner.webp
   essay_list:
+    - content: 相册先用手头的图重排了一版，素材统一挪到 img/album/ 下，现在一条说说和一条相册都能挂多张图。真照片到位直接换文件名，配置不用动。
+      date: 2026-12-03 05:30:00
+      image:
+        - /img/album/daily/001-desk-night.webp
+        - /img/album/daily/004-wallpaper.webp
+      address: 书房
+      from: 折腾
+
+    - content: 朋友圈页面的官方后端早就解析到拦截页了，最后是自己构建期抓 RSS 出 JSON，再挂一个 Pages Function 分发。抓 feed 别只看状态码，SPA 兜底会返 200 text/html。
+      date: 2026-12-02 23:10:00
+      from: 部署
+
+    - content: pages.dev 到自有域名的 301 放在 Pages Functions 中间件里才管用，_redirects 只认路径不认 host，写域名会静默失效。
+      date: 2026-12-02 20:40:00
+      from: 部署
+
     - content: 把博客从 Hexo 默认主题一路折腾到安知鱼，中间踩的坑比写的文章还多。记录一下，省得下次再踩。
       date: 2026-12-01 22:40:00
       image:
