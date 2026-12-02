@@ -268,3 +268,22 @@ figure.highlight {
     gap: 14px;
   }
 }
+
+/* ============ 朋友圈页 /fcircle/ ============ */
+/* 顶部卡片文字是白色，但 default banner 是浅色云图，白字压上去几乎看不清。
+   加一层左侧深色渐变，只压暗背景不挡内容。 */
+.fcircle_page .author-content.fcirclePage {
+  position: relative;
+}
+.fcircle_page .author-content.fcirclePage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.28) 45%, rgba(0, 0, 0, 0) 78%);
+  pointer-events: none;
+  z-index: 0;
+}
+.fcircle_page .author-content.fcirclePage .card-content {
+  position: relative;
+  z-index: 1;
+}

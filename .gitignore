@@ -17,3 +17,6 @@ chrome-profile/
 
 # wrangler 临时产物
 .wrangler/
+
+# 朋友圈数据缓存（构建期抓 RSS 的中间产物）
+.fcircle-cache.json

@@ -13,6 +13,7 @@ menu:
 
   关于:
     友人帐: /link/ || anzhiyu-icon-link
+    朋友圈: /fcircle/ || anzhiyu-icon-artstation
     留言板: /comments/ || anzhiyu-icon-envelope
     关于本人: /about/ || anzhiyu-icon-paper-plane
     随便逛逛: javascript:toRandomPost() || anzhiyu-icon-shoe-prints1
@@ -1103,12 +1104,15 @@ home_top:
     link: /posts/1b2c3d4e/ # 改成你置顶文章的 abbrlink 链接
 
 # 朋友圈配置
+# 前端用本地副本（source/js/friends/index.js）：官方 vue_js 里后端地址是写死的
+# https://friends.anheyu.com/，该域名现在解析到拦截页，不改就没数据。
+# 本地副本已把 baseURL 换成 /api/fcircle/，数据由 functions/api/fcircle/[[path]].js 供。
 friends_vue:
-  enable: false
-  vue_js: https://npm.elemecdn.com/anzhiyu-theme-static@1.1.1/friends/index.4f887d95.js
-  apiurl: # 朋友圈后端地址
-  top_tips: 使用 友链朋友圈 订阅友链最新文章
-  top_background:
+  enable: true
+  vue_js: /js/friends/index.js
+  apiurl: /api/fcircle/ # 结尾斜杠不能少：random_friends_post.js 是按字符串拼接的
+  top_tips: 订阅友链的最新文章
+  top_background: /img/banner.webp
 
 # 深色模式粒子效果canvas
 universe:
