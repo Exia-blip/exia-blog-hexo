@@ -6,7 +6,7 @@
   path_name: /album/daily/
   cover: /img/cover-1.jpg
   description: 随手拍下的日常片段
-  top_background: /img/banner.jpg
+  top_background: /img/banner.webp
   type: 1
   album_list:
     - content: 夜里写代码的桌面，一盏灯一台机器，外面是城市的光。
@@ -33,7 +33,7 @@
   path_name: /album/tech/
   cover: /img/cover-2.jpg
   description: 桌面、机箱和部署成功的那一刻
-  top_background: /img/banner.jpg
+  top_background: /img/banner.webp
   type: 1
   album_list:
     - content: 一台机器、一个终端，能折腾一整晚。

@@ -19,7 +19,7 @@
 - class_name: 桌面主机
   description: 这台机器的几个关键选择
   tip: 跑分好看和跑得稳，是两件不同的事
-  top_background: /img/banner.jpg
+  top_background: /img/banner.webp
   good_things:
     - title: 核心硬件
       description: 主板、处理器、内存、系统盘

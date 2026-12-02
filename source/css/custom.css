@@ -9,7 +9,7 @@
 #page-header.not-home-page {
   background:
     linear-gradient(180deg, rgba(8, 12, 28, .55) 0%, rgba(8, 12, 28, .15) 38%, rgba(8, 12, 28, .42) 100%),
-    url('/img/banner.jpg') center / cover no-repeat;
+    url('/img/banner.webp') center / cover no-repeat;
 }
 
 /* 导航栏在任何底色上都有可读性：滚动前加一点阴影 */

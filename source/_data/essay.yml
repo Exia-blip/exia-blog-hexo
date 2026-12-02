@@ -15,7 +15,7 @@
   buttonLink: /about/
   buttonText: 关于本人
   limit: 20
-  top_background: /img/banner.jpg
+  top_background: /img/banner.webp
   essay_list:
     - content: 把博客从 Hexo 默认主题一路折腾到安知鱼，中间踩的坑比写的文章还多。记录一下，省得下次再踩。
       date: 2026-12-01 22:40:00

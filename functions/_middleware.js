@@ -2,6 +2,7 @@
  * 1) pages.dev → 正式域名的 301
  * 2) 给所有 HTML 响应补 no-transform
  * 3) 把 /404、/404.html 的 200 纠正成真 404（no-store）
+ * 4) 兜住文本响应的压缩（no-transform 把 CF 的自动压缩一起禁掉了）
  *
  * 为什么用 Pages Functions 而不是 Bulk Redirects：
  *   Bulk Redirects 需要账号级 API token（Bulk URL Redirects: Edit + Filter Lists: Edit），
@@ -20,6 +21,11 @@
  *   初始化（播放器、目录、控制台、懒加载）全不执行。响应带 no-transform 时 CF 不改写响应体。
  *   _headers 的 /* 规则覆盖不到「任意不存在路径」的 404 响应（那条走默认 no-store），
  *   所以这里按 content-type 兜一层。
+ *
+ * 关于压缩：
+ *   no-transform 同时也禁掉了 CF 的 br/gzip，HTML 变成 82KB 明文直传（回访也一样）。
+ *   这里按 body 的实际状态处理：Pages 静态服务有时给出的 body 已经是 gzip 但头被剥掉，
+ *   所以先看魔数再决定补头 / 解压 / 压缩，不依赖任何一边的假设。
  */
 const LEGACY_HOST = 'exia-blog.pages.dev';
 const CANONICAL_ORIGIN = 'https://exia.dpdns.org';
@@ -30,6 +36,55 @@ const CANONICAL_ORIGIN = 'https://exia.dpdns.org';
 //   2) 200 + max-age=0 会进边缘缓存，发版后用户还可能看到旧的 404 页。
 // 这里统一纠成 404 + no-store。
 const NOT_FOUND_PATHS = new Set(['/404', '/404.html']);
+
+const COMPRESSIBLE = /^(?:text\/|application\/(?:json|javascript|xml|xhtml\+xml))/i;
+const GZIP_MAGIC = [0x1f, 0x8b];
+
+async function pipeThroughBytes(bytes, stream) {
+  const body = new Response(bytes).body.pipeThrough(stream);
+  return new Uint8Array(await new Response(body).arrayBuffer());
+}
+
+// Workers 里 request 的 Accept-Encoding 恒为 "gzip"（runtime 已经改写过，判断不出真实客户端），
+// 所以不看它，文本响应一律 gzip —— CF 边缘会给不支持的客户端解掉。
+// 唯一要防的是上游 body 本身已经是 gzip 但 content-encoding 被剥掉，那种情况只补头、别再压。
+async function shapeEncoding(request, res) {
+  const h = res.headers;
+  if (h.get('content-encoding')) return res;
+  if (!res.body || res.status === 204 || res.status === 304) return res;
+  if (!COMPRESSIBLE.test(h.get('content-type') || '')) return res;
+
+  const bytes = new Uint8Array(await res.arrayBuffer());
+
+  const headers = new Headers(h);
+  headers.delete('Content-Length');
+  // 我们改了 body 的编码，源站的 ETag/Last-Modified 不再代表最终字节。
+  // 留着它们会让 CF 边缘拿旧 ETag 校验出 304，继续发缓存里的旧（脏）正文。
+  headers.delete('ETag');
+  headers.delete('Last-Modified');
+
+  const vary = headers.get('Vary');
+  if (!vary) headers.set('Vary', 'Accept-Encoding');
+  else if (!/accept-encoding/i.test(vary)) headers.set('Vary', `${vary}, Accept-Encoding`);
+
+  // 太小就别压，gzip 头比省下的字节还大
+  if (bytes.length < 512) {
+    return new Response(bytes, { status: res.status, statusText: res.statusText, headers });
+  }
+
+  const isGzip = bytes.length > 2 && bytes[0] === GZIP_MAGIC[0] && bytes[1] === GZIP_MAGIC[1];
+  const body = isGzip ? bytes : await pipeThroughBytes(bytes, new CompressionStream('gzip'));
+  headers.set('Content-Encoding', 'gzip');
+
+  // encodeBody: 'manual'（Workers 专有）告诉 runtime「body 已经是编码后的字节，别再压一遍」。
+  // 不加这个，runtime 会照着 Content-Encoding 再编码一次，客户端解一层出来还是乱码。
+  return new Response(body, {
+    status: res.status,
+    statusText: res.statusText,
+    headers,
+    encodeBody: 'manual',
+  });
+}
 
 function as404(res) {
   const headers = new Headers(res.headers);
@@ -42,9 +97,28 @@ function noTransform(res) {
   if (!ct.includes('text/html')) return res;
   const cc = res.headers.get('cache-control') || '';
   if (cc.includes('no-transform')) return res;
-  const out = new Response(res.body, res);
-  out.headers.set('Cache-Control', cc ? `${cc}, no-transform` : 'no-cache, no-transform');
-  return out;
+  // 注意：不能用 new Response(res.body, res) —— 那样会把 content-encoding 剥掉，
+  // body 却仍是压缩后的字节，浏览器拿到的就是一堆乱码。必须显式带 headers。
+  const headers = new Headers(res.headers);
+  headers.set('Cache-Control', cc ? `${cc}, no-transform` : 'no-cache, no-transform');
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+}
+
+// 我们改写了 body 的编码，源站的 ETag 已经不代表最终字节。
+// 若把浏览器（或 CF 边缘 revalidate 时）的条件请求继续透传，静态服务会回 304，
+// 缓存层于是继续沿用旧正文 —— 表现就是「改了代码，线上一直不生效」。
+// 所以带条件头的请求一律剥掉再回源。
+async function fetchStatic(context) {
+  const req = context.request;
+  const headers = new Headers(req.headers);
+  if (!headers.has('if-none-match') && !headers.has('if-modified-since')) return context.next();
+  headers.delete('if-none-match');
+  headers.delete('if-modified-since');
+  try {
+    return await context.next(new Request(req.url, { method: req.method, headers }));
+  } catch {
+    return context.next();
+  }
 }
 
 export async function onRequest(context) {
@@ -52,9 +126,9 @@ export async function onRequest(context) {
 
   // 新域名、预览部署、以及将来的其他 host 一律放行
   if (url.hostname !== LEGACY_HOST) {
-    const res = await context.next();
-    if (NOT_FOUND_PATHS.has(url.pathname)) return as404(res);
-    return noTransform(res);
+    let res = await fetchStatic(context);
+    res = NOT_FOUND_PATHS.has(url.pathname) ? as404(res) : noTransform(res);
+    return shapeEncoding(context.request, res);
   }
 
   const target = CANONICAL_ORIGIN + url.pathname + url.search;

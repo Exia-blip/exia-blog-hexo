@@ -222,7 +222,7 @@ bangumi:
     host:
     port:
   extra_options:
-    top_img: /img/banner.jpg
+    top_img: /img/banner.webp
     lazyload:
       enable: false
 
