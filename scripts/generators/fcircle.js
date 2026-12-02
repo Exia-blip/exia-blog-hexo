@@ -73,6 +73,22 @@ function resolveAsset(src, base) {
   return absolutize(src, base);
 }
 
+// 不少静态站生成的 feed 压根不带日期（美团技术团队就是这样，item 里只有
+// title/link/guid/description）。这种时候从文章路径里反推：/2026/11/26/xxx 或 /2026-11-26-xxx。
+function dateFromLink(url) {
+  const p2 = (n) => String(n).padStart(2, '0');
+  const tries = [
+    url.match(/\/(20\d{2})\/(\d{1,2})\/(\d{1,2})\//),
+    url.match(/\/(20\d{2})-(\d{1,2})-(\d{1,2})(?:[-_/.]|$)/),
+  ];
+  for (const m of tries) {
+    if (!m) continue;
+    const [y, mo, d] = [parseInt(m[1], 10), parseInt(m[2], 10), parseInt(m[3], 10)];
+    if (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) return `${y}-${p2(mo)}-${p2(d)}`;
+  }
+  return '';
+}
+
 function parseFeed(xml, siteUrl) {
   const isAtom = /<feed[\s>]/i.test(xml);
   const blocks = isAtom
@@ -84,9 +100,10 @@ function parseFeed(xml, siteUrl) {
     const title = tag(b, 'title');
     // Atom 用 <link href="">，RSS 用 <link>文本</link>
     const href = isAtom ? attrTag(b, 'link', 'href') : tag(b, 'link');
-    const date = toDate(tag(b, 'published') || tag(b, 'updated') || tag(b, 'pubDate') || tag(b, 'dc:date'));
     const link = absolutize(href, siteUrl);
     if (!title || !link || !/^https?:/i.test(link)) continue;
+    const date = toDate(tag(b, 'published') || tag(b, 'updated') || tag(b, 'pubDate') || tag(b, 'dc:date'))
+      || dateFromLink(link);
     posts.push({ title, link, created: date, updated: date });
   }
   return posts;
@@ -115,6 +132,35 @@ async function tryFetch(url) {
   }
 }
 
+// 有些站的 feed 不在约定路径上，只在首页 HTML 里用 <link rel="alternate"> 声明。
+// 常见路径全部落空时补这一步，能救回一部分「看着像没 RSS」的站。
+async function discoverFeed(link) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 8000);
+  try {
+    const res = await fetch(link, {
+      signal: ctl.signal,
+      redirect: 'follow',
+      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; ExiaBlogFcircle/1.0)', Accept: 'text/html' },
+    });
+    if (!res.ok) return [];
+    const html = (await res.text()).slice(0, 80000);
+    const out = [];
+    for (const tag of html.match(/<link\b[^>]*>/gi) || []) {
+      if (!/rel\s*=\s*["']?alternate/i.test(tag)) continue;
+      if (!/type\s*=\s*["']?application\/(?:rss|atom)\+xml/i.test(tag)) continue;
+      const href = (tag.match(/href\s*=\s*["']([^"']+)["']/i) || [])[1];
+      const abs = pickHttp(href, res.url || link);
+      if (abs && !out.includes(abs)) out.push(abs);
+    }
+    return out;
+  } catch {
+    return [];
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function grabSite(site) {
   // 有显式 feed 就只试它，否则按常见路径挨个试
   const candidates = site.feed
@@ -126,6 +172,16 @@ async function grabSite(site) {
     if (!xml) continue;
     const posts = parseFeed(xml, site.link);
     if (posts.length) return posts.slice(0, PER_SITE_POSTS);
+  }
+
+  // 常见路径全空 → 看首页有没有声明 feed
+  if (!site.feed) {
+    for (const url of await discoverFeed(site.link)) {
+      const xml = await tryFetch(url);
+      if (!xml) continue;
+      const posts = parseFeed(xml, site.link);
+      if (posts.length) return posts.slice(0, PER_SITE_POSTS);
+    }
   }
   return null;
 }
@@ -183,10 +239,24 @@ function collectSites(hexo) {
   const sites = [];
   const seen = new Set();
 
+  // fcircle.yml 支持两种写法：
+  //   数组        —— 旧格式，直接就是订阅列表
+  //   {feeds, exclude} —— 推荐格式，可排除永远抓不到 feed 的站（比如纯文档站）
+  const raw = data.fcircle;
+  const extras = Array.isArray(raw) ? raw : (raw && raw.feeds) || [];
+  const excludeRaw = (!Array.isArray(raw) && raw && raw.exclude) || [];
+
+  const normHost = (v) => {
+    try { return new URL(String(v).trim()).hostname.replace(/^www\./, '').toLowerCase(); }
+    catch { return String(v).trim().replace(/^www\./, '').toLowerCase(); }
+  };
+  const exclude = new Set(excludeRaw.map(normHost).filter(Boolean));
+
   const push = (s) => {
     if (!s || !s.link) return;
     let host;
     try { host = new URL(s.link).hostname.replace(/^www\./, ''); } catch { return; }
+    if (exclude.has(host.toLowerCase())) return;
     if (seen.has(host)) return;
     seen.add(host);
     sites.push(s);
@@ -195,7 +265,7 @@ function collectSites(hexo) {
   for (const group of data.link || []) {
     for (const item of (group && group.link_list) || []) push(item);
   }
-  for (const extra of data.fcircle || []) push(extra);
+  for (const extra of extras) push(extra);
 
   return sites;
 }
