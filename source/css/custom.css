@@ -141,25 +141,78 @@ figure.highlight {
   height: auto;
 }
 
-/* ---------- 相册卡片：图片原始比例会把卡片拉成竖长条 ---------- */
+/* ---------- 相册列表 /album/ ----------
+   主题的 album.css 没被 index.styl 引入（产物里根本没有 card_cover 规则），
+   所以布局全靠这里。原来按 1/4 固定宽度，站内只有两三个相册时
+   会挤在左边、右边空一大片，改成按实际数量均分的 grid。
+   优先级说明：这些规则都不带 !important，主题后续若引入 album.css，
+   下面用 #album 前缀的选择器仍然优先于 .card-album 单类。 */
+#album .card-album {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+  margin: 40px 0 0;
+}
+/* 主题为了凑满四列塞的占位块，grid 下会变成空行，直接隐藏 */
+#album .card-album .album-content-nocover {
+  display: none;
+}
 #album .card-album .card {
+  display: block;
+  width: auto;
   height: auto;
+  padding: 0;
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--anzhiyu-card-bg);
+  box-shadow: var(--anzhiyu-shadow-border);
+  transition: transform .25s ease;
+}
+#album .card-album .card:hover {
+  transform: translateY(-4px);
+}
+/* 标题是白字，封面有浅色的（浅灰渐变那张几乎全白）就糊成一片。
+   压一层上下深、中间浅的渐变，遮住文字背后的亮部，又不太损图片观感。 */
+#album .card-album .card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, .42) 0%, rgba(0, 0, 0, .08) 42%, rgba(0, 0, 0, .55) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+#album .card-album .card__content {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 20px;
+  z-index: 2;
 }
 #album .card-album .card .card_cover {
+  display: block;
   width: 100%;
   height: auto;
   aspect-ratio: 4 / 3;
   object-fit: cover;
+  border-radius: 24px;
+  filter: brightness(.78) saturate(1.15);
 }
 /* 标题限两行，否则长描述会溢出卡片 */
-#album .card-album .card {
-  overflow: hidden;
-}
 #album .card-album .card__heading {
   font-size: .95rem;
   line-height: 1.4;
   max-height: 2.8em;
   overflow: hidden;
+  text-shadow: 1px 1px 12px rgba(0, 0, 0, .45);
+}
+@media (max-width: 768px) {
+  #album .card-album {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin-top: 20px;
+  }
 }
 
 /* ---------- 友链卡片 ----------
@@ -286,4 +339,19 @@ figure.highlight {
 .fcircle_page .author-content.fcirclePage .card-content {
   position: relative;
   z-index: 1;
+}
+
+/* ---------- 相册详情页 ---------- */
+/* 时间线卡片之间原本靠 hr 分隔，图多的时候会显得挤，
+   统一给卡片一点内边距和圆角，和列表页的卡片对齐 */
+#album_detail .album-item .album-content {
+  padding-bottom: .4rem;
+}
+#album_detail .album-item img {
+  border-radius: 12px;
+}
+@media (max-width: 768px) {
+  #album_detail .timeline {
+    padding: 0 .5rem;
+  }
 }
