@@ -33,6 +33,10 @@ jobs:
       - name: Build
         run: npx hexo clean && npx hexo generate
 
+      # CSS/JS 走一年强缓存，依赖引用带 ?v=<内容哈希>，漏挂会让用户长期看不到新样式
+      - name: Verify asset versioning
+        run: node tools/verify-asset-version.js
+
       - name: Publish
         uses: cloudflare/wrangler-action@v4
         with:

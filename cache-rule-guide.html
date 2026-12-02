@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloudflare Cache Rule 配置指引 · exia.dpdns.org</title>
+<style>
+  :root{
+    --bg:#f3f5f7;
+    --card:#ffffff;
+    --ink:#14171a;
+    --ink-2:#4a5158;
+    --muted:#868e96;
+    --line:#e2e6ea;
+    --cf:#f6821f;
+    --cf-soft:#fff4e8;
+    --blue:#0051c3;
+    --green:#0f8a4d;
+    --red:#c02b2b;
+    --radius:12px;
+    --mono:"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;padding:40px 20px 80px;
+    background:var(--bg);color:var(--ink);
+    font:15px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1000px;margin:0 auto}
+
+  /* ---------- 页头 ---------- */
+  header{margin-bottom:36px}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font:600 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;
+    color:var(--cf);background:var(--cf-soft);
+    padding:7px 12px;border-radius:999px;margin-bottom:18px;
+  }
+  h1{font-size:31px;line-height:1.3;margin:0 0 10px;letter-spacing:-.01em;font-weight:700}
+  .lede{color:var(--ink-2);font-size:15.5px;margin:0;max-width:720px}
+  .facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+  .fact{
+    background:var(--card);border:1px solid var(--line);border-radius:10px;
+    padding:10px 14px;font-size:13px;color:var(--ink-2);
+    display:flex;gap:8px;align-items:baseline;
+  }
+  .fact b{color:var(--ink);font-weight:650}
+  .fact.good b{color:var(--green)}
+  .fact.warn b{color:var(--cf)}
+
+  /* ---------- 步骤卡 ---------- */
+  .step{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:26px;margin-bottom:22px;box-shadow:0 1px 2px rgba(20,23,26,.04);
+  }
+  .step-head{display:flex;gap:14px;align-items:flex-start;margin-bottom:6px}
+  .num{
+    flex:0 0 30px;height:30px;border-radius:50%;
+    background:var(--cf);color:#fff;font:700 14px/30px var(--mono);
+    text-align:center;margin-top:2px;
+  }
+  .step h2{font-size:19px;margin:0;font-weight:680;letter-spacing:-.005em}
+  .step .sub{color:var(--muted);font-size:13.5px;margin:2px 0 0}
+  .step-body{padding-left:44px}
+  @media (max-width:640px){ .step-body{padding-left:0} .step{padding:20px} }
+
+  /* ---------- 操作清单 ---------- */
+  .do{list-style:none;padding:0;margin:18px 0 0}
+  .do li{position:relative;padding-left:26px;margin-bottom:9px;color:var(--ink-2)}
+  .do li::before{
+    content:"";position:absolute;left:8px;top:11px;
+    width:6px;height:6px;border-radius:50%;background:var(--cf);
+  }
+  .do li b{color:var(--ink);font-weight:650}
+  kbd{
+    font:600 12.5px/1.6 var(--mono);background:#f1f3f5;border:1px solid #dde1e5;
+    border-bottom-width:2px;border-radius:5px;padding:1px 6px;color:#2b3137;white-space:nowrap;
+  }
+  code{font:13px/1.6 var(--mono);background:#f1f3f5;padding:2px 6px;border-radius:5px;color:#b3305a}
+
+  /* ---------- 直达链接 ---------- */
+  .direct{
+    display:flex;align-items:center;gap:10px;margin-top:16px;
+    background:#fbfcfd;border:1px dashed #cfd6dd;border-radius:9px;padding:11px 13px;
+  }
+  .direct .lbl{font:600 11px/1 var(--mono);color:var(--muted);letter-spacing:.06em;text-transform:uppercase;flex:0 0 auto}
+  .direct .val{
+    font:12.5px/1.55 var(--mono);color:var(--blue);word-break:break-all;flex:1 1 auto;
+  }
+  .copy{
+    flex:0 0 auto;border:1px solid #d3d9df;background:#fff;border-radius:6px;
+    padding:5px 11px;font-size:12px;color:var(--ink-2);cursor:pointer;
+    font-family:inherit;transition:.15s;
+  }
+  .copy:hover{border-color:var(--cf);color:var(--cf)}
+  .copy.ok{border-color:var(--green);color:var(--green)}
+
+  /* ---------- 模拟控制台 ---------- */
+  .shot{
+    position:relative;margin:20px 0 6px;
+    border:1px solid #d6dbe1;border-radius:11px;overflow:hidden;
+    background:#fff;box-shadow:0 4px 16px rgba(20,23,26,.07);
+  }
+  .chrome{
+    display:flex;align-items:center;gap:8px;
+    padding:9px 12px;background:#eceff2;border-bottom:1px solid #dfe3e8;
+  }
+  .chrome i{width:9px;height:9px;border-radius:50%;background:#cfd5db;display:block}
+  .chrome i:nth-child(1){background:#e8998d}
+  .chrome i:nth-child(2){background:#e6c98a}
+  .chrome i:nth-child(3){background:#9fcfa9}
+  .chrome .url{
+    flex:1;background:#fff;border:1px solid #e0e4e8;border-radius:5px;
+    font:11.5px/1.5 var(--mono);color:#6b7480;padding:3px 9px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .app{display:flex;min-height:0;font-size:13px}
+
+  .side{
+    flex:0 0 186px;background:#fafbfc;border-right:1px solid #e8ebee;
+    padding:12px 0;color:#4c545c;
+  }
+  .side .zone{
+    display:flex;align-items:center;gap:8px;padding:6px 14px 12px;
+    font-weight:650;color:var(--ink);font-size:12.5px;
+    border-bottom:1px solid #eceff2;margin-bottom:8px;
+  }
+  .side .badge{
+    font:600 9.5px/1 var(--mono);color:#0f8a4d;background:#e8f5ee;
+    padding:3px 5px;border-radius:4px;letter-spacing:.03em;
+  }
+  .side .grp{
+    padding:8px 14px 4px;font:600 10px/1 var(--mono);
+    letter-spacing:.1em;text-transform:uppercase;color:#9aa3ab;
+  }
+  .side a{
+    display:block;padding:6px 14px;color:#4c545c;text-decoration:none;
+    border-left:2px solid transparent;font-size:12.5px;
+  }
+  .side a.on{
+    background:#fff4e8;color:#b35b00;border-left-color:var(--cf);font-weight:650;
+  }
+  .side a.dim{color:#a8b0b8}
+
+  .canvas{flex:1;min-width:0;padding:18px 22px 22px}
+  .crumb{font:11.5px/1.5 var(--mono);color:#9aa3ab;margin-bottom:10px}
+  .ptitle{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding-bottom:13px;border-bottom:1px solid #eceff2;margin-bottom:16px;
+  }
+  .ptitle h3{font-size:17px;margin:0;font-weight:680;letter-spacing:-.01em}
+  .ptitle p{margin:3px 0 0;font-size:12px;color:#868e96}
+  .btn{
+    display:inline-block;background:var(--blue);color:#fff;
+    font-size:12.5px;font-weight:600;padding:7px 15px;border-radius:6px;
+    border:none;white-space:nowrap;
+  }
+  .btn.ghost{background:#fff;color:#3d444b;border:1px solid #d3d9df}
+  .btn.orange{background:var(--cf)}
+  .btn.sm{padding:5px 11px;font-size:11.5px}
+
+  /* 表单 */
+  .field{margin-bottom:16px}
+  .field > label{
+    display:block;font-size:12px;font-weight:650;color:#3d444b;margin-bottom:5px;
+  }
+  .input{
+    border:1px solid #d3d9df;border-radius:6px;padding:7px 10px;
+    font-size:12.5px;color:var(--ink);background:#fff;
+    display:flex;align-items:center;gap:8px;
+  }
+  .input.ph{color:#a8b0b8}
+  .input.sel::after{content:"⌄";margin-left:auto;color:#868e96;font-size:13px}
+  .expr{
+    border:1px solid #d3d9df;border-radius:7px;overflow:hidden;background:#fff;
+  }
+  .expr .row{
+    display:flex;align-items:center;gap:0;border-bottom:1px solid #eceff2;
+    font-size:12px;
+  }
+  .expr .row:last-child{border-bottom:none}
+  .expr .row > div{padding:8px 11px;border-right:1px solid #eceff2}
+  .expr .row > div:last-child{border-right:none}
+  .expr .k{flex:0 0 auto;font-weight:600;color:#3d444b;background:#fafbfc}
+  .expr .logic{
+    background:#fafbfc;font:600 11px/1 var(--mono);color:#b35b00;
+    padding:6px 11px;border-bottom:1px solid #eceff2;
+  }
+
+  .thenbox{
+    border:1px solid #e0e4e8;border-radius:8px;padding:0;overflow:hidden;
+  }
+  .thenbox .hdr{
+    background:#fafbfc;border-bottom:1px solid #e8ebee;
+    padding:7px 12px;font:600 11px/1 var(--mono);color:#868e96;
+    letter-spacing:.08em;text-transform:uppercase;
+  }
+  .thenbox .sec{padding:12px 13px;border-bottom:1px solid #f0f2f4}
+  .thenbox .sec:last-child{border-bottom:none}
+  .sec .lbl2{font-size:11.5px;font-weight:650;color:#4c545c;margin-bottom:7px}
+  .radio{
+    display:flex;align-items:center;gap:8px;font-size:12.5px;
+    padding:5px 0;color:#3d444b;
+  }
+  .dot{
+    width:14px;height:14px;border-radius:50%;border:1.5px solid #c2c9d0;flex:0 0 auto;
+    position:relative;background:#fff;
+  }
+  .dot.on{border-color:var(--blue)}
+  .dot.on::after{
+    content:"";position:absolute;inset:2.5px;border-radius:50%;background:var(--blue);
+  }
+  .opts{
+    margin-top:7px;border:1px solid #d3d9df;border-radius:6px;
+    background:#fff;overflow:hidden;box-shadow:0 6px 18px rgba(20,23,26,.09);
+  }
+  .opts div{padding:7px 11px;font-size:12px;color:#4c5158;border-bottom:1px solid #f2f4f6}
+  .opts div:last-child{border-bottom:none}
+  .opts div.sel2{background:#eef4fd;color:var(--blue);font-weight:600}
+
+  /* 规则列表 */
+  table.list{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:4px}
+  table.list th{
+    text-align:left;font:600 10.5px/1 var(--mono);color:#9aa3ab;
+    letter-spacing:.07em;text-transform:uppercase;padding:8px 10px;
+    border-bottom:1px solid #e8ebee;
+  }
+  table.list td{padding:10px;border-bottom:1px solid #f2f4f6;color:#4c5158;vertical-align:top}
+  table.list tr:last-child td{border-bottom:none}
+  .pill{
+    display:inline-block;font:600 10.5px/1 var(--mono);
+    padding:4px 7px;border-radius:4px;letter-spacing:.03em;
+  }
+  .pill.on{background:#e8f5ee;color:#0f8a4d}
+  .pill.off{background:#f1f3f5;color:#868e96}
+
+  /* 定位标记 */
+  .tag{
+    display:inline-block;width:17px;height:17px;border-radius:50%;
+    background:var(--cf);color:#fff;
+    font:700 10.5px/17px var(--mono);text-align:center;
+    vertical-align:1px;margin-right:7px;
+    box-shadow:0 0 0 2.5px rgba(246,130,31,.2);
+    flex:0 0 auto;
+  }
+  .shot-caption{
+    font-size:12px;color:var(--muted);margin:8px 0 0;
+    display:flex;gap:6px;align-items:flex-start;
+  }
+  .shot-caption::before{content:"还原图";flex:0 0 auto;font:600 10px/1.6 var(--mono);
+    background:#eef0f3;color:#868e96;padding:1px 6px;border-radius:4px;letter-spacing:.04em}
+
+  /* 结果框 */
+  .result{
+    border-left:3px solid var(--green);background:#f4fbf7;
+    border-radius:0 8px 8px 0;padding:13px 16px;margin-top:16px;font-size:13.5px;
+  }
+  .result.warn{border-left-color:var(--cf);background:#fffaf4}
+  .result b{font-weight:650}
+  pre{
+    margin:10px 0 0;background:#1c2128;color:#c9d1d9;border-radius:8px;
+    padding:14px 16px;overflow-x:auto;font:12.5px/1.75 var(--mono);
+  }
+  pre .c{color:#7d8590}
+  pre .g{color:#7ee787}
+  pre .y{color:#e3b341}
+  pre .r{color:#ff7b72}
+
+  /* 表格 */
+  .cmp{width:100%;border-collapse:collapse;margin-top:14px;font-size:13.5px}
+  .cmp th{
+    text-align:left;padding:9px 12px;border-bottom:2px solid var(--line);
+    font:600 11px/1.4 var(--mono);color:var(--muted);letter-spacing:.06em;text-transform:uppercase;
+  }
+  .cmp td{padding:10px 12px;border-bottom:1px solid #eef1f4;color:var(--ink-2)}
+  .cmp td:first-child{color:var(--ink);font-weight:600}
+  .cmp tr:last-child td{border-bottom:none}
+  .mono{font-family:var(--mono);font-size:12.5px}
+
+  /* 页脚 */
+  footer{
+    margin-top:40px;padding-top:20px;border-top:1px solid #dfe3e8;
+    font-size:12.5px;color:var(--muted);
+  }
+  footer p{margin:0 0 6px}
+
+  @media (max-width:720px){
+    body{padding:24px 12px 60px}
+    h1{font-size:24px}
+    .side{display:none}
+    .canvas{padding:14px}
+    .expr .row{flex-wrap:wrap}
+    .expr .row > div{flex:1 1 auto;border-right:none;border-bottom:1px solid #f2f4f6}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">Cloudflare · Cache Rules</div>
+  <h1>给博客 HTML 加边缘缓存</h1>
+  <p class="lede">
+    现在每次访问都要回源取页面，多花约 120ms。一条 Cache Rule 就能让页面在边缘节点直接返回。
+    全程 4 步，纯控制台操作，不填代码、不留后遗症，随时可关。
+  </p>
+  <div class="facts">
+    <span class="fact">Zone <b>exia.dpdns.org</b></span>
+    <span class="fact good">预期 TTFB <b>0.50s → 0.39s</b></span>
+    <span class="fact warn">影响范围 <b>仅 HTML 页</b></span>
+    <span class="fact">耗时 <b>约 2 分钟</b></span>
+  </div>
+</header>
+
+<!-- ============ 步骤 1 ============ -->
+<section class="step">
+  <div class="step-head">
+    <div class="num">1</div>
+    <div>
+      <h2>打开 Cache Rules 页面</h2>
+      <p class="sub">直达链接最快，省得在侧栏里找</p>
+    </div>
+  </div>
+  <div class="step-body">
+
+    <div class="direct">
+      <span class="lbl">直达</span>
+      <span class="val" id="dlink">https://dash.cloudflare.com/df3b6232a4668484576cb81486c74660/exia.dpdns.org/caching/cache-rules</span>
+      <button class="copy" onclick="cp(this)">复制</button>
+    </div>
+
+    <ul class="do">
+      <li>如果你的账号还没登录，会先跳登录页，登完自动回到这个地址。</li>
+      <li>手动找的路径：左侧栏点 <b>exia.dpdns.org</b> → <b>Caching</b> → <b>Cache Rules</b>。</li>
+      <li>看到右上角 <b>Create rule</b> 按钮就对了（见图 ①）。</li>
+    </ul>
+
+    <div class="shot">
+      <div class="chrome"><i></i><i></i><i></i>
+        <div class="url">dash.cloudflare.com/…/exia.dpdns.org/caching/cache-rules</div>
+      </div>
+      <div class="app">
+        <nav class="side">
+          <div class="zone">exia.dpdns.org <span class="badge">ACTIVE</span></div>
+          <div class="grp">Overview</div>
+          <a class="dim">Overview</a>
+          <div class="grp">Speed</div>
+          <a class="dim">Settings</a>
+          <div class="grp">Caching</div>
+          <a class="on">Cache Rules</a>
+          <a class="dim">Configuration</a>
+          <a class="dim">Tiered Cache</a>
+          <div class="grp">Rules</div>
+          <a class="dim">Transform Rules</a>
+          <a class="dim">Redirect Rules</a>
+        </nav>
+        <div class="canvas">
+          <div class="crumb">exia.dpdns.org › Caching › Cache Rules</div>
+          <div class="ptitle">
+            <div>
+              <h3>Cache Rules</h3>
+              <p>定制内容在 Cloudflare 边缘的缓存方式</p>
+            </div>
+            <span style="display:inline-flex;align-items:center;gap:0">
+              <span class="tag">1</span><button class="btn">Create rule</button>
+            </span>
+          </div>
+          <table class="list">
+            <thead><tr><th style="width:32%">规则名称</th><th>匹配条件</th><th style="width:18%">状态</th></tr></thead>
+            <tbody>
+              <tr>
+                <td colspan="3" style="text-align:center;color:#a8b0b8;padding:26px 10px">
+                  还没有任何 Cache Rule
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <p class="shot-caption">①定位「Create rule」按钮；左栏 Caching 分组下的 Cache Rules 是入口</p>
+
+  </div>
+</section>
+
+<!-- ============ 步骤 2 ============ -->
+<section class="step">
+  <div class="step-head">
+    <div class="num">2</div>
+    <div>
+      <h2>命名 + 设置匹配条件</h2>
+      <p class="sub">让规则命中全部请求，静态资源会靠自己的 Cache-Control 自动跳过</p>
+    </div>
+  </div>
+  <div class="step-body">
+
+    <ul class="do">
+      <li><b>Rule name</b> 填 <code>html-edge-cache</code>（名字随便，方便以后认出来）。</li>
+      <li>「When incoming requests match…」保持默认的 <b>All incoming requests</b>。</li>
+      <li>如果默认不是它，点 <b>Edit expression</b> 再切回简单模式，或按图 ② 的表达式填。</li>
+    </ul>
+
+    <div class="result warn" style="margin-top:14px">
+      <b>为什么不精确匹配 HTML 路径？</b>
+      因为第 3 步选的是「沿用 Cache-Control」，而站内 CSS/JS 是 <span class="mono">max-age=0, must-revalidate</span>、图片是 7 天、vendor 是一年。
+      静态资源会按自己的头各走各的，不需要在这一层排除。规则越简单，出错面越小。
+    </div>
+
+    <div class="shot">
+      <div class="chrome"><i></i><i></i><i></i>
+        <div class="url">dash.cloudflare.com/…/cache-rules/create</div>
+      </div>
+      <div class="app">
+        <nav class="side">
+          <div class="zone">exia.dpdns.org <span class="badge">ACTIVE</span></div>
+          <div class="grp">Caching</div>
+          <a class="on">Cache Rules</a>
+          <a class="dim">Configuration</a>
+          <div class="grp">Rules</div>
+          <a class="dim">Transform Rules</a>
+          <a class="dim">Redirect Rules</a>
+        </nav>
+        <div class="canvas">
+          <div class="crumb">Cache Rules › Create rule</div>
+          <div class="ptitle"><div><h3>Create a cache rule</h3></div></div>
+
+          <div class="field">
+            <label><span class="tag">2</span>Rule name <span style="color:#a8b0b8;font-weight:400">(optional)</span></label>
+            <div class="input">html-edge-cache</div>
+          </div>
+
+          <div class="field">
+            <label>When incoming requests match…</label>
+            <div class="input sel">All incoming requests</div>
+          </div>
+
+          <div class="field" style="margin-bottom:0">
+            <label style="color:#868e96;font-weight:500;font-size:11.5px">或者，用表达式写（等价于上面那条）</label>
+            <div class="expr">
+              <div class="logic">IF</div>
+              <div class="row">
+                <div class="k" style="flex:0 0 90px">Field</div>
+                <div style="flex:1">URI Path</div>
+              </div>
+              <div class="row">
+                <div class="k" style="flex:0 0 90px">Operator</div>
+                <div style="flex:1">matches</div>
+              </div>
+              <div class="row">
+                <div class="k" style="flex:0 0 90px">Value</div>
+                <div style="flex:1"><code>^/.*</code></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="shot-caption">②Rule name 建议写死一个固定名字，以后排查时一眼能认出来</p>
+
+  </div>
+</section>
+
+<!-- ============ 步骤 3 ============ -->
+<section class="step">
+  <div class="step-head">
+    <div class="num">3</div>
+    <div>
+      <h2>设置「Then…」的两个选项</h2>
+      <p class="sub">这一步是全部改动里唯一真正起作用的地方，两个值都不能选错</p>
+    </div>
+  </div>
+  <div class="step-body">
+
+    <ul class="do">
+      <li><b>Cache eligibility</b> → 选 <b>Eligible for cache</b>（另一个是 Bypass cache，选错等于没做）。</li>
+      <li><b>Edge TTL</b> → 选 <b>Use cache-control header if present, bypass cache if not</b>。</li>
+      <li><b>Browser TTL</b> 保持默认 <b>Respect origin TTL</b>，不要动。</li>
+      <li><b>Cache key</b> 保持默认，不要动。</li>
+    </ul>
+
+    <div class="shot">
+      <div class="chrome"><i></i><i></i><i></i>
+        <div class="url">dash.cloudflare.com/…/cache-rules/create</div>
+      </div>
+      <div class="app">
+        <nav class="side">
+          <div class="zone">exia.dpdns.org <span class="badge">ACTIVE</span></div>
+          <div class="grp">Caching</div>
+          <a class="on">Cache Rules</a>
+          <a class="dim">Configuration</a>
+          <div class="grp">Rules</div>
+          <a class="dim">Redirect Rules</a>
+        </nav>
+        <div class="canvas">
+          <div class="crumb">Cache Rules › Create rule</div>
+
+          <div class="thenbox">
+            <div class="hdr">Then…</div>
+
+            <div class="sec">
+              <div class="lbl2"><span class="tag">3</span>Cache eligibility</div>
+              <div class="radio"><span class="dot on"></span>Eligible for cache</div>
+              <div class="radio"><span class="dot"></span>Bypass cache</div>
+            </div>
+
+            <div class="sec">
+              <div class="lbl2"><span class="tag">4</span>Edge TTL</div>
+              <div class="input sel" style="border-color:#7aa7e8;background:#f7faff">
+                Use cache-control header if present, bypass cache if not
+              </div>
+              <div class="opts">
+                <div class="sel2">Use cache-control header if present, bypass cache if not</div>
+                <div>Bypass cache</div>
+                <div>Ignore cache-control header and use this TTL</div>
+              </div>
+            </div>
+
+            <div class="sec">
+              <div class="lbl2">Browser TTL</div>
+              <div class="input sel">Respect origin TTL</div>
+            </div>
+
+            <div class="sec" style="border-bottom:none">
+              <div class="lbl2">Cache key</div>
+              <div class="input sel">Default</div>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:flex-end;gap:9px;margin-top:16px">
+            <button class="btn ghost">Cancel</button>
+            <button class="btn">Deploy</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="shot-caption">③Cache eligibility 选 Eligible ④Edge TTL 选沿用 Cache-Control 头</p>
+
+    <div class="result warn">
+      <b>为什么 Edge TTL 不能选「Ignore cache-control header and use this TTL」？</b>
+      那会让所有资源都被强行缓存成同一个时长——包括 CSS/JS。站内文件名不带 hash，
+      样式改了用户还拿着旧缓存，属于自己给自己挖坑。沿用头才是正确的做法。
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ 步骤 4 ============ -->
+<section class="step">
+  <div class="step-head">
+    <div class="num">4</div>
+    <div>
+      <h2>Deploy 并确认规则已生效</h2>
+      <p class="sub">点完会回到列表页，能看到规则状态是 Active</p>
+    </div>
+  </div>
+  <div class="step-body">
+
+    <ul class="do">
+      <li>点右下角 <b>Deploy</b>，等 3–5 秒。</li>
+      <li>回到列表页，应看到 <b>html-edge-cache</b>，状态 <b>Active</b>（见图 ⑤）。</li>
+      <li>顺序很重要：<b>规则要排在所有 Bypass 类规则之前</b>。如果你之前建过别的规则，拖到最上面。</li>
+    </ul>
+
+    <div class="shot">
+      <div class="chrome"><i></i><i></i><i></i>
+        <div class="url">dash.cloudflare.com/…/exia.dpdns.org/caching/cache-rules</div>
+      </div>
+      <div class="app">
+        <nav class="side">
+          <div class="zone">exia.dpdns.org <span class="badge">ACTIVE</span></div>
+          <div class="grp">Caching</div>
+          <a class="on">Cache Rules</a>
+          <a class="dim">Configuration</a>
+        </nav>
+        <div class="canvas">
+          <div class="crumb">exia.dpdns.org › Caching › Cache Rules</div>
+          <div class="ptitle">
+            <div><h3>Cache Rules</h3><p>1 rule</p></div>
+            <button class="btn">Create rule</button>
+          </div>
+          <table class="list">
+            <thead><tr><th style="width:34%">规则名称</th><th>匹配条件</th><th style="width:16%">状态</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><b><span class="tag">5</span>html-edge-cache</b></td>
+                <td class="mono" style="font-size:11.5px">All incoming requests · Edge TTL: 沿用 Cache-Control</td>
+                <td><span class="pill on">ACTIVE</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <p class="shot-caption">⑤状态 Active、排在列表最上面，就是生效了</p>
+
+  </div>
+</section>
+
+<!-- ============ 验证 ============ -->
+<section class="step">
+  <div class="step-head">
+    <div class="num" style="background:var(--green)">✓</div>
+    <div>
+      <h2>验证：看响应头就知道成没成</h2>
+      <p class="sub">不用等，配完立刻能查</p>
+    </div>
+  </div>
+  <div class="step-body">
+
+    <p style="color:var(--ink-2);margin:14px 0 0">
+      连续请求两次同一个页面，第二次的 <span class="mono">cf-cache-status</span> 应该从
+      <span class="mono" style="color:var(--red)">DYNAMIC</span> 变成
+      <span class="mono" style="color:var(--green)">HIT</span>：
+    </p>
+
+<pre><span class="c"># 第一次（miss）</span>
+curl -sI https://exia.dpdns.org/ | grep -iE "cf-cache-status|cache-control"
+<span class="r">cf-cache-status: MISS</span>
+cache-control: public, max-age=0, s-maxage=60, stale-while-revalidate=600
+
+<span class="c"># 隔 1 秒再请求（hit）</span>
+curl -sI https://exia.dpdns.org/ | grep -iE "cf-cache-status|age"
+<span class="g">cf-cache-status: HIT</span>
+<span class="g">age: 1</span></pre>
+
+    <table class="cmp">
+      <thead><tr><th>指标</th><th>现在</th><th>配完后预期</th></tr></thead>
+      <tbody>
+        <tr><td><span class="mono">cf-cache-status</span></td><td style="color:var(--red)">DYNAMIC</td><td style="color:var(--green)">HIT（回访时）</td></tr>
+        <tr><td>TTFB（首页）</td><td>0.45 – 0.52s</td><td><b>0.36 – 0.40s</b></td></tr>
+        <tr><td>CSS / 图片</td><td>不变</td><td>不变</td></tr>
+        <tr><td>改版后看到新内容</td><td>立即可见</td><td>最多延迟 60 秒</td></tr>
+      </tbody>
+    </table>
+
+    <div class="result">
+      <b>唯一的代价</b>：发新文章后，边缘最多 60 秒内还在返回旧页面。Pages 每次部署会主动清理自己域的缓存，
+      所以实际延迟通常更短。对个人博客来说这个延迟可以忽略。
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ 回滚 ============ -->
+<section class="step">
+  <div class="step-head">
+    <div class="num" style="background:var(--ink-2)">↺</div>
+    <div>
+      <h2>不想要了怎么办</h2>
+      <p class="sub">三步退回原状，不需要改任何代码</p>
+    </div>
+  </div>
+  <div class="step-body">
+    <ul class="do">
+      <li>回到 Cache Rules 列表，把 <b>html-edge-cache</b> 的开关关掉（变成 Inactive）。</li>
+      <li>或者点右侧 <b>⋯</b> → <b>Delete</b> 直接删掉。</li>
+      <li>60 秒内边缘缓存自然过期，站点回到现在的行为，无需重新部署。</li>
+    </ul>
+    <div class="result warn">
+      <b>站点代码那边不用动。</b> <span class="mono">_headers</span> 里的
+      <span class="mono">s-maxage=60</span>（提交 <span class="mono">e7fd76a</span>）是这条规则的配套声明，
+      留着无害；规则删了它就是个被忽略的头，不会造成任何影响。
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p><b>关于这里的「图」</b>：不是真实截屏。我无法访问你已登录的 Cloudflare 控制台，所以按当前版本的界面结构逐屏还原，
+  字段文案与选项名称都是实际值。按钮的具体位置可能因 Cloudflare 改版有几像素偏差，但文字标签是准的——按文字找不会错。</p>
+  <p><b>配完告诉我一声</b>，我跑前后对比给你确认 TTFB 实际降了多少、是否命中 HIT、有没有误伤静态资源。</p>
+</footer>
+
+</div>
+
+<script>
+function cp(btn){
+  const t = document.getElementById('dlink').textContent.trim();
+  const done = () => {
+    btn.textContent = '已复制';
+    btn.classList.add('ok');
+    setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('ok'); }, 1600);
+  };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(t).then(done).catch(fallback);
+  } else { fallback(); }
+  function fallback(){
+    const ta = document.createElement('textarea');
+    ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch(e) { btn.textContent = '请手动选中'; }
+    document.body.removeChild(ta);
+  }
+}
+</script>
+</body>
+</html>
