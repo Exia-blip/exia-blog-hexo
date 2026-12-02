@@ -1,6 +1,7 @@
 /**
  * 1) pages.dev → 正式域名的 301
  * 2) 给所有 HTML 响应补 no-transform
+ * 3) 把 /404、/404.html 的 200 纠正成真 404（no-store）
  *
  * 为什么用 Pages Functions 而不是 Bulk Redirects：
  *   Bulk Redirects 需要账号级 API token（Bulk URL Redirects: Edit + Filter Lists: Edit），
@@ -23,6 +24,19 @@
 const LEGACY_HOST = 'exia-blog.pages.dev';
 const CANONICAL_ORIGIN = 'https://exia.dpdns.org';
 
+// /404 与 /404.html 是真实存在的静态文件，Pages 会按 200 返回（clean URL 把 .html 抹掉）。
+// 两个后果：
+//   1) 软 404 会被搜索引擎当正常页收录；
+//   2) 200 + max-age=0 会进边缘缓存，发版后用户还可能看到旧的 404 页。
+// 这里统一纠成 404 + no-store。
+const NOT_FOUND_PATHS = new Set(['/404', '/404.html']);
+
+function as404(res) {
+  const headers = new Headers(res.headers);
+  headers.set('Cache-Control', 'no-store, no-transform');
+  return new Response(res.body, { status: 404, statusText: 'Not Found', headers });
+}
+
 function noTransform(res) {
   const ct = res.headers.get('content-type') || '';
   if (!ct.includes('text/html')) return res;
@@ -38,7 +52,9 @@ export async function onRequest(context) {
 
   // 新域名、预览部署、以及将来的其他 host 一律放行
   if (url.hostname !== LEGACY_HOST) {
-    return noTransform(await context.next());
+    const res = await context.next();
+    if (NOT_FOUND_PATHS.has(url.pathname)) return as404(res);
+    return noTransform(res);
   }
 
   const target = CANONICAL_ORIGIN + url.pathname + url.search;

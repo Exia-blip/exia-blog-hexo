@@ -1,3 +1,21 @@
+//- 404 页不需要等任何资源：骨架屏在解析到这里时就该收掉。
+//- 主题的兜底要等 preloader.max_wait（3s），而 CF 注入的 beacon 是 type=module，
+//- 国内会把 DOMContentLoaded 一起挂住；旧缓存里的 HTML 一旦没带 no-transform，
+//- 这 3 秒就会被当成「卡死」。这里用内联脚本立刻关，不依赖 load / DOMContentLoaded。
+script.
+  (() => {
+    const kill = () => {
+      const box = document.getElementById('loading-box');
+      if (box) box.classList.add('loaded');
+    };
+    kill();
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', kill, { once: true });
+    }
+    requestAnimationFrame(kill);
+    setTimeout(kill, 1200);
+  })();
+
 - let error_404_top_img = theme.error_404.background || theme.default_top_img
 - let error_404_bg_img = `background-image: url('${url_for(error_404_top_img)}')`
 
