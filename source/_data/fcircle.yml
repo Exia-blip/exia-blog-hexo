@@ -1,0 +1,44 @@
+# 朋友圈订阅源（页面：/fcircle/）
+#
+# 这里的条目只进朋友圈，不影响 /link/ 友链页。
+# source/_data/link.yml 里的友链会自动并入，不用在这里重复写（按域名去重）。
+#
+# 字段：
+#   name    必填  显示名
+#   link    必填  站点地址（拼默认头像、去重都靠它）
+#   feed    可选  RSS/Atom 地址；不写就按 atom.xml / rss2.xml / feed / index.xml 等常见路径自动找
+#   avatar  可选  头像；不写会自动从站点 <link rel="icon"> 解析，再退到 /favicon.ico
+#
+# 下面几条是公开可访问的示例源，按自己口味增删即可。删光了页面也能跑，只是空。
+
+- name: 阮一峰的网络日志
+  link: https://www.ruanyifeng.com/blog/
+  feed: https://www.ruanyifeng.com/blog/atom.xml
+
+- name: 张鑫旭
+  link: https://www.zhangxinxu.com/
+  feed: https://www.zhangxinxu.com/wordpress/feed/
+
+- name: 云风的 BLOG
+  link: https://blog.codingnow.com/
+  feed: https://blog.codingnow.com/atom.xml
+
+- name: Aaron 的博客
+  link: https://xaoxuu.com/
+  feed: https://xaoxuu.com/atom.xml
+
+- name: 张洪 Heo
+  link: https://blog.zhheo.com/
+  feed: https://blog.zhheo.com/rss.xml
+
+- name: 二丫讲梵
+  link: https://wiki.eryajf.net/
+  feed: https://wiki.eryajf.net/rss.xml
+
+- name: 美团技术团队
+  link: https://tech.meituan.com/
+  feed: https://tech.meituan.com/rss.xml
+
+- name: 少数派
+  link: https://sspai.com/
+  feed: https://sspai.com/feed

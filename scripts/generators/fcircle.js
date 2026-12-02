@@ -19,7 +19,7 @@ const path = require('path');
 
 const CACHE_TTL = 30 * 60 * 1000;      // 缓存 30 分钟，避免本地反复 generate 重复抓
 const FETCH_TIMEOUT = 8000;            // 单站超时
-const PER_SITE_POSTS = 6;              // 每站取最近几篇
+const PER_SITE_POSTS = 4;              // 每站取最近几篇（6 篇会让单一来源霸屏首屏）
 const FEED_PATHS = ['atom.xml', 'rss2.xml', 'feed', 'index.xml', 'rss.xml', 'feed.xml', 'atom'];
 
 const ENTITY = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
@@ -130,6 +130,54 @@ async function grabSite(site) {
   return null;
 }
 
+// 头像：显式配置优先；否则从首页 <link rel="icon"> 里捞，再退到 /favicon.ico。
+// 目的只是让 fcircle.yml 里不用手填头像（大多数站的 /favicon.ico 是假 200，得校验 content-type）。
+function pickHttp(href, base) {
+  if (!href) return '';
+  try {
+    const u = new URL(href, base);
+    return /^https?:$/.test(u.protocol) ? u.href : '';
+  } catch { return ''; }
+}
+
+async function fetchIcon(site) {
+  const headers = { 'User-Agent': 'Mozilla/5.0 (compatible; ExiaBlogFcircle/1.0)', Accept: 'text/html,*/*' };
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 8000);
+  try {
+    const res = await fetch(site.link, { signal: ctl.signal, redirect: 'follow', headers });
+    if (res.ok) {
+      const html = (await res.text()).slice(0, 40000);
+      const links = html.match(/<link\b[^>]*>/gi) || [];
+      let best = '';
+      for (const tag of links) {
+        if (!/rel\s*=\s*["']?[^"'>]*icon/i.test(tag)) continue;
+        const href = (tag.match(/href\s*=\s*["']([^"']+)["']/i) || [])[1];
+        const cand = pickHttp(href, res.url || site.link);
+        if (!cand || /\.svg(\?|$)/i.test(cand)) continue;   // img 标签放 svg 有时不渲染，跳过
+        if (/apple-touch|180|192|512/.test(tag + cand)) return cand;
+        if (!best) best = cand;
+      }
+      if (best) return best;
+    }
+  } catch { /* 忽略，走 favicon 回退 */ } finally {
+    clearTimeout(timer);
+  }
+
+  const fallback = pickHttp('/favicon.ico', site.link);
+  if (!fallback) return '';
+  const ctl2 = new AbortController();
+  const t2 = setTimeout(() => ctl2.abort(), 6000);
+  try {
+    const res = await fetch(fallback, { method: 'GET', signal: ctl2.signal, redirect: 'follow', headers });
+    const ct = res.headers.get('content-type') || '';
+    if (res.ok && /^image\//i.test(ct)) return fallback;
+  } catch { /* ignore */ } finally {
+    clearTimeout(t2);
+  }
+  return '';
+}
+
 function collectSites(hexo) {
   const data = hexo.locals.get('data') || {};
   const sites = [];
@@ -167,15 +215,20 @@ async function buildPayload(hexo) {
   const sites = collectSites(hexo);
   if (!sites.length) return emptyPayload('no friend links configured');
 
-  const results = await Promise.all(sites.map(async (s) => ({ site: s, posts: await grabSite(s) })));
+  // 先抓 feed，抓到了才去解析头像 —— 挂掉的站没必要多请求一次
+  const results = await Promise.all(sites.map(async (s) => {
+    const posts = await grabSite(s);
+    if (!posts || !posts.length) return { site: s, posts: null, avatar: '' };
+    const avatar = s.avatar ? resolveAsset(s.avatar, s.link) : await fetchIcon(s);
+    return { site: s, posts, avatar };
+  }));
 
   const articles = [];
   const friends = [];
   let active = 0;
   let errors = 0;
-  for (const { site, posts } of results) {
+  for (const { site, posts, avatar } of results) {
     const author = site.name || new URL(site.link).hostname;
-    const avatar = resolveAsset(site.avatar, site.link);
     friends.push({ name: author, link: site.link, avatar, error: !posts || !posts.length });
     if (!posts || !posts.length) { errors++; continue; }
     active++;
