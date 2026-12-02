@@ -11,8 +11,8 @@ comments: true
 | 项 | 内容 |
 | --- | --- |
 | 名称 | Exia 的博客 |
-| 链接 | https://exia-blog.pages.dev |
-| 头像 | https://exia-blog.pages.dev/img/avatar.jpg |
+| 链接 | https://exia.dpdns.org |
+| 头像 | https://exia.dpdns.org/img/avatar.jpg |
 | 描述 | 一个用来写技术、折腾与生活的地方 |
 
 **申请格式**

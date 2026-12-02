@@ -14,7 +14,8 @@ timezone: 'Asia/Shanghai'
 # URL
 ## 部署到 Cloudflare Pages 后，把这里换成你的正式域名（含 https://，结尾不加 /）
 ## 如果你把 Pages 项目名改成别的，这里也要一起改
-url: https://exia-blog.pages.dev
+## 2026-12-02 起启用自有域名 exia.dpdns.org（DigitPlat 免费域 + Cloudflare 托管）
+url: https://exia.dpdns.org
 root: /
 permalink: posts/:abbrlink/
 permalink_defaults:
