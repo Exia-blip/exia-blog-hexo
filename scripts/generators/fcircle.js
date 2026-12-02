@@ -75,16 +75,31 @@ function resolveAsset(src, base) {
 
 // 不少静态站生成的 feed 压根不带日期（美团技术团队就是这样，item 里只有
 // title/link/guid/description）。这种时候从文章路径里反推：/2026/11/26/xxx 或 /2026-11-26-xxx。
+/**
+ * 从 URL 反推发布日期。
+ * 有些生成器（典型是 VuePress 的 feed 插件，美团技术团队就是）的 <item>
+ * 只有 title/link/guid/source/description，压根没有 pubDate，
+ * 而文章路径本身带日期，是唯一的可靠来源。
+ */
 function dateFromLink(url) {
+  if (!url) return '';
   const p2 = (n) => String(n).padStart(2, '0');
-  const tries = [
-    url.match(/\/(20\d{2})\/(\d{1,2})\/(\d{1,2})\//),
-    url.match(/\/(20\d{2})-(\d{1,2})-(\d{1,2})(?:[-_/.]|$)/),
-  ];
-  for (const m of tries) {
-    if (!m) continue;
+  const ok = (y, mo, d) => y >= 2000 && y <= 2100 && mo >= 1 && mo <= 12 && d >= 1 && d <= 31;
+  const build = (m) => {
     const [y, mo, d] = [parseInt(m[1], 10), parseInt(m[2], 10), parseInt(m[3], 10)];
-    if (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) return `${y}-${p2(mo)}-${p2(d)}`;
+    return ok(y, mo, d) ? `${y}-${p2(mo)}-${p2(d)}` : '';
+  };
+  const tries = [
+    /\/(20\d{2})\/(\d{1,2})\/(\d{1,2})(?:[/?#]|$)/,          // /2026/11/26/xxx
+    /\/(20\d{2})-(\d{1,2})-(\d{1,2})(?:[-_/.]|$)/,            // /2026-11-26-xxx
+    /[?&](?:date|d|day)=(\d{4})-?(\d{1,2})-?(\d{1,2})/,       // ?date=2026-11-26
+    /\/(20\d{2})(\d{2})(\d{2})\//,                            // /20261126/
+  ];
+  for (const re of tries) {
+    const m = url.match(re);
+    if (!m) continue;
+    const v = build(m);
+    if (v) return v;
   }
   return '';
 }
@@ -102,8 +117,13 @@ function parseFeed(xml, siteUrl) {
     const href = isAtom ? attrTag(b, 'link', 'href') : tag(b, 'link');
     const link = absolutize(href, siteUrl);
     if (!title || !link || !/^https?:/i.test(link)) continue;
-    const date = toDate(tag(b, 'published') || tag(b, 'updated') || tag(b, 'pubDate') || tag(b, 'dc:date'))
-      || dateFromLink(link);
+    // 日期按常见标签逐个试；全都没有再从 link / guid 的路径反推
+    const raw = tag(b, 'pubDate') || tag(b, 'published') || tag(b, 'updated')
+      || tag(b, 'dc:date') || tag(b, 'date') || tag(b, 'issued') || tag(b, 'modified');
+    const date = toDate(raw)
+      || dateFromLink(link)
+      || dateFromLink(attrTag(b, 'guid', 'isPermaLink') ? tag(b, 'guid') : tag(b, 'guid'))
+      || dateFromLink(tag(b, 'guid'));
     posts.push({ title, link, created: date, updated: date });
   }
   return posts;
@@ -314,6 +334,13 @@ async function buildPayload(hexo) {
         floor: 0,
       });
     }
+  }
+
+  // 日期解析不到就会在页面上显示空白。构建时显式喊出来，免得又靠肉眼发现。
+  const noDate = articles.filter((a) => !a.created);
+  if (noDate.length) {
+    hexo.log.warn('[fcircle] %d 篇没有日期（feed 无 pubDate 且 URL 里也推不出）：', noDate.length);
+    noDate.slice(0, 8).forEach((a) => hexo.log.warn('[fcircle]   %s | %s', a.author, a.link));
   }
 
   // 按日期倒序，无日期的排后面

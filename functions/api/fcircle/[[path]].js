@@ -17,12 +17,15 @@
  */
 const DATA_PATH = '/api/fcircle-data.json';
 
+// 浏览器端 max-age=0：构建结果一更新，刷新就能拿到，不用等 5 分钟缓存过期
+// （之前 max-age=300 时改完数据刷新还是旧的，很容易被当成「没修好」）。
+// 边缘仍然缓存 300s 扛流量，回源几乎不发生。
 function json(body, status = 200, maxAge = 300) {
   return new Response(JSON.stringify(body), {
     status,
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': `public, max-age=${maxAge}, s-maxage=${maxAge}`,
+      'Cache-Control': status === 200 && maxAge > 0 ? `public, max-age=0, s-maxage=${maxAge}` : 'no-store',
       'Access-Control-Allow-Origin': '*',
       'Access-Control-Allow-Methods': 'GET, OPTIONS',
     },
