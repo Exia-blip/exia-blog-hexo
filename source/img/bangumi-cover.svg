@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 155" width="110" height="155" role="img" aria-label="封面缺失">
-  <rect width="110" height="155" fill="#2b3040"/>
-  <g fill="none" stroke="#8b93a7" stroke-width="2.4" opacity="0.62">
-    <circle cx="55" cy="64" r="19"/>
+  <!-- 底色不画，由 custom.css 读插件的主题变量铺，深浅主题各取自己的色阶 -->
+  <g fill="none" stroke="#8b95a8" stroke-width="2.3" opacity="0.72">
+    <circle cx="55" cy="68" r="18.5"/>
   </g>
-  <path d="M50.5 55.5 L66 64 L50.5 72.5 Z" fill="#8b93a7" opacity="0.82"/>
-  <g stroke="#8b93a7" stroke-width="2.4" stroke-linecap="round" opacity="0.34">
-    <line x1="42" y1="98" x2="68" y2="98"/>
-    <line x1="47" y1="107" x2="63" y2="107"/>
+  <path d="M50.8 59.5 L65.4 68 L50.8 76.5 Z" fill="#8b95a8" opacity="0.9"/>
+  <g stroke="#8b95a8" stroke-width="2.3" stroke-linecap="round" opacity="0.42">
+    <line x1="43" y1="101" x2="67" y2="101"/>
+    <line x1="48" y1="110" x2="62" y2="110"/>
   </g>
 </svg>

@@ -227,6 +227,15 @@ figure.highlight {
   margin: 0 auto !important;
   object-fit: cover;
 }
+/* 封面兜底占位图（封面加载失败时换成 /img/bangumi-cover.svg）。
+   那张 SVG 故意不画底色，底色由这里铺：插件在 .bangumi-container 上按主题
+   切换 --bangumi-surface-strong，浅色 #eef3f8 / 深色 #29313d，占位块自然
+   落在卡片自身的色阶上，不会在深色模式里变成一块比卡片还深的黑洞。
+   描边用 border 会和 width:110px 打架，改用 inset 阴影，尺寸不变。 */
+.bangumi-container .bangumi-picture img[data-bgm-fb] {
+  background: var(--bangumi-surface-strong);
+  box-shadow: inset 0 0 0 1px var(--bangumi-border), 0 8px 18px var(--bangumi-shadow);
+}
 /* 卡片里的简介默认 clamped 3 行，这里再压一点行高，长简介不至于把卡片撑太高 */
 .bangumi-container .bangumi-comments > p {
   line-height: 1.7;
