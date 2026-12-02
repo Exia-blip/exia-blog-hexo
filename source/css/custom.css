@@ -217,3 +217,38 @@ figure.highlight {
   filter: brightness(.78) saturate(.94);
 }
 
+/* ===========================================================
+   追番页（hexo-bilibili-bangumi）
+   插件模板给封面写死了 width:110px + margin:20px auto，
+   高度跟着原图比例走，横版海报和竖版海报混排时左列会忽高忽低。
+   统一裁成 110×155（番剧海报的 2:3），封面就齐了。 */
+.bangumi-container .bangumi-picture img {
+  height: 155px !important;
+  margin: 0 auto !important;
+  object-fit: cover;
+}
+/* 卡片里的简介默认 clamped 3 行，这里再压一点行高，长简介不至于把卡片撑太高 */
+.bangumi-container .bangumi-comments > p {
+  line-height: 1.7;
+}
+/* 主题给正文 a 加了下划线，番剧标题被划成一堆蓝线 */
+.bangumi-container .bangumi-title a {
+  text-decoration: none !important;
+  border-bottom: none !important;
+}
+/* 手机端三个 tab 会各自换行、撑成三段大方块，压成一行 */
+.bangumi-container .bangumi-tab {
+  white-space: nowrap;
+}
+@media screen and (max-width: 768px) {
+  .bangumi-container .bangumi-tab {
+    flex: 1 1 0;
+    padding: 8px 4px;
+    font-size: 13px;
+  }
+  .bangumi-container .bangumi-item {
+    padding: 14px 14px;
+    gap: 14px;
+  }
+}
+

@@ -195,3 +195,32 @@ envelope_comment:
     comments: true
     top_img: false
     type: envelope
+
+# ===== 追番页（hexo-bilibili-bangumi）=====
+# 文档：https://docs.anheyu.com/page/bilibili.html
+# 数据不是实时的：改完 vmid 或想刷新进度，要手动跑 `npx hexo bangumi -u`
+# 生成物：source/_data/bangumis.json（进仓库，构建时不需要联网请求 B 站）
+bangumi:
+  enable: true
+  source: bili
+  path: bangumis/index.html
+  vmid: 12152915             # 老板的 B 站 UID
+  title: 追番列表
+  quote: 追番，一半是深夜，一半是拖延
+  show: 1                    # 1 = 显示我追的番，2 = 显示全部季数
+  lazyload: true             # 421 部番全在 DOM 里，靠这个让隐藏分页的封面不预加载
+  loading:
+  showMyComment: false
+  pagination: true
+  metaColor:
+  color: "#425AEF"           # 跟随主题主色
+  webp:
+  progress: true             # 显示追番进度条
+  extraOrder:
+  proxy:
+    host:
+    port:
+  extra_options:
+    top_img: /img/banner.jpg
+    lazyload:
+      enable: false

@@ -1,0 +1,53 @@
+name: Update Bangumi
+
+# 每周抓一次 B 站追番数据，有变化才提交并触发部署。
+# 数据不随博客构建实时请求 B 站，属于离线快照。
+on:
+  schedule:
+    # 每周一 04:00 北京时间（周日 20:00 UTC）
+    - cron: '0 20 * * 0'
+  workflow_dispatch:
+
+concurrency:
+  group: bangumi-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write          # 用于 gh workflow run 手动触发部署
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Fetch bangumi data
+        run: npx hexo bangumi -u
+
+      - name: Commit and deploy if changed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -z "$(git status --porcelain -- source/_data/bangumis.json source/bangumis.json)" ]; then
+            echo "追番数据无变化，跳过提交"
+            exit 0
+          fi
+          git add source/_data/bangumis.json source/bangumis.json
+          git commit -m "chore(bangumi): 自动更新追番数据"
+          git push
+          # GITHUB_TOKEN 触发的 push 不会连带触发其它 workflow，
+          # 这里显式调一次部署
+          gh workflow run deploy.yml --ref main
