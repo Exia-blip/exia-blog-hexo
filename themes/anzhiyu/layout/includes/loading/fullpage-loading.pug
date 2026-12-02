@@ -1,7 +1,7 @@
 - loading_img = theme.preloader.avatar ? theme.preloader.avatar : theme.avatar.img
 - preloader_max_wait = theme.preloader.max_wait || 3000
 - preloader_min_show = theme.preloader.min_show || 600
-- preloader_fade_delay = theme.preloader.fade_delay || 200
+- preloader_fade_delay = theme.preloader.fade_delay == null ? 200 : theme.preloader.fade_delay
 - preloader_reload_cooldown = theme.preloader.reload_cooldown || 20000
 #loading-box(onclick='document.getElementById("loading-box").classList.add("loaded")')
   .loading-bg
