@@ -554,10 +554,10 @@ figure.highlight {
 body[data-type="tags"] #tag #tag-page-tags {
   gap: 10px 8px;
   justify-content: center;
-  align-content: center;
+  align-content: flex-start;
   align-items: center;
-  min-height: 190px;
-  padding: .9rem .4rem;
+  min-height: 0;
+  padding: .5rem .4rem .9rem;
 }
 body[data-type="tags"] #tag #tag-page-tags a {
   margin: 0;
@@ -588,10 +588,10 @@ body[data-type="tags"] #tag #tag-page-tags a .tagsPageCount {
 body[data-type="tags"] #tag #tag-page-tags {
   gap: 10px 8px;
   justify-content: center;
-  align-content: center;
+  align-content: flex-start;
   align-items: center;
-  min-height: 190px;
-  padding: .9rem .4rem;
+  min-height: 0;
+  padding: .5rem .4rem .9rem;
 }
 body[data-type="tags"] #tag #tag-page-tags a {
   margin: 0;
@@ -612,5 +612,48 @@ body[data-type="tags"] #tag #tag-page-tags a .tagsPageCount {
   body[data-type="tags"] #tag #tag-page-tags a {
     font-size: .88rem;
     padding: .28rem .6rem;
+  }
+}
+
+/* 标签页排序切换：文章数 / 名称，点同一项切换升降序（脚本在 tags.pug 里） */
+.tag-sort-bar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  padding: .3rem .7rem 0;
+}
+.tag-sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: .2rem .6rem;
+  font-size: .78rem;
+  line-height: 1.5;
+  color: var(--anzhiyu-fontcolor);
+  background: var(--anzhiyu-secondbg);
+  border: var(--style-border-always);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all .2s ease;
+}
+.tag-sort-btn:hover {
+  color: var(--anzhiyu-theme);
+  border-color: var(--anzhiyu-theme);
+}
+.tag-sort-btn.is-active {
+  color: #fff;
+  background: var(--anzhiyu-theme);
+  border-color: var(--anzhiyu-theme);
+}
+.tag-sort-arrow {
+  font-size: .72rem;
+  line-height: 1;
+  opacity: .9;
+}
+@media (max-width: 768px) {
+  .tag-sort-bar {
+    justify-content: center;
+    padding-top: .35rem;
   }
 }
