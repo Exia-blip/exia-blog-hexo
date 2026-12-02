@@ -1865,12 +1865,18 @@ function anzhiyuPageInit() {
 
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", anzhiyuPageInit);
+  // DCL 被挂起的 defer 脚本拖住时，解析一结束（readyState=interactive）就先启动，
+  // 只留 300ms 给排在后面的 defer 脚本，避免整站初始化被硬拖 2 秒。
+  document.addEventListener("readystatechange", () => {
+    if (document.readyState === "interactive" && !window.__anzhiyuInited) {
+      setTimeout(() => { if (!window.__anzhiyuInited) anzhiyuPageInit(); }, 300);
+    }
+  });
 } else {
-  // 解析已结束但 DCL 可能被挂起的 defer 脚本卡住，直接自己启动
   anzhiyuPageInit();
 }
-// 兜底：DCL 迟迟不来时强制启动。2s 足够让首屏脚本各就各位，又不会明显延后视觉。
+// 最后兜底：上面两条都没触发（极端情况）也不能让页面一直死着
 setTimeout(() => {
   if (!window.__anzhiyuInited) anzhiyuPageInit();
-}, 2000);
+}, 1500);
 
