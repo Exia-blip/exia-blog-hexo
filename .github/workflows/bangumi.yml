@@ -7,6 +7,10 @@ on:
     # 每周一 04:00 北京时间（周日 20:00 UTC）
     - cron: '0 20 * * 0'
   workflow_dispatch:
+  # 改这个文件本身时也跑一次，用来验证抓取链路是否还通
+  push:
+    paths:
+      - '.github/workflows/bangumi.yml'
 
 concurrency:
   group: bangumi-update
