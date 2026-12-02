@@ -236,6 +236,14 @@ figure.highlight {
   background: var(--bangumi-surface-strong);
   box-shadow: inset 0 0 0 1px var(--bangumi-border), 0 8px 18px var(--bangumi-shadow);
 }
+/* 深色卡片底是 #171b22，--bangumi-surface-strong 的 #29313d 只高两档，
+   110px 的小方块看着还是像凹进去。这里单独提亮到 #3c4a60 一带（比卡片高
+   约 35~50 级），并配一条更实的描边，让它读起来是"空着的封面槽"。
+   用微渐变而不是纯色，避免在纯黑底上糊成一块平板。 */
+[data-theme='dark'] .bangumi-container .bangumi-picture img[data-bgm-fb] {
+  background: linear-gradient(158deg, #414f66 0%, #354152 100%);
+  box-shadow: inset 0 0 0 1px #55637a, 0 6px 16px rgba(0, 0, 0, 0.5);
+}
 /* 卡片里的简介默认 clamped 3 行，这里再压一点行高，长简介不至于把卡片撑太高 */
 .bangumi-container .bangumi-comments > p {
   line-height: 1.7;
