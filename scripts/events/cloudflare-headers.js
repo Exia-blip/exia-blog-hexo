@@ -48,7 +48,11 @@ const ASSET_RULES = `# 注意：多个规则命中同一路径时 CF 会「追�
 // 用 no-cache 而不是 max-age=0：CF 的 Browser Cache TTL 会把 max-age 无条件改写成
 // 14400，于是回访用户 4 小时内都拿浏览器缓存的旧 HTML。no-cache 是更硬的语义，
 // 不会被 max-age 改写掩盖掉，浏览器每次导航仍会回源校验，边缘那 60 秒照样生效。
-const HTML_CACHE = 'no-cache, s-maxage=60';
+//
+// no-transform：CF 会往 HTML 里注入 static.cloudflareinsights.com/beacon.min.js
+// （type=module，国内会挂起 → DOMContentLoaded 永不触发）。实测这个注入受 no-transform 影响，
+// 加上之后 CF 不再改写响应体。
+const HTML_CACHE = 'no-cache, no-transform, s-maxage=60';
 
 // 无论产物结构如何都必须覆盖的路径
 const ALWAYS_HTML = ['/', '/posts/*', '/page/*'];
@@ -86,11 +90,19 @@ function writeHeaders() {
 
   fs.mkdirSync(hexo.public_dir, { recursive: true });
 
-  const pages = htmlPaths()
-    .map((p) => `${p}\n  Cache-Control: ${HTML_CACHE}\n`)
-    .join('\n');
+  const content = `# 全局：禁止 CF 改写响应体
+# 不加这条，CF 会往 HTML 里注入 static.cloudflareinsights.com/beacon.min.js（type=module，
+# 国内挂起 → DOMContentLoaded 永不触发）。HTML 的逐条规则只覆盖已知页面，
+# /404.html 和「任意不存在的路径」不匹配，所以必须有一条 /* 兜底。
+# 只写 no-transform 一个指令：它会被追回到各路径自己的 Cache-Control 后面，不影响缓存策略。
+/*
+  Cache-Control: no-transform
 
-  const content = `# Cloudflare Pages 响应头\n\n${ASSET_RULES}\n# HTML 页面：边缘缓存，降低回源往返\n${pages}`;
+${ASSET_RULES}
+# HTML 页面：边缘缓存，降低回源往返
+${htmlPaths()
+    .map((p) => `${p}\n  Cache-Control: ${HTML_CACHE}\n`)
+    .join('\n')}`;
 
   fs.writeFileSync(path.join(hexo.public_dir, '_headers'), content);
   hexo.log.info(`已写入 public/_headers（${htmlPaths().length} 条 HTML 规则 + 分级资源缓存）`);
