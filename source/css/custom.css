@@ -657,3 +657,13 @@ body[data-type="tags"] #tag #tag-page-tags a .tagsPageCount {
     padding-top: .35rem;
   }
 }
+
+/* 标签归档页（/tags/xxx/）里排序条是 #tag 的直接子元素，和下面的标签云拉开一点 */
+#tag > .tag-sort-bar {
+  margin-bottom: .35rem;
+}
+
+/* 标签归档页（/tags/xxx/）里排序条是 #tag 的直接子元素，和下面的标签云拉开一点 */
+#tag > .tag-sort-bar {
+  margin-bottom: .35rem;
+}

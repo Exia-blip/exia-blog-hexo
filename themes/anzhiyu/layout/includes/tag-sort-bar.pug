@@ -1,0 +1,99 @@
+-
+  //- 排序方式由 front-matter 的 orderby / order 决定，前端只负责在两者间切换
+  //- 标签页（/tags/）与标签归档页（/tags/xxx/）共用，调用处只需 include 本文件
+  var sortDefault = (page.orderby || 'length') + ':' + (page.order === undefined ? '-1' : page.order);
+.tag-sort-bar#tag-sort-bar(data-default=sortDefault)
+  button.tag-sort-btn(type='button' data-sort='count' aria-pressed='true')
+    | 文章数
+    span.tag-sort-arrow ↓
+  button.tag-sort-btn(type='button' data-sort='name' aria-pressed='false')
+    | 名称
+    span.tag-sort-arrow ↑
+script.
+  // 本文件被 include 在标签云之前，脚本执行时 #tag-page-tags 还不存在，
+  // 所以统一等 DOM 就绪后再初始化
+  (function () {
+    function boot() {
+      var box = document.getElementById('tag-page-tags');
+      var bar = document.getElementById('tag-sort-bar');
+      if (!box || !bar) return;
+      var chips = [].slice.call(box.children).filter(function (n) {
+        return n.tagName === 'A';
+      });
+      if (chips.length < 2) { bar.style.display = 'none'; return; }
+
+      var KEY = 'anzhiyu-tag-sort';
+      var items = chips.map(function (el) {
+        var countEl = el.querySelector('.tagsPageCount');
+        var copy = el.cloneNode(true);
+        var strip = copy.querySelectorAll('.tags-punctuation, .tagsPageCount');
+        for (var i = 0; i < strip.length; i++) strip[i].parentNode.removeChild(strip[i]);
+        return {
+          el: el,
+          count: countEl ? parseInt(countEl.textContent, 10) || 0 : 0,
+          name: (copy.textContent || '').trim()
+        };
+      });
+
+      // "length" 是 Hexo 里按文章数的写法，"count" 是按钮上的写法，两者等价
+      function parse(state) {
+        var parts = String(state || '').split(':');
+        var key = parts[0] === 'name' ? 'name' : 'count';
+        var d = parts[1];
+        return { key: key, desc: d === '-1' || d === 'desc' || d === 'descending' };
+      }
+
+      function paint(state) {
+        [].slice.call(bar.querySelectorAll('.tag-sort-btn')).forEach(function (btn) {
+          var active = btn.getAttribute('data-sort') === state.key;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+          if (active) {
+            var a = btn.querySelector('.tag-sort-arrow');
+            if (a) a.textContent = state.desc ? '↓' : '↑';
+          }
+        });
+      }
+
+      function apply(state) {
+        var sorted = items.slice().sort(function (a, b) {
+          var r = state.key === 'name'
+            ? a.name.localeCompare(b.name, 'zh-CN')
+            : a.count - b.count;
+          if (state.desc) r = -r;
+          // 名称兜底，和构建期的排序规则保持一致
+          return r || a.name.localeCompare(b.name, 'zh-CN');
+        });
+        var frag = document.createDocumentFragment();
+        sorted.forEach(function (it) { frag.appendChild(it.el); });
+        box.appendChild(frag);
+        paint(state);
+        try { localStorage.setItem(KEY, state.key + ':' + (state.desc ? '-1' : '1')); } catch (e) {}
+      }
+
+      var saved = null;
+      try { saved = localStorage.getItem(KEY); } catch (e) {}
+      var current = parse(saved || bar.getAttribute('data-default'));
+      // 构建期已按 front-matter 排好，这里只在有本地偏好时重排
+      if (saved) apply(current); else paint(current);
+
+      bar.addEventListener('click', function (ev) {
+        var btn = ev.target.closest ? ev.target.closest('.tag-sort-btn') : null;
+        if (!btn) return;
+        var key = btn.getAttribute('data-sort');
+        if (key === current.key) {
+          // 再点一次同一项：切换升降序
+          current = { key: key, desc: !current.desc };
+        } else {
+          current = { key: key, desc: key === 'count' };
+        }
+        apply(current);
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', boot);
+    } else {
+      boot();
+    }
+  })();

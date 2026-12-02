@@ -9,6 +9,7 @@ block content
   else
     include ./includes/mixins/article-sort.pug
     #tag
+      include includes/tag-sort-bar.pug
       #tag-page-tags
         !=tags_page_list("tags")
       .article-sort-title= page.tag
