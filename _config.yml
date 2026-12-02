@@ -233,3 +233,8 @@ bangumi:
 aplayer:
   meting: true
   asset_inject: false
+
+# Stylus 编译选项：产物 CSS 默认带完整缩进与注释（index.css 674KB）
+# 开启 compress 只去掉空白和注释，不改语义，br 后的传输体积也会小一截
+stylus:
+  compress: true
