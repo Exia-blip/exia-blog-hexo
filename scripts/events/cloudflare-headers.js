@@ -90,15 +90,10 @@ function writeHeaders() {
 
   fs.mkdirSync(hexo.public_dir, { recursive: true });
 
-  const content = `# 全局：禁止 CF 改写响应体
-# 不加这条，CF 会往 HTML 里注入 static.cloudflareinsights.com/beacon.min.js（type=module，
-# 国内挂起 → DOMContentLoaded 永不触发）。HTML 的逐条规则只覆盖已知页面，
-# /404.html 和「任意不存在的路径」不匹配，所以必须有一条 /* 兜底。
-# 只写 no-transform 一个指令：它会被追回到各路径自己的 Cache-Control 后面，不影响缓存策略。
-/*
-  Cache-Control: no-transform
-
-${ASSET_RULES}
+  // 注意：不要在这里加 /* 规则去设 Cache-Control。CF 对同名头是「追加」，
+  // 会和下面各路径的规则拼成 "no-transform, no-cache, no-transform, s-maxage=60"。
+  // 404 和不存在的路径由 functions/_middleware.js 按 content-type 补 no-transform。
+  const content = `${ASSET_RULES}
 # HTML 页面：边缘缓存，降低回源往返
 ${htmlPaths()
     .map((p) => `${p}\n  Cache-Control: ${HTML_CACHE}\n`)
