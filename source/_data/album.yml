@@ -76,7 +76,11 @@
   description: 机箱里那几块板子，装机时拍的
   top_background: /img/banner.webp
   type: 2
-  rowHeight: 220
+  # fjGallery 会按 rowHeightTolerance（默认 0.25）微调行高来凑满一行，
+  # 所以不是「填多少就是多少」：图都是 1200x734（比例 1.63），容器约 1050px，
+  # 240 时三张的行高 213 仍在 240±25% 内，于是一行挤三张、第四张孤零零掉下去。
+  # 300 会把三张的行高压到容差外，强制一行两张，四张正好 2x2。
+  rowHeight: 300
   limit: 8
   lazyload: true
   btnLazyload: false

@@ -121,9 +121,13 @@ const anzhiyu = {
   initJustifiedGallery: function (selector) {
     const runJustifiedGallery = i => {
       if (!anzhiyu.isHidden(i)) {
+        // getAttribute 拿到的是字符串，直接丢给 fjGallery 会让它内部的行高
+        // 计算变成字符串拼接，最终按默认 200 排版（相册的 rowHeight 配置形同虚设）。
+        // 这里显式转成数字，取不到才退回 200。
+        const rh = parseInt(i.getAttribute("data-rowHeight") || i.getAttribute("data-rowheight"), 10);
         fjGallery(i, {
           itemSelector: ".fj-gallery-item",
-          rowHeight: i.getAttribute("data-rowHeight"),
+          rowHeight: Number.isFinite(rh) && rh > 0 ? rh : 200,
           gutter: 4,
           onJustify: function () {
             this.$container.style.opacity = "1";
