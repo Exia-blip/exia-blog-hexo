@@ -6,6 +6,11 @@ module.exports = {
   globIgnores: ['**/sw.js', '**/service-worker.js'],
   maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
 
+  // 页面里的 JS/CSS 引用带 ?v=<内容哈希>（见 scripts/events/asset-version.js）。
+  // workbox 默认只忽略 utm_/fbclid，不认 v，带 query 的请求会绕过预缓存直连网络，
+  // 断网时就白屏。这里把 v 也加进忽略列表，保证离线仍命中预缓存。
+  ignoreURLParametersMatching: [/^utm_/, /^fbclid$/, /^v$/],
+
   // 页面导航走 network-first：有网拿最新的，断网回退到缓存
   runtimeCaching: [
     {
