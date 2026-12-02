@@ -14,3 +14,6 @@ chrome-profile/
 
 # 本地 agent 工作数据，不进公开仓库
 .workbuddy/
+
+# wrangler 临时产物
+.wrangler/
