@@ -36,7 +36,7 @@ const ASSET_RULES = `# 注意：多个规则命中同一路径时 CF 会「追�
 /vendor/*
   Cache-Control: public, max-age=31536000, immutable
 
-/site.webmanifest
+/manifest.json
   Cache-Control: public, max-age=86400
 `;
 
