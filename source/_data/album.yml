@@ -2,84 +2,84 @@
 # 列表页：/album/           （source/album/index.md，type: album）
 # 详情页：/album/<name>/    （对应目录下 index.md，type: album_detail，path_name 必须与目录同名）
 #
-# type: 1 = 时间线瀑布流，每条带描述 / 日期 / 地点 / 来源
+# type: 1 = 时间线瀑布流，每条带描述 / 日期 / 地点 / 来源，image 可放 1~4 张
 # type: 2 = 灯箱画墙（flickr-justified-gallery），只有图，支持滚动或按钮懒加载
+#
+# 图片素材统一放在 source/img/album/<相册>/，编号递增。
+# 换真照片时按同名覆盖（或改文件名后同步这里），不要复用旧文件名：
+# 路径不变会命中 CF 边缘缓存的旧图，改了等于没改。
 
 - class_name: 日常
   path_name: /album/daily/
-  cover: /img/cover-1.jpg
-  description: 随手拍下的日常片段
+  cover: /img/album/daily/001-desk-night.webp
+  description: 台灯、咖啡和不想睡的夜
   top_background: /img/banner.webp
   type: 1
   album_list:
-    - content: 夜里写代码的桌面，一盏灯一台机器，外面是城市的光。
-      date: 2026-12-01 22:00:00
+    - content: 加班到十一点，桌面上就这三样——台灯、绿植，一杯续命的咖啡。
+      date: 2026-12-01 23:10:00
       address: 书房
       from: Exia
       image:
-        - /img/cover-1.jpg
+        - /img/album/daily/001-desk-night.webp
+        - /img/album/daily/002-desk-lamp.webp
+        - /img/album/daily/003-desk-coffee.webp
 
-    - content: 部署成功那一刻的界面，绿色对勾比什么都好看。
-      date: 2026-11-30 21:00:00
+    - content: 屏幕上那点进度条，比咖啡更提神。
+      date: 2026-11-29 22:40:00
       address: 书房
       from: Exia
       image:
-        - /img/cover-2.jpg
+        - /img/album/daily/005-code-screen.webp
 
-    - content: RGB 拉满的机箱，风扇转速压到最低，安静得像没开机。
-      date: 2026-11-29 20:00:00
-      address: 工作台
-      from: Exia
-      image:
-        - /img/cover-4.jpg
-
-    - content: 随便一张渐变壁纸，当封面意外地好用。
-      date: 2026-11-28 19:00:00
+    - content: 换了张蓝紫波浪的壁纸，盯久了眼睛不酸。
+      date: 2026-11-27 20:05:00
       address: 客厅
       from: Exia
       image:
-        - /img/cover-3.jpg
+        - /img/album/daily/004-wallpaper.webp
 
 - class_name: 折腾
   path_name: /album/tech/
-  cover: /img/cover-2.jpg
-  description: 桌面、机箱和部署成功的那一刻
+  cover: /img/album/tech/001-case-rgb.webp
+  description: 装机、理线，和灯亮起来的那一刻
   top_background: /img/banner.webp
   type: 1
   album_list:
-    - content: 一台机器、一个终端，能折腾一整晚。
-      date: 2026-11-27 21:00:00
-      address: 书房
-      from: Exia
-      image:
-        - /img/cover-2.jpg
-
-    - content: 渐变壁纸当封面意外地好用，配色不用自己挑。
-      date: 2026-11-26 20:00:00
-      address: 客厅
-      from: Exia
-      image:
-        - /img/cover-3.jpg
-
-    - content: 风扇拉满的机箱，关了灯只剩一片光。
-      date: 2026-11-25 22:00:00
+    - content: 侧板一合，灯全亮起来。折腾一晚上的回报就在这几秒。
+      date: 2026-11-26 21:30:00
       address: 工作台
       from: Exia
       image:
-        - /img/cover-4.jpg
+        - /img/album/tech/001-case-rgb.webp
+        - /img/album/tech/002-case-fans.webp
+
+    - content: 螺丝刀摊了一桌，装机最费时间的其实是找螺丝。
+      date: 2026-11-26 20:10:00
+      address: 工作台
+      from: Exia
+      image:
+        - /img/album/tech/003-bench-tools.webp
+
+    - content: 收工的时候看了眼窗外，天已经这样了。
+      date: 2026-11-26 23:50:00
+      address: 工作台
+      from: Exia
+      image:
+        - /img/album/tech/004-case-window.webp
 
 # type: 2 的画墙模式：图片按 rowHeight 等高铺满，点开走灯箱，
 # 滚动到底部自动补下一批（limit 控制每批数量）
 - class_name: 硬件
   path_name: /album/hardware/
-  cover: /img/cover-4.jpg
-  description: 机箱里那几块板子，装机时拍的
+  cover: /img/album/hardware/002-motherboard.webp
+  description: 机箱里那几块板子，装机时一张张拍的
   top_background: /img/banner.webp
   type: 2
   # fjGallery 会按 rowHeightTolerance（默认 0.25）微调行高来凑满一行，
-  # 所以不是「填多少就是多少」：图都是 1200x734（比例 1.63），容器约 1050px，
-  # 240 时三张的行高 213 仍在 240±25% 内，于是一行挤三张、第四张孤零零掉下去。
-  # 300 会把三张的行高压到容差外，强制一行两张，四张正好 2x2。
+  # 所以不是「填多少就是多少」：这批图统一 1200x734（比例 1.635），容器约 1050px，
+  # 240 时三张的行高 213 仍在 240±25% 内，一行挤三张、第四张孤零零掉下去。
+  # 300 时三张需要 1470px，超出容差，强制一行两张：2 x (1.635 x 300) = 981px，六张正好 3x2。
   rowHeight: 300
   limit: 8
   lazyload: true
@@ -92,25 +92,39 @@
       address: 工作台
       from: Exia
       image:
-        - /img/equipment/photo/cpu.webp
+        - /img/album/hardware/001-cpu.webp
 
     - content: 主板
       date: 2026-08-12 20:10:00
       address: 工作台
       from: Exia
       image:
-        - /img/equipment/photo/motherboard.webp
+        - /img/album/hardware/002-motherboard.webp
 
     - content: 内存条
       date: 2026-08-12 20:20:00
       address: 工作台
       from: Exia
       image:
-        - /img/equipment/photo/ram.webp
+        - /img/album/hardware/003-ram.webp
 
     - content: 固态硬盘
       date: 2026-08-12 20:30:00
       address: 工作台
       from: Exia
       image:
-        - /img/equipment/photo/ssd.webp
+        - /img/album/hardware/004-ssd.webp
+
+    - content: LGA1700 插槽
+      date: 2026-08-12 20:40:00
+      address: 工作台
+      from: Exia
+      image:
+        - /img/album/hardware/005-socket.webp
+
+    - content: 内存散热片
+      date: 2026-08-12 20:50:00
+      address: 工作台
+      from: Exia
+      image:
+        - /img/album/hardware/006-ram-detail.webp

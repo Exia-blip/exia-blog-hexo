@@ -350,7 +350,80 @@ figure.highlight {
 #album_detail .album-item img {
   border-radius: 12px;
 }
-@media (max-width: 768px) {
+
+/* 一条记录多张图（1~4）的排版。
+   主题自带的 album.css 里 .album-container-img 是 flex + space-around，
+   靠 .album-content-noimg 占位块凑 1/4 宽（这批空 div 现在被 hide 了），
+   多图会挤成一行小方块。改成 6 栏网格，按张数分配：
+     1 张 → 通栏 4:3；2 张 → 各半 1:1；4 张 → 2x2；
+     3 张 → 首图通栏 3:2 + 下两张并排，比三张小方块更像相册。 */
+#album_detail .timeline ul li.album-item {
+  width: 49%;
+  margin-right: 0;
+}
+#album_detail .album-container-img {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  width: 100%;
+  height: auto;
+  margin: .4rem 0 .2rem;
+}
+#album_detail .album-container-img > a {
+  display: block;
+  grid-column: span 3;
+  width: auto;
+  height: auto;
+  max-height: none;
+  overflow: hidden;
+  border-radius: 12px;
+}
+/* 主题为凑列塞的三个空 div，不隐藏会占掉网格单元 */
+#album_detail .album-container-img .album-content-noimg {
+  display: none;
+}
+#album_detail .album-container-img > a:only-of-type {
+  grid-column: span 6;
+}
+#album_detail .album-container-img > a:nth-last-of-type(3):first-child {
+  grid-column: span 6;
+}
+#album_detail .album-container-img > a:nth-last-of-type(4):first-child,
+#album_detail .album-container-img > a:nth-last-of-type(4):first-child ~ a {
+  grid-column: span 3;
+}
+#album_detail .album-container-img > a img {
+  display: block;
+  width: 100%;
+  margin: 0;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 0;
+  transition: transform .3s ease;
+}
+#album_detail .album-container-img > a:only-of-type img,
+#album_detail .album-container-img > a:nth-last-of-type(3):first-child img {
+  aspect-ratio: 4 / 3;
+}
+#album_detail .album-container-img > a:hover img {
+  transform: scale(1.03);
+}
+/* 画墙：主题只给了 img 一条 max-width:100%，所以自然宽度小于格子的图
+   （裁切出来的细节帧）不会被拉满，最后一行就会一张大一张小、高度也不齐。
+   强制按格子宽度铺满，行高才一致。 */
+#album_detail .fj-gallery-item img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+@media (max-width: 1200px) {
+  #album_detail .timeline ul li.album-item {
+    width: 49%;
+  }
+}@media (max-width: 768px) {
+  #album_detail .timeline ul li.album-item {
+    width: 100%;
+  }
   #album_detail .timeline {
     padding: 0 .5rem;
   }
