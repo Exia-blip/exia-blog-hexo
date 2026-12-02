@@ -225,3 +225,11 @@ bangumi:
     top_img: /img/banner.jpg
     lazyload:
       enable: false
+
+# ===== APlayer（音乐馆页）=====
+# 文档：https://docs.anheyu.com/page/music.html
+# 资源已由主题本地注入（aplayerInject.per_page=true，指向 /js/APlayer.min.js 与 /js/Meting2.min.js），
+# 这里只是给 hexo-tag-aplayer 标签兜底，保持与官方文档一致；asset_inject=false 防止它再插一遍 CDN 资源。
+aplayer:
+  meting: true
+  asset_inject: false
