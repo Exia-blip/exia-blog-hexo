@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 155" width="110" height="155" role="img" aria-label="封面缺失">
+  <rect width="110" height="155" fill="#2b3040"/>
+  <g fill="none" stroke="#8b93a7" stroke-width="2.4" opacity="0.62">
+    <circle cx="55" cy="64" r="19"/>
+  </g>
+  <path d="M50.5 55.5 L66 64 L50.5 72.5 Z" fill="#8b93a7" opacity="0.82"/>
+  <g stroke="#8b93a7" stroke-width="2.4" stroke-linecap="round" opacity="0.34">
+    <line x1="42" y1="98" x2="68" y2="98"/>
+    <line x1="47" y1="107" x2="63" y2="107"/>
+  </g>
+</svg>
