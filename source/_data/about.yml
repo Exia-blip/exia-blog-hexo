@@ -1,0 +1,101 @@
+- class_name: 关于页
+  subtitle: 记录 · 思考 · 分享
+  avatarImg: /img/avatar.jpg
+  avatarSkills:
+    left:
+      - 🤖️ 硬件折腾爱好者
+      - 🔍 喜欢把东西拆开看怎么跑
+      - 🖥️ 自组装主机
+      - ☕ 冷咖啡也照喝不误
+    right:
+      - 📝 讲清楚才算真的学会
+      - 🔁 反复重装，反复调优
+      - 🧠 内存超频实践
+      - 🏃 长期主义者
+  name: Exia
+  description: 写技术笔记、折腾硬件、偶尔记录一点生活
+  aboutsiteTips:
+    tips: 关于
+    title1: 源于
+    title2: 好奇才去 折腾
+    word:
+      - 记录
+      - 硬件
+      - 折腾
+      - 生活
+  helloAbout: Hello there!
+  skillsTips:
+    tips: 技能
+    title: 折腾清单
+  careers:
+    tips: 时间线
+    title: 一路走来
+    img: /img/about/careers-band.webp
+    list:
+      - desc: 2026.12,站点上线 · Hexo 8 + 安知鱼
+        color: "#357ef5"
+      - desc: 2026.12,评论系统 · Waline + Neon
+        color: "#43a6c6"
+      - desc: 2026.12,独立域名 · exia.dpdns.org
+        color: "#c69043"
+  map:
+    title: 我现在在
+    StrengthenTitle: 中国
+    background: /img/about/map.webp
+    backgroundDark: /img/cover-1.jpg
+  selfInfo:
+    selfInfoTips1: 主机平台
+    selfInfoContentYear: 1700
+    selfInfoTips2: 内存频率
+    selfInfoContent2: DDR5-7600 C36
+    selfInfoTips3: 写在
+    selfInfoContent3: Hexo + 安知鱼
+  personalities:
+    author_name: Exia
+    personality_type: INTP-A
+    personality_type_color: "#ac899c"
+    photo_url: /img/avatar.jpg
+    personality_img: /img/about/mbti.svg
+    name_url: https://www.16personalities.com/ch
+  maxim:
+    maxim_tips: 座右铭
+    maxim_top: 能讲清楚，
+    maxim_bottom: 才算真的学会。
+  buff:
+    buff_tips: 特长
+    buff_top: 拆开复杂系统的
+    buff_bottom: 耐心
+  game:
+    game_tips: 长期项目
+    game_title: 这台主机
+    game_uid: "i9-13900K · Z790 · DDR5-7600"
+    game_bg: /img/about/cpu-dark.webp
+  comic:
+    comic_tips: 爱好番剧
+    comic_title: 追番
+    comic_list:
+      - name: 某科学的超电磁炮
+        href: https://www.bilibili.com/bangumi/media/md425/
+        cover: /img/about/bgm-425.webp
+      - name: 鬼灭之刃 柱训练篇
+        href: https://www.bilibili.com/bangumi/media/md21226899/
+        cover: /img/about/bgm-21226899.webp
+      - name: 间谍过家家 第三季
+        href: https://www.bilibili.com/bangumi/media/md27709925/
+        cover: /img/about/bgm-27709925.webp
+      - name: 剧场版 咒术回战 0
+        href: https://www.bilibili.com/bangumi/media/md22006270/
+        cover: /img/about/bgm-22006270.webp
+      - name: 名侦探柯南
+        href: https://www.bilibili.com/bangumi/media/md28228775/
+        cover: /img/about/bgm-28228775.webp
+  like:
+    like_tips: 关注偏好
+    like_title: 数码科技
+    like_bg: /img/equipment/photo/motherboard.webp
+    like_bottom: 硬件、系统与性能调优
+  music:
+    music_tips: 副业时间
+    music_title: 追番，一半是深夜
+    music_bg: /img/cover-1.jpg
+    music_link: /bangumis/

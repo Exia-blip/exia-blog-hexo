@@ -1,9 +1,14 @@
 ---
 title: 关于
 date: 2026-12-01 22:00:00
-top_img: /img/banner.jpg
+aside: false
+top_img: false
+background: "#f8f9fe"
 comments: false
+type: "about"
 ---
+
+<!-- 页面由 source/_data/about.yml 驱动，本文件正文不渲染，仅作内容备份 -->
 
 ## 关于本站
 
@@ -27,10 +32,6 @@ comments: false
 | 代码托管 | GitHub |
 | 构建与分发 | Cloudflare Pages |
 | 写作 | Markdown + `hexo new` |
-
-## 时间线
-
-- **2026.12** 站点上线，Hexo 8 + 安知鱼
 
 ## 版权
 
