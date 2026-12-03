@@ -644,3 +644,16 @@ body[data-type="categories"] #tag #tag-page-tags a .tagsPageCount {
 #catalog-list > .is-sorted-out {
   display: none !important;
 }
+
+/* ---------- 404 页 ----------
+   副标题让用户「站内搜索」，但主题原来只有一个「回到主页」按钮，
+   这里补一个搜索入口，并排排列；窄屏自动换行。 */
+#body-wrap .error-info .error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .6rem;
+}
+#body-wrap .error-info .error-actions a {
+  margin-top: .8rem;
+}

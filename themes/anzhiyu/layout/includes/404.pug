@@ -28,9 +28,13 @@ script.
         .error-info
           h1.error_title= '404'
           .error_subtitle= theme.error_404.subtitle
-          a.button--animated(href=config.root)
-            i.anzhiyufont.anzhiyu-icon-rocket
-            = _p('回到主页')
+          .error-actions
+            a.button--animated(href=config.root)
+              i.anzhiyufont.anzhiyu-icon-rocket
+              = _p('回到主页')
+            a.button--animated.error-search(href='javascript:void(0);' onclick="var s=document.querySelector('#search-button > .search'); if(s) s.click();")
+              i.anzhiyufont.anzhiyu-icon-magnifying-glass
+              = '站内搜索'
 
     .aside-list
       .aside-list-group
