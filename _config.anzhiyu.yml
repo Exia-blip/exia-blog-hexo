@@ -76,6 +76,7 @@ social:
   Github: https://github.com/Exia-blip || anzhiyu-icon-github
   # BiliBili: https://space.bilibili.com/<UID> || anzhiyu-icon-bilibili   # ← 填 UID 后取消注释
   邮箱: "mailto:huaxia2012@gmail.com || anzhiyu-icon-envelope"
+  RSS: /atom.xml || anzhiyu-icon-rss
 
 # 作者卡片 状态
 author_status:
@@ -264,11 +265,10 @@ reward:
 # Post edit
 # Easily browse and edit blog source code online.
 post_edit: # 目前仅可选择一个平台在线编辑
-  enable: false
-  # github: https://github.com/user-name/repo-name/edit/branch-name/subdirectory-name/
-  # For example: https://github.com/jerryc127/butterfly.js.org/edit/main/source/
-  github: false
-
+  enable: true
+  # 模板实际读的是 url + page.source（post-info.pug:29），github 只用来进分支判断
+  url: https://github.com/Exia-blip/exia-blog-hexo/edit/main/source/
+  github: true
   # yuque: https://www.yuque.com/user-name/repo-name/
   # 示例: https://www.yuque.com/yuque/yuque/
   # 你需要在语雀文章 Front Matter 添加参数 id 并确保其唯一性（例如 “id: yuque”, “id: 01”）

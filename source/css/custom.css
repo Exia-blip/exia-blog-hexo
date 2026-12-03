@@ -657,3 +657,41 @@ body[data-type="categories"] #tag #tag-page-tags a .tagsPageCount {
 #body-wrap .error-info .error-actions a {
   margin-top: .8rem;
 }
+
+/* ---------- 文章标题旁的「编辑本文」按钮 ----------
+   主题的 .post-edit-link 没设 color，图标继承正文字色 #363636，
+   而文章标题压在深色 banner 上（白字），深灰铅笔几乎看不见。
+   统一改白 + 半透明，hover 提亮；没有 banner 的页面回落到正文字色。 */
+#post-info .post-title .post-edit-link {
+  color: #fff;
+  opacity: .62;
+  padding-left: .45em;
+  transition: opacity .2s ease;
+  vertical-align: baseline;
+}
+#post-info .post-title .post-edit-link:hover {
+  opacity: 1;
+}
+.not-top-img #post-info .post-title .post-edit-link,
+.not-top-img #post-info .post-title .post-edit-link:hover {
+  color: var(--anzhiyu-fontcolor);
+}
+
+/* ---------- 文章标题旁的「编辑本文」按钮 ----------
+   主题的 .post-edit-link 没设 color，图标继承正文字色 #363636，
+   而文章标题压在深色 banner 上（白字），深灰铅笔几乎看不见。
+   统一改白 + 半透明，hover 提亮；没有 banner 的页面回落到正文字色。 */
+#post-info .post-title .post-edit-link {
+  color: #fff;
+  opacity: .62;
+  padding-left: .45em;
+  transition: opacity .2s ease;
+  vertical-align: baseline;
+}
+#post-info .post-title .post-edit-link:hover {
+  opacity: 1;
+}
+.not-top-img #post-info .post-title .post-edit-link,
+.not-top-img #post-info .post-title .post-edit-link:hover {
+  color: var(--anzhiyu-fontcolor);
+}
