@@ -411,7 +411,7 @@ Cloudflare `_headers` 要按不重叠的模式写（同名头会追加，不能�
 | > 80 | **该换** | searchdb 到 80 篇约 1.3MB 原始 / 370KB gzip，每次访问都要验证；排序缺陷也压不住了 |
 | > 200 | 必须换 | searchdb 每次近 1MB gzip，而 Pagefind 还是 230KB 起 |
 
-我现在的 17 篇在表格第一行，所以**线上仍然用 searchdb**。上面所有代码都在仓库里跑通过，`data-pagefind-body` 也加到了模板上（不影响现有搜索），但页面上没挂 Pagefind 的 UI。
+我现在的 17 篇在表格第一行，所以**线上仍然用 searchdb**。上面所有命令和代码我都本地跑通了，`data-pagefind-body` 也已经加到模板上（不影响现有搜索），但页面上没挂 Pagefind 的 UI。
 
 这不是「以后再说」，是明确的取舍：
 
