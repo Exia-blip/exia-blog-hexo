@@ -21,6 +21,15 @@
         a.darkmode_switchbutton.menu-child(href='javascript:void(0);' title=_p("aside.display_mode"))
           i.anzhiyufont.anzhiyu-icon-circle-half-stroke
           span=_p("aside.display_mode")
+        //- 移动端 #rightside 已隐藏（custom.css），目录入口迁移到这里。
+        //- 先点 menu-mask 触发 sidebarFn.close()，否则抽屉 z-index 会盖住目录弹层。
+        //- sidebar 之前带 {cache: true}，partial 会把首页那份缓存复用到所有页面，
+        //- 文章页拿到的 page 其实是首页分页对象（layout 为空）→ 条件恒 false。
+        //- layout.pug 里已去掉该 cache，这里才能按页面类型判断。
+        if is_post() && page.toc !== false
+          a.menu-child.toc-sidebar-entry(href='javascript:void(0);' title='目录' onclick="var m=document.getElementById('menu-mask'); m && m.click(); setTimeout(function(){var t=document.getElementById('card-toc'); t && t.classList.add('open');}, 320);")
+            i.anzhiyufont.anzhiyu-icon-list-ul
+            span 目录
     if theme.sidebar && theme.sidebar.nav_menu_project
       .back-menu-list-groups
         each group in theme.nav.menu

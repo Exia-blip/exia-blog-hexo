@@ -753,3 +753,61 @@ body[data-type="categories"] #tag #tag-page-tags a .tagsPageCount {
   justify-content: center;
   color: var(--anzhiyu-secondtext);
 }
+
+/* ==========================================================================
+   移动端下掉右侧悬浮列（#rightside 压住正文）
+   实测 390px 视口：正文内容右边界 372px，而 main.js 滚动后给 #rightside 写
+   `transform: translateX(-58px)`，左边缘落在 345px —— 齿轮/目录/评论/回顶
+   这一列压住正文右侧 27px，全站每篇文章都中招。
+   右侧可用空隙只有 16px（正文容器 padding），35px 宽的按钮无论怎么摆都会盖字：
+   贴边会被裁掉一半，内移就直接压住文字。所以移动端整列隐藏，功能走已有入口：
+     - 回顶      → 顶栏 #nav-totp（带滚动百分比）
+     - 深色模式  → 侧边栏 .darkmode_switchbutton
+     - 目录      → 侧边栏新增入口（layout/includes/sidebar.pug）
+   桌面端（>768px）有侧栏留白，不受影响。
+   ========================================================================== */
+@media (max-width: 768px) {
+  #rightside {
+    display: none;
+  }
+}
+
+/* 侧边栏「目录」入口（移动端专用，见上一条）
+   主题只给 a.darkmode_switchbutton 写了卡片样式，同为 .menu-child 的自定义项
+   会是裸链接。这里补齐同一套外观，两个入口才对齐。 */
+#sidebar-menus .sidebar-menu-item a.toc-sidebar-entry {
+  display: flex;
+  align-items: center;
+  padding: 4px 8px;
+  margin: 6px 0 0;
+  font-size: 0.9rem;
+  color: var(--anzhiyu-fontcolor);
+  width: 100%;
+  background: var(--anzhiyu-card-bg);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+#sidebar-menus .sidebar-menu-item a.toc-sidebar-entry span {
+  margin-left: 10px;
+}
+
+/* 侧边栏「目录」入口（移动端专用，见上一条）
+   主题只给 a.darkmode_switchbutton 写了卡片样式，同为 .menu-child 的自定义项
+   会是裸链接。这里补齐同一套外观，两个入口才对齐。 */
+#sidebar-menus .sidebar-menu-item a.toc-sidebar-entry {
+  display: flex;
+  align-items: center;
+  padding: 4px 8px;
+  margin: 6px 0 0;
+  font-size: 0.9rem;
+  color: var(--anzhiyu-fontcolor);
+  width: 100%;
+  background: var(--anzhiyu-card-bg);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+#sidebar-menus .sidebar-menu-item a.toc-sidebar-entry span {
+  margin-left: 10px;
+}

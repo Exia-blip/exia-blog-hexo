@@ -75,7 +75,7 @@ html(lang=config.language data-theme=theme.display_mode class=htmlClassHideAside
     else
       include ./404.pug
 
-    !=partial('includes/sidebar', {}, {cache: true})
+    !=partial('includes/sidebar')
 
     if theme.shortcutKey.enable
       !=partial('includes/shortcutKey', {}, {cache: true})
