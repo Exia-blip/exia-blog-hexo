@@ -78,8 +78,8 @@ social:
   邮箱: "mailto:huaxia2012@gmail.com || anzhiyu-icon-envelope"
   RSS: /atom.xml || anzhiyu-icon-rss
   # ↓ 下面两个先指向平台首页，拿到本人主页地址后整行替换
-  微博: https://weibo.com/ || anzhiyu-icon-weibo
-  即刻: https://web.okjike.com/ || anzhiyu-icon-jike
+  微博: https://weibo.com/u/3919521028 || anzhiyu-icon-weibo
+  即刻: https://okjk.co/SnF9DR || anzhiyu-icon-jike
 
 # 作者卡片 状态
 author_status:
@@ -443,12 +443,13 @@ footer:
     since: 2026
   custom_text:
   runtime:
-    enable: false
-    launch_time: 04/01/2021 00:00:00 # 网站上线时间
-    work_img: https://npm.elemecdn.com/anzhiyu-blog@2.0.4/img/badge/安知鱼-上班摸鱼中.svg
-    work_description: 距离月入25k也就还差一个大佬带我~
-    offduty_img: https://npm.elemecdn.com/anzhiyu-blog@2.0.4/img/badge/安知鱼-下班啦.svg
-    offduty_description: 下班了就该开开心心的玩耍，嘿嘿~
+    enable: true
+    launch_time: 12/01/2026 22:00:00 # 网站上线时间
+    # 徽标图自绘（source/img/badge/status-work.svg），不用主题作者的梗图
+    work_img: /img/badge/status-work.svg
+    work_description: 上班 · 搬砖中，勿扰
+    offduty_img: /img/badge/status-off.svg
+    offduty_description: 下班 · 收工，明天见
   # 徽标部分配置项 https://shields.io/
   # https://img.shields.io/badge/CDN-jsDelivr-orange?style=flat&logo=jsDelivr
   # 注意：文档（global/extra.html）把 bdageitem 写成扁平数组，
@@ -892,7 +893,7 @@ runtimeshow:
 
 # Console - Newest Comments
 newest_comments:
-  enable: false # 未接评论系统时保持关闭，接好 waline/twikoo 后再打开
+  enable: true # Waline 已接，控制台"最新评论"卡片
   sort_order: # Don't modify the setting unless you know how it works
   limit: 6
   storage: 10 # unit: mins, save data to localStorage

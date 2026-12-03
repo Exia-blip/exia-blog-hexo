@@ -721,3 +721,32 @@ body[data-type="categories"] #tag #tag-page-tags a .tagsPageCount {
   height: 34px;
   padding: 6px;
 }
+
+/* ==========================================================================
+   中控台「最新评论」空态
+   主题给卡片写死 height:100% + min-height:580px。一条评论都没有时，卡片照样
+   撑到 580px，标题下面挂着一句「没有评论」，其余全是空白；而 580 又比右列容器
+   高 16px，导致整体错位。
+   waline.pug 的 generateHtml 在列表为空时给 .console-card-group 挂 .is-empty，
+   这里只处理这一种情况：卡片等高但不再溢出，空文案垂直居中。有评论时完全
+   走主题原样式，不受影响。
+   ========================================================================== */
+#console .console-card-group.is-empty {
+  min-height: 564px;
+}
+#console .console-card-group.is-empty #card-newest-comments {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+#console .console-card-group.is-empty #card-newest-comments .card-content {
+  flex-shrink: 0;
+}
+#console .console-card-group.is-empty #card-newest-comments .aside-list {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--anzhiyu-secondtext);
+}

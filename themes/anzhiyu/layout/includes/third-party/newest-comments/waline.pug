@@ -39,6 +39,8 @@ script.
 
       let $dom = document.querySelector('#card-newest-comments .aside-list')
       $dom && ($dom.innerHTML= result)
+      const $consoleGroup = document.querySelector('#console .console-card-group')
+      $consoleGroup && $consoleGroup.classList.toggle('is-empty', !array.length)
       window.lazyLoadInstance && window.lazyLoadInstance.update()
       window.pjax && window.pjax.refresh($dom)
     }
