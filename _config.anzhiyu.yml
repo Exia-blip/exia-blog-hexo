@@ -1069,6 +1069,9 @@ pwa:
 Open_Graph_meta: true
 
 # Add the vendor prefixes to ensure compatibility
+# 注意：本主题 1.7.1 构建期没有任何代码读取这个开关（只在 merge_config 默认值表里），
+# 真正加前缀的是 hexo-renderer-stylus 强制加载的 nib，开关无效。
+# 遗留前缀的清理见 scripts/filters/strip-legacy-css-prefix.js
 css_prefix: true
 
 # 首页顶部相关配置
