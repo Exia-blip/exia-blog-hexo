@@ -15,6 +15,8 @@
   button.tag-sort-btn(type='button' data-sort='name' aria-pressed='false')
     | 名称
     span.tag-sort-arrow ⇅
+  button.tag-sort-btn.tag-filter-btn(type='button' data-filter='all' aria-pressed='false' title='按文章数筛选' hidden)
+    | 筛选
 script.
   // 本文件被 include 在排序目标之前，脚本执行时容器还不存在，统一等 DOM 就绪后初始化
   (function () {
@@ -32,7 +34,7 @@ script.
       });
       if (nodes.length < 2) { bar.style.display = 'none'; return; }
 
-      // data-pin 的项固定在最前（分类归档页的「首页」入口），不参与排序
+      // data-pin 的项固定在最前（分类归档页的「首页」入口），不参与排序，也不参与筛选
       var pinned = [];
       var items = [];
       nodes.forEach(function (el) {
@@ -65,7 +67,7 @@ script.
       }
 
       function paint(state) {
-        [].slice.call(bar.querySelectorAll('.tag-sort-btn')).forEach(function (btn) {
+        [].slice.call(bar.querySelectorAll('.tag-sort-btn[data-sort]')).forEach(function (btn) {
           var active = btn.getAttribute('data-sort') === state.key;
           btn.classList.toggle('is-active', active);
           btn.setAttribute('aria-pressed', active ? 'true' : 'false');
@@ -91,15 +93,68 @@ script.
         try { localStorage.setItem(KEY, state.key + ':' + (state.desc ? '-1' : '1')); } catch (e) {}
       }
 
+      // ---- 文章数筛选 ----
+      // 阈值只取「能筛掉一些、又不会筛空」的文章数，避免出现点完一片空白的选项
+      var filterBtn = bar.querySelector('.tag-filter-btn');
+      var counts = items.map(function (it) { return it.count; });
+      var maxCount = Math.max.apply(null, counts);
+      var thresholds = [];
+      for (var t = 2; t <= maxCount; t++) {
+        var hasAbove = counts.some(function (c) { return c >= t; });
+        var hasBelow = counts.some(function (c) { return c < t; });
+        if (hasAbove && hasBelow) thresholds.push(t);
+      }
+      var filterMin = 1;
+
+      function applyFilter(min) {
+        filterMin = min > 1 ? min : 1;
+        if (filterBtn) {
+          if (filterMin > 1) {
+            filterBtn.hidden = false;
+            filterBtn.textContent = '≥' + filterMin + ' 篇';
+            filterBtn.classList.add('is-active');
+            filterBtn.setAttribute('aria-pressed', 'true');
+          } else {
+            // 阈值可用但未启用时，按钮也要露出来，否则没法开启
+            filterBtn.hidden = thresholds.length === 0;
+            filterBtn.textContent = '筛选';
+            filterBtn.classList.remove('is-active');
+            filterBtn.setAttribute('aria-pressed', 'false');
+          }
+        }
+        pinned.concat(items).forEach(function (it) {
+          var hide = filterMin > 1 && !it.el.hasAttribute('data-pin') && it.count < filterMin;
+          it.el.classList.toggle('is-sorted-out', hide);
+        });
+        try { localStorage.setItem(KEY + ':filter', String(filterMin)); } catch (e) {}
+      }
+
       var saved = null;
       try { saved = localStorage.getItem(KEY); } catch (e) {}
       var current = parse(saved || bar.getAttribute('data-default'));
       // 构建期顺序不一定和按钮状态一致（分类归档页的分类条是 Hexo 原始顺序），统一重排一次
       apply(current);
 
+      if (filterBtn && thresholds.length) {
+        filterBtn.hidden = false;
+        var savedFilter = 0;
+        try { savedFilter = parseInt(localStorage.getItem(KEY + ':filter'), 10) || 0; } catch (e) {}
+        // 本地记住的阈值可能因为文章数变化而失效，落在可用列表里才恢复
+        applyFilter(thresholds.indexOf(savedFilter) >= 0 ? savedFilter : 1);
+      }
+
       bar.addEventListener('click', function (ev) {
         var btn = ev.target.closest ? ev.target.closest('.tag-sort-btn') : null;
         if (!btn) return;
+
+        // 筛选按钮：按「全部 → ≥2 → ≥3 → … → 全部」循环
+        if (btn.classList.contains('tag-filter-btn')) {
+          var idx = thresholds.indexOf(filterMin);
+          var next = idx + 1 >= thresholds.length ? 1 : thresholds[idx + 1];
+          applyFilter(next);
+          return;
+        }
+
         var key = btn.getAttribute('data-sort');
         if (key === current.key) {
           // 再点一次同一项：切换升降序

@@ -638,3 +638,9 @@ body[data-type="categories"] #tag #tag-page-tags a .tagsPageCount {
 #category > .tag-sort-bar {
   margin: -.4rem 0 .8rem;
 }
+
+/* 文章数筛选：低于阈值的分类/标签暂时隐藏 */
+#tag-page-tags > .is-sorted-out,
+#catalog-list > .is-sorted-out {
+  display: none !important;
+}
