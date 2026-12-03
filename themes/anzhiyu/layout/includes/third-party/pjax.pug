@@ -74,6 +74,7 @@ script.
   // 不会退回浏览器的默认跳转，表现就是「点链接完全没反应」。
   // 这里记住最近一次点击的站内链接，出错时强制整页跳转。
   var lastClickHref = null
+  var lastClickAt = 0
   document.addEventListener(
     'click',
     function (e) {
@@ -83,26 +84,60 @@ script.
       if (!href || href.charAt(0) === '#' || href.indexOf('javascript:') === 0) return
       if (a.target === '_blank' || a.hasAttribute('download') || a.origin !== location.origin) return
       lastClickHref = a.href
+      lastClickAt = Date.now()
     },
     true
   )
 
   document.addEventListener('pjax:error', function (e) {
+    clearNavGuard()
     var status = e.request && e.request.status
     if (status === 404) {
       pjax.loadUrl('!{url_for("/404.html")}')
       return
     }
+    // 只对「刚点完链接」的失败做整页兜底。后退/前进失败时把用户送去
+    // 上一次点击的地址，等于凭空改变他的浏览位置。
+    if (Date.now() - lastClickAt > 800) return
     if (!lastClickHref || lastClickHref === location.href) return
     location.href = lastClickHref
   })
 
-  // 弱网下请求既不成功也不报错（长时间挂起）时的兜底，到点按整页跳转处理
+  // 弱网下请求既不成功也不报错（长时间挂起）时的兜底，到点按整页跳转处理。
+  //
+  // 这个兜底必须满足三个条件才允许开火，否则会把用户自己做的导航覆盖掉：
+  //   1) 是「用户点了站内链接」引起的加载（后退/前进/代码里 loadUrl 不算）
+  //      —— 以前只看 lastClickHref，后退时也会被上次点击的链接绑架；
+  //   2) 加载还没成功 —— 以前定时器不可取消，pjax 明明已经渲染完，
+  //      12 秒后照样把页面整页送去 lastClickHref；
+  //   3) 当前地址仍不是目标地址。
+  // 症状就是：点了文章、又按后退回首页，几秒后页面自己跳回那篇文章。
+  var navGuardTimer = null
+  var navGuardTarget = null
+
+  function clearNavGuard() {
+    if (navGuardTimer) {
+      clearTimeout(navGuardTimer)
+      navGuardTimer = null
+    }
+    navGuardTarget = null
+  }
+
+  document.addEventListener('pjax:success', clearNavGuard)
+  document.addEventListener('pjax:complete', clearNavGuard)
+
   document.addEventListener('pjax:send', function () {
+    // 关键：只对「刚点完链接」的加载生效。popstate（后退/前进）触发的
+    // loadUrl 也会发 pjax:send，但那种场景不该有任何自动跳转。
+    if (Date.now() - lastClickAt > 800) return
     var target = lastClickHref
+    clearNavGuard()
     if (!target || target === location.href) return
-    setTimeout(function () {
-      if (target && location.href !== target) location.href = target
+    navGuardTarget = target
+    navGuardTimer = setTimeout(function () {
+      navGuardTimer = null
+      if (navGuardTarget && location.href !== navGuardTarget) location.href = navGuardTarget
+      navGuardTarget = null
     }, 12000)
   })
 
