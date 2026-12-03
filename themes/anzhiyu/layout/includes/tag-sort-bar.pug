@@ -1,8 +1,10 @@
 -
   //- 排序方式由 front-matter 的 orderby / order 决定，前端只负责在两者间切换
-  //- 标签页（/tags/）与标签归档页（/tags/xxx/）共用，调用处只需 include 本文件
+  //- 标签页（/tags/）、标签归档页（/tags/xxx/）、分类页（/categories/）共用
+  //- 调用方可在 include 之前用 `- var sortKey = '...'` 指定本地存储键，不传则用标签页的
+  var _sortKey = typeof sortKey !== 'undefined' ? sortKey : 'anzhiyu-tag-sort';
   var sortDefault = (page.orderby || 'length') + ':' + (page.order === undefined ? '-1' : page.order);
-.tag-sort-bar#tag-sort-bar(data-default=sortDefault)
+.tag-sort-bar#tag-sort-bar(data-default=sortDefault data-key=_sortKey)
   button.tag-sort-btn(type='button' data-sort='count' aria-pressed='true')
     | 文章数
     span.tag-sort-arrow ↓
@@ -22,7 +24,7 @@ script.
       });
       if (chips.length < 2) { bar.style.display = 'none'; return; }
 
-      var KEY = 'anzhiyu-tag-sort';
+      var KEY = bar.getAttribute('data-key') || 'anzhiyu-tag-sort';
       var items = chips.map(function (el) {
         var countEl = el.querySelector('.tagsPageCount');
         var copy = el.cloneNode(true);

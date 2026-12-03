@@ -1,2 +1,6 @@
+-
+  //- 分类页的排序偏好单独存，不和标签页互相覆盖
+  var sortKey = 'anzhiyu-category-sort';
 #tag
+  include ../tag-sort-bar.pug
   .category-lists#tag-page-tags!= tags_page_list("categories")
