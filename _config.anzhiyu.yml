@@ -73,8 +73,7 @@ copy:
 # formal:
 #   name: link || icon
 social:
-  # ↓ 把 yourname 换成你的 GitHub 用户名（建好仓库后解除注释即可）
-  # Github: https://github.com/yourname || anzhiyu-icon-github
+  Github: https://github.com/Exia-blip || anzhiyu-icon-github
   # BiliBili: https://space.bilibili.com/xxx || anzhiyu-icon-bilibili
   # 邮箱: mailto:you@example.com || anzhiyu-icon-envelope
 
