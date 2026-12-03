@@ -699,16 +699,22 @@ body[data-type="categories"] #tag #tag-page-tags a .tagsPageCount {
    主题把图标塞在「名字 + 副标题」右侧那一行里。卡片宽 245px、名字块 88px，
    留给图标的只有 157px，4 个 40px 圆钮放不下 → 第 4 个掉到第二行，
    同时副标题被挤成一字一行。改成上下两行：名字块吃满宽度，图标另起一行左对齐。
-   图标缩到 34px / 间距 6px，一行能放 4 个（4×34+4×6=160 ≤ 245），加第 5 个才换行。 */
+
+   间距用父级 gap，不让每个图标各带 margin-left（那样首个图标也会多出 6px，
+   且首尾留白不对称）。6 个图标：6×34 + 5×6 = 234 ≤ 245，一行放得下；
+   第 7 个才会折行，折行后靠 gap 保持行距，不会粘在一起。 */
 #aside-content .card-widget .author-info__bottom-group {
   flex-direction: column;
   align-items: flex-start;
 }
 #aside-content .card-widget .card-info-social-icons {
-  margin: .45rem 0 0 -.3rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: .45rem 0 0 0;
 }
 #aside-content .card-widget .card-info-social-icons .social-icon {
-  margin-left: 6px;
+  margin: 0;
 }
 #aside-content .card-widget .card-info-social-icons .social-icon i {
   width: 34px;

@@ -77,6 +77,9 @@ social:
   BiliBili: https://space.bilibili.com/12152915 || anzhiyu-icon-bilibili
   邮箱: "mailto:huaxia2012@gmail.com || anzhiyu-icon-envelope"
   RSS: /atom.xml || anzhiyu-icon-rss
+  # ↓ 下面两个先指向平台首页，拿到本人主页地址后整行替换
+  微博: https://weibo.com/ || anzhiyu-icon-weibo
+  即刻: https://web.okjike.com/ || anzhiyu-icon-jike
 
 # 作者卡片 状态
 author_status:
