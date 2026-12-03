@@ -74,8 +74,8 @@ copy:
 #   name: link || icon
 social:
   Github: https://github.com/Exia-blip || anzhiyu-icon-github
-  # BiliBili: https://space.bilibili.com/xxx || anzhiyu-icon-bilibili
-  # 邮箱: mailto:you@example.com || anzhiyu-icon-envelope
+  # BiliBili: https://space.bilibili.com/<UID> || anzhiyu-icon-bilibili   # ← 填 UID 后取消注释
+  邮箱: "mailto:huaxia2012@gmail.com || anzhiyu-icon-envelope"
 
 # 作者卡片 状态
 author_status:
