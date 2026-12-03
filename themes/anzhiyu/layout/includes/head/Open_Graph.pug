@@ -9,8 +9,11 @@ if theme.Open_Graph_meta
   meta(property="og:description", content=page_description())
   meta(property="og:locale", content=config.language)
   meta(property="og:image", content=metaImage)
-  meta(property="article:author" content=config.author)
-  meta(property="article:tag" content=config.keywords)
+  if is_post()
+    - let postTags = page.tags ? (page.tags.toArray ? page.tags.toArray() : page.tags) : []
+    meta(property="article:author" content=config.author)
+    each tag in postTags
+      meta(property="article:tag" content=tag.name)
   meta(name="twitter:card", content="summary")
   meta(name="twitter:image", content=metaImage)
 
