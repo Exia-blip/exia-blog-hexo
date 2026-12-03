@@ -34,8 +34,11 @@
   filter: brightness(0) invert(1);
 }
 
-/* 图标云：主题默认 120px 方块 + 7rem 上边距，在这块 240px 高的卡里
-   只露出一行，改成 84px、上边距 3rem，能铺满三行才像图标墙。 */
+/* 图标云：主题默认 120px 方块 + 7rem 上边距。rotate(-30deg) 后方块的垂直
+   投影是 120×1.366≈164px，加 112px 上边距 = 276px，比这张 252px 高的卡还高，
+   所以上下两头都被裁。改成 84px 后投影 115px + 48px 上边距 = 163px，第一行
+   完整、第二行露大半，斜带变细、密度翻倍，才像一面图标墙。
+   注意四个数要一起改：img = w/2、圆角 = w/4、偶数行 translate = -w/2。 */
 #random-banner #skills-tags-group-all {
   transform: rotate(-30deg);
   transform-origin: 50% 50%;
