@@ -633,3 +633,8 @@ body[data-type="categories"] #tag #tag-page-tags a .tagsPageCount {
 #tag > .tag-sort-bar {
   margin-bottom: .35rem;
 }
+
+/* 分类归档页（/categories/xxx/）：排序条跟在横滑分类条下面，抵消 catalog-bar 的下边距 */
+#category > .tag-sort-bar {
+  margin: -.4rem 0 .8rem;
+}

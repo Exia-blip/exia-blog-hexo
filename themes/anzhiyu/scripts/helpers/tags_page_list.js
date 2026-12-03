@@ -40,8 +40,9 @@ hexo.extend.helper.register('tags_page_list', function (type) {
 
   let html = ``;
   sorted.forEach(function (item) {
+    // data-count 供前端排序脚本统一读取，避免再解析标签里的数字节点
     html += `
-      <a href="/${item.path}" id="/${item.path}">
+      <a href="/${item.path}" id="/${item.path}" data-count="${item.length}">
         <span class="tags-punctuation">#</span>${item.name}
         <span class="tagsPageCount">${item.length}</span>
       </a>

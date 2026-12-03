@@ -1,41 +1,60 @@
 -
-  //- 排序方式由 front-matter 的 orderby / order 决定，前端只负责在两者间切换
-  //- 标签页（/tags/）、标签归档页（/tags/xxx/）、分类页（/categories/）共用
-  //- 调用方可在 include 之前用 `- var sortKey = '...'` 指定本地存储键，不传则用标签页的
+  //- 排序条：标签页 / 标签归档页 / 分类页 / 分类归档页共用
+  //- 调用方可在 include 之前覆盖以下变量：
+  //-   sortKey    本地存储键，默认 anzhiyu-tag-sort
+  //-   sortTarget 排序容器 id，默认 tag-page-tags
+  //-   sortItem   容器内的子项选择器，默认 a
   var _sortKey = typeof sortKey !== 'undefined' ? sortKey : 'anzhiyu-tag-sort';
+  var _target = typeof sortTarget !== 'undefined' ? sortTarget : 'tag-page-tags';
+  var _item = typeof sortItem !== 'undefined' ? sortItem : 'a';
   var sortDefault = (page.orderby || 'length') + ':' + (page.order === undefined ? '-1' : page.order);
-.tag-sort-bar#tag-sort-bar(data-default=sortDefault data-key=_sortKey)
+.tag-sort-bar#tag-sort-bar(data-default=sortDefault data-key=_sortKey data-target=_target data-item=_item)
   button.tag-sort-btn(type='button' data-sort='count' aria-pressed='true')
     | 文章数
-    span.tag-sort-arrow ↓
+    span.tag-sort-arrow ⇅
   button.tag-sort-btn(type='button' data-sort='name' aria-pressed='false')
     | 名称
-    span.tag-sort-arrow ↑
+    span.tag-sort-arrow ⇅
 script.
-  // 本文件被 include 在标签云之前，脚本执行时 #tag-page-tags 还不存在，
-  // 所以统一等 DOM 就绪后再初始化
+  // 本文件被 include 在排序目标之前，脚本执行时容器还不存在，统一等 DOM 就绪后初始化
   (function () {
     function boot() {
-      var box = document.getElementById('tag-page-tags');
       var bar = document.getElementById('tag-sort-bar');
-      if (!box || !bar) return;
-      var chips = [].slice.call(box.children).filter(function (n) {
-        return n.tagName === 'A';
-      });
-      if (chips.length < 2) { bar.style.display = 'none'; return; }
+      if (!bar) return;
+      var target = document.getElementById(bar.getAttribute('data-target') || 'tag-page-tags');
+      if (!target) return;
 
+      var itemSel = bar.getAttribute('data-item') || 'a';
       var KEY = bar.getAttribute('data-key') || 'anzhiyu-tag-sort';
-      var items = chips.map(function (el) {
-        var countEl = el.querySelector('.tagsPageCount');
-        var copy = el.cloneNode(true);
-        var strip = copy.querySelectorAll('.tags-punctuation, .tagsPageCount');
-        for (var i = 0; i < strip.length; i++) strip[i].parentNode.removeChild(strip[i]);
-        return {
-          el: el,
-          count: countEl ? parseInt(countEl.textContent, 10) || 0 : 0,
-          name: (copy.textContent || '').trim()
-        };
+
+      var nodes = [].slice.call(target.children).filter(function (n) {
+        try { return n.matches(itemSel); } catch (e) { return false; }
       });
+      if (nodes.length < 2) { bar.style.display = 'none'; return; }
+
+      // data-pin 的项固定在最前（分类归档页的「首页」入口），不参与排序
+      var pinned = [];
+      var items = [];
+      nodes.forEach(function (el) {
+        var nameEl = el.tagName === 'A' ? el : el.querySelector('a');
+        var name = '';
+        if (nameEl) {
+          var copy = nameEl.cloneNode(true);
+          var strip = copy.querySelectorAll('.tags-punctuation, .tagsPageCount, sup');
+          for (var i = 0; i < strip.length; i++) strip[i].parentNode.removeChild(strip[i]);
+          name = (copy.textContent || '').trim();
+        }
+        // 文章数：优先读 data-count，退回标签云里的数字节点
+        var count = parseInt(el.getAttribute('data-count'), 10);
+        if (isNaN(count)) {
+          var cEl = el.querySelector('.tagsPageCount');
+          count = cEl ? parseInt(cEl.textContent, 10) || 0 : 0;
+        }
+        var rec = { el: el, name: name, count: count };
+        if (el.hasAttribute('data-pin')) pinned.push(rec);
+        else items.push(rec);
+      });
+      if (items.length < 2) { bar.style.display = 'none'; return; }
 
       // "length" 是 Hexo 里按文章数的写法，"count" 是按钮上的写法，两者等价
       function parse(state) {
@@ -50,10 +69,9 @@ script.
           var active = btn.getAttribute('data-sort') === state.key;
           btn.classList.toggle('is-active', active);
           btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-          if (active) {
-            var a = btn.querySelector('.tag-sort-arrow');
-            if (a) a.textContent = state.desc ? '↓' : '↑';
-          }
+          var a = btn.querySelector('.tag-sort-arrow');
+          // 非当前维度显示 ⇅，提示点一下也能切方向
+          if (a) a.textContent = active ? (state.desc ? '↓' : '↑') : '⇅';
         });
       }
 
@@ -67,8 +85,8 @@ script.
           return r || a.name.localeCompare(b.name, 'zh-CN');
         });
         var frag = document.createDocumentFragment();
-        sorted.forEach(function (it) { frag.appendChild(it.el); });
-        box.appendChild(frag);
+        pinned.concat(sorted).forEach(function (it) { frag.appendChild(it.el); });
+        target.appendChild(frag);
         paint(state);
         try { localStorage.setItem(KEY, state.key + ':' + (state.desc ? '-1' : '1')); } catch (e) {}
       }
@@ -76,8 +94,8 @@ script.
       var saved = null;
       try { saved = localStorage.getItem(KEY); } catch (e) {}
       var current = parse(saved || bar.getAttribute('data-default'));
-      // 构建期已按 front-matter 排好，这里只在有本地偏好时重排
-      if (saved) apply(current); else paint(current);
+      // 构建期顺序不一定和按钮状态一致（分类归档页的分类条是 Hexo 原始顺序），统一重排一次
+      apply(current);
 
       bar.addEventListener('click', function (ev) {
         var btn = ev.target.closest ? ev.target.closest('.tag-sort-btn') : null;
