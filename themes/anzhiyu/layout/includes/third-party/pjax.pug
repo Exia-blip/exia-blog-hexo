@@ -70,8 +70,39 @@ script.
     typeof Prism === 'object' && Prism.highlightAll()
   })
 
-  document.addEventListener('pjax:error', e => {
-    if (e.request.status === 404) {
+  // pjax 请求失败时（手机网络抖动、请求被重置、5xx），MoOx/pjax 只抛事件、
+  // 不会退回浏览器的默认跳转，表现就是「点链接完全没反应」。
+  // 这里记住最近一次点击的站内链接，出错时强制整页跳转。
+  var lastClickHref = null
+  document.addEventListener(
+    'click',
+    function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[href]') : null
+      if (!a) return
+      var href = a.getAttribute('href') || ''
+      if (!href || href.charAt(0) === '#' || href.indexOf('javascript:') === 0) return
+      if (a.target === '_blank' || a.hasAttribute('download') || a.origin !== location.origin) return
+      lastClickHref = a.href
+    },
+    true
+  )
+
+  document.addEventListener('pjax:error', function (e) {
+    var status = e.request && e.request.status
+    if (status === 404) {
       pjax.loadUrl('!{url_for("/404.html")}')
+      return
     }
+    if (!lastClickHref || lastClickHref === location.href) return
+    location.href = lastClickHref
   })
+
+  // 弱网下请求既不成功也不报错（长时间挂起）时的兜底，到点按整页跳转处理
+  document.addEventListener('pjax:send', function () {
+    var target = lastClickHref
+    if (!target || target === location.href) return
+    setTimeout(function () {
+      if (target && location.href !== target) location.href = target
+    }, 12000)
+  })
+
