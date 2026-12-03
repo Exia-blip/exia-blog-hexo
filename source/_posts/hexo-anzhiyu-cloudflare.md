@@ -2,6 +2,7 @@
 title: 用 Hexo + 安知鱼搭一个博客，并部署到 Cloudflare Pages
 cover: /img/cover-2.jpg
 description: 从零到上线：Hexo 8 + 安知鱼主题的安装、个性化配置、Cloudflare Pages 自动构建流水线，以及踩过的坑。
+keywords: 静态博客, Cloudflare Pages, 博客搭建, 免费部署, 静态站点
 categories:
   - 技术
 tags:
@@ -12,6 +13,8 @@ tags:
 abbrlink: f4bdcb3c
 date: 2026-12-01 21:00:00
 updated: 2026-12-01 22:06:00
+top_group_index: 4
+main_color: '#4a6fa5'
 ---
 
 ## 环境

@@ -5,11 +5,14 @@ updated: 2026-12-01 22:05:00
 abbrlink: 1b2c3d4e
 cover: /img/cover-1.jpg
 description: 这是本站的第一篇文章，用来验证主题、代码块、表格、图片和目录是否都正常工作。
+keywords: 博客开站, 第一篇文章, 个人博客, 建站记录
 categories:
   - 生活
 tags:
   - 开站
   - Hexo
+top_group_index: 1
+main_color: '#2f6b78'
 ---
 
 ## 为什么又开了一个博客

@@ -2,6 +2,7 @@
 title: 这台机器值得记录的几个配置
 cover: /img/cover-4.jpg
 description: 硬件、系统、开发环境的几个关键选择，以及为什么最后稳定在了这套组合上。
+keywords: 装机配置, i9-13900K, DDR5 内存超频, 开发环境, 系统调优
 categories:
   - 折腾
 tags:
@@ -10,6 +11,8 @@ tags:
 abbrlink: 6ebd4c6e
 date: 2026-12-01 20:00:00
 updated: 2026-12-01 21:30:00
+top_group_index: 3
+main_color: '#6b4a7a'
 ---
 
 ## 起因
