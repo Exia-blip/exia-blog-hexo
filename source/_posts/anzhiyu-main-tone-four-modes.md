@@ -1,5 +1,5 @@
 ---
-title: 主题主色调四档实测：colorthief / CDN / API / 手填，最后我选了零成本的
+title: '主题主色调四档实测：colorthief、CDN、API、手填，最后我选了零成本的'
 cover: /img/cover-2.jpg
 description: 安知鱼的主色调有四条路。我把四条全跑了一遍：colorthief 本地算 65ms、第三方 API 1314ms、CDN 的 ?imageAve 在 Cloudflare Pages 上静默失败只返回原图。结论是手填 main_color，但理由不是快，是可预测。
 keywords: 安知鱼, 主色调, colorthief, main_color, imageAve, canvas tainted, crossOrigin
