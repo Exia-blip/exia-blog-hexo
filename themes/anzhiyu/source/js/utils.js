@@ -1,3 +1,12 @@
+// meting-js 是异步 upgrade 的自定义元素：元素可能已经在 DOM 里，但 .aplayer
+// 还没挂上。凡是取播放器实例的地方都走这里，拿不到就返回 null 由调用方跳过，
+// 不要写成 querySelector("meting-js").aplayer 这种链式取值 —— 竞态下必崩。
+function getMusicAplayer(root) {
+  if (!root) return null;
+  const el = root.querySelector("meting-js");
+  return el && el.aplayer ? el.aplayer : null;
+}
+
 const anzhiyu = {
   debounce: (func, wait = 0, immediate = false) => {
     let timeout;
@@ -779,7 +788,8 @@ const anzhiyu = {
   // 播放音乐
   playMusic(songs) {
     const anMusicPage = document.getElementById("anMusic-page");
-    const metingAplayer = anMusicPage.querySelector("meting-js").aplayer;
+    const metingAplayer = getMusicAplayer(anMusicPage);
+    if (!metingAplayer) return; // 播放器还没就绪，等下次初始化
     const randomIndex = Math.floor(Math.random() * songs.length);
     const randomSong = songs[randomIndex];
     const allAudios = metingAplayer.list.audios;
@@ -884,7 +894,8 @@ const anzhiyu = {
     const anMusicBtnGetSong = anMusicPage.querySelector("#anMusicBtnGetSong");
     const anMusicRefreshBtn = anMusicPage.querySelector("#anMusicRefreshBtn");
     const anMusicSwitchingBtn = anMusicPage.querySelector("#anMusicSwitching");
-    const metingAplayer = anMusicPage.querySelector("meting-js").aplayer;
+    const metingAplayer = getMusicAplayer(anMusicPage);
+    if (!metingAplayer) return;
     //初始化音量
     metingAplayer.volume(0.8, true);
     metingAplayer.on("loadeddata", function () {
@@ -912,7 +923,8 @@ const anzhiyu = {
     anMusicBtnGetSong.addEventListener("click", () => {
       if (changeMusicListFlag) {
         const anMusicPage = document.getElementById("anMusic-page");
-        const metingAplayer = anMusicPage.querySelector("meting-js").aplayer;
+        const metingAplayer = getMusicAplayer(anMusicPage);
+        if (!metingAplayer) return;
         const allAudios = metingAplayer.list.audios;
         const randomIndex = Math.floor(Math.random() * allAudios.length);
         // 随机播放一首
@@ -971,7 +983,8 @@ const anzhiyu = {
   // 切换歌单
   changeMusicList: async function () {
     const anMusicPage = document.getElementById("anMusic-page");
-    const metingAplayer = anMusicPage.querySelector("meting-js").aplayer;
+    const metingAplayer = getMusicAplayer(anMusicPage);
+    if (!metingAplayer) return;
     const currentTime = new Date().getTime();
     const cacheData = JSON.parse(localStorage.getItem("musicData")) || { timestamp: 0 };
     let songs = [];
