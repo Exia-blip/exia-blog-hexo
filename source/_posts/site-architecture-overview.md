@@ -1,7 +1,7 @@
 ---
 title: '本站的技术栈与架构总览：五层链路、三个执行面、一张总表'
 cover: /img/cover-2.jpg
-description: '这是一页总纲：40 篇文章散落在构建期、边缘、浏览器三个执行面上，这篇把版本号、目录职责、请求链路、模块归属和硬边界收成一张表。以后想改哪块，先在这里定位它属于哪一层、会被谁覆盖、要连带改哪些文件。'
+description: '这是一页总纲：全部文章散落在构建期、边缘、浏览器三个执行面上，这篇把版本号、目录职责、请求链路、模块归属和硬边界收成一张表。以后想改哪块，先在这里定位它属于哪一层、会被谁覆盖、要连带改哪些文件。'
 keywords: 博客架构, Hexo, 安知鱼, Cloudflare Pages, 技术栈, 架构总览, 静态站点, 目录结构
 categories:
   - 技术
@@ -16,7 +16,7 @@ top_group_index: 8
 main_color: '#2f6b78'
 ---
 
-站上有 40 篇文章，写得都不短，但它们是散的：一篇讲 CSS 体积、一篇讲缓存头、一篇讲搜索崩溃。想改点什么的时候，问题从来不是「不知道怎么做」，而是**不知道这个改动会惊动谁**。
+站上有 @@POST_COUNT@@ 篇文章，写得都不短，但它们是散的：一篇讲 CSS 体积、一篇讲缓存头、一篇讲搜索崩溃。想改点什么的时候，问题从来不是「不知道怎么做」，而是**不知道这个改动会惊动谁**。
 
 这篇是索引，也是边界表。改任何东西之前先在这里定位一次，能省掉一半的返工。
 
@@ -24,16 +24,20 @@ main_color: '#2f6b78'
 
 不带「最新版」这种含糊说法，全部是仓库里 `package.json` 和主题目录的实际值。
 
+> **这页的数字是构建期生成的，不是我手写的。** 版本号读 `package.json` / `themes/anzhiyu/package.json` / `.node-version`，文件数与体积扫 `public/` 实际产物，注入时间 `@@BUILD_DATE@@`。源文件里那些用 `@@` 夹起来的记号就是占位符，由 `scripts/events/overview-stats.js` 在 `hexo.on('exit')` 阶段替换，CI 再用 `tools/verify-overview-stats.js` 断言没有残留。
+>
+> 为什么费这个劲：索引页一旦过期，比没有索引更害人——读者按它核对，发现文档和站点不一致，就再也不会信任何一篇。手写的总纲一周就会烂，机器填的不会。
+
 | 层 | 组件 | 版本 | 备注 |
 |---|---|---|---|
-| 生成器 | Hexo | 8.1.2 | `package.json` 的 `hexo.version` |
-| 运行时 | Node | 22 | 仓库根 `.node-version`，CI 与本地对齐 |
-| 主题 | 安知鱼 anzhiyu | 1.7.1 | vendor 在 `themes/anzhiyu/`，直接改源码，不走 npm |
-| 渲染 | pug / stylus / markdown-it | 3.x / 3.0.1 / 7.1.1 | stylus 走 nib，前缀由 nib 注入 |
-| 固定链接 | hexo-abbrlink | 2.2.1 | `crc32 + hex`，手填优先 |
-| 搜索 | hexo-generator-searchdb | 1.5.0 | 主题自带前端，无后端 |
-| 离线 | hexo-offline | 5.0.0 | 生成 Service Worker 与预缓存清单 |
-| 追番 | hexo-bilibili-bangumi | 2.1.9 | 每周 Actions 抓快照 |
+| 生成器 | Hexo | @@HEXO_VER@@ | `package.json` 的 `hexo.version` |
+| 运行时 | Node | @@NODE_VER@@ | 仓库根 `.node-version`，CI 与本地对齐 |
+| 主题 | 安知鱼 anzhiyu | @@THEME_VER@@ | vendor 在 `themes/anzhiyu/`，直接改源码，不走 npm |
+| 渲染 | pug / stylus / markdown-it | @@PUG_VER@@ / @@STYLUS_VER@@ / @@MDIT_VER@@ | stylus 走 nib，前缀由 nib 注入 |
+| 固定链接 | hexo-abbrlink | @@ABBRLINK_VER@@ | `crc32 + hex`，手填优先 |
+| 搜索 | hexo-generator-searchdb | @@SEARCHDB_VER@@ | 主题自带前端，无后端 |
+| 离线 | hexo-offline | @@OFFLINE_VER@@ | 生成 Service Worker 与预缓存清单 |
+| 追番 | hexo-bilibili-bangumi | @@BANGUMI_VER@@ | 每周 Actions 抓快照 |
 | 托管 | Cloudflare Pages | Direct Upload | `wrangler pages deploy`，非 Git 集成 |
 | 边缘函数 | Pages Functions | — | `functions/`，随站点一起上传 |
 | 评论 | Waline | 3.8.0 | Vercel + Neon，函数区域 sin1 |
@@ -48,9 +52,9 @@ main_color: '#2f6b78'
 ├── _config.yml              站点配置：url、permalink、abbrlink、搜索
 ├── _config.anzhiyu.yml      主题配置覆盖层（主题默认值在 themes/anzhiyu/_config.yml）
 ├── source/
-│   ├── _posts/*.md          40 篇正文，front-matter 里手填 abbrlink
+│   ├── _posts/*.md          @@POST_COUNT@@ 篇正文，front-matter 里手填 abbrlink
 │   ├── _data/*.yml          equipment / album / essay / about —— 页面数据
-│   ├── img/                 3.6MB / 103 个文件，构建后进 public/img
+│   ├── img/                 @@IMG_SRC_SIZE_MB@@MB / @@IMG_SRC_FILES@@ 个文件，构建后进 public/img
 │   ├── css/custom.css       覆盖层样式，必须 hexo clean 才重编
 │   └── js/friends/index.js  朋友圈页前端（自建，非主题原配）
 ├── themes/anzhiyu/          主题 vendor，改这里不走 npm
@@ -68,7 +72,7 @@ main_color: '#2f6b78'
 │   ├── _middleware.js       301 / no-transform / 404 / 压缩
 │   └── api/fcircle/[[path]].js
 ├── tools/verify-asset-version.js   CI 闸门
-└── public/                  产物：245 文件 / 16MB，不提交
+└── public/                  产物：@@SITE_FILES@@ 文件 / @@SITE_SIZE_MB@@MB，不提交
 ```
 
 一条容易被忽略的事实：`scripts/` 下的文件由 Hexo **自动加载**，不需要在任何地方注册。放进去就生效，删掉就失效，没有配置文件可以查。想知道某个构建期行为从哪来，只能 `find scripts -type f`。
@@ -116,7 +120,7 @@ CF 边缘节点
 
 留在运行时的只剩两件：域名跳转和响应头处理。它们必须看请求，搬不走。
 
-## 五、模块地图：40 篇各管一块
+## 五、模块地图：@@POST_COUNT@@ 篇各管一块
 
 ### 5.1 构建期
 
@@ -141,7 +145,7 @@ CF 边缘节点
 | 静态站 API | [3f7c2db5](/posts/3f7c2db5/) | Functions 跟项目同部署，不用单独管 Worker |
 | ETag 与条件请求 | [c9f1a3d7](/posts/c9f1a3d7/) | 改写过 body 就必须删掉上游 ETag |
 | 响应注入 | [b8e4c6a2](/posts/b8e4c6a2/) | beacon 挂起 → `DOMContentLoaded` 永不触发 |
-| 图片存储 | [b4e8d26f](/posts/b4e8d26f/) | 3.8MB 不值得迁 R2，阈值列好了 |
+| 图片存储 | [b4e8d26f](/posts/b4e8d26f/) | 几 MB 的图不值得迁 R2，阈值列好了 |
 | 独立 Worker | [c8f2a70d](/posts/c8f2a70d/) | 短链用 KV + `/s/*` 前缀路由 |
 
 ### 5.3 浏览器
@@ -200,8 +204,9 @@ CF 边缘节点
 | 部署命令 | `npx wrangler pages deploy public --project-name=exia-blog --branch=main --commit-dirty=true` |
 | 评论服务 | `https://exia-waline.vercel.app` |
 | 固定链接 | `posts/:abbrlink/`（`crc32 + hex`） |
-| 产物规模 | 245 文件 / 16MB |
-| 图片规模 | 103 文件 / 3.6MB |
+| 产物规模 | @@SITE_FILES@@ 文件 / @@SITE_SIZE_MB@@MB |
+| 图片（产物） | @@IMG_FILES@@ 文件 / @@IMG_SIZE_MB@@MB，占产物 @@IMG_SHARE_PCT@@% |
+| 图片（源） | @@IMG_SRC_FILES@@ 文件 / @@IMG_SRC_SIZE_MB@@MB |
 
 ## 八、改动的四条固定动作
 

@@ -16,11 +16,18 @@
  *   npx wrangler deploy --config tools/worker-shortlink/wrangler.jsonc
  */
 const ALPHABET = '23456789abcdefghijkmnpqrstuvwxyz'; // 去掉 0/1/l/o 等易混字符
-const CODE_LEN = 6;
+const DEFAULT_CODE_LEN = 6;
 const CODE_RE = /^[a-z0-9-]{3,24}$/;
 
-function newCode() {
-  const bytes = crypto.getRandomValues(new Uint8Array(CODE_LEN));
+// 短码长度做成环境变量：量大了改 7 位不用动代码。
+// 4~12 之外的值直接忽略，避免配错时生成一个字符的码。
+function codeLen(env) {
+  const n = Number(env && env.CODE_LEN);
+  return Number.isInteger(n) && n >= 4 && n <= 12 ? n : DEFAULT_CODE_LEN;
+}
+
+function newCode(env) {
+  const bytes = crypto.getRandomValues(new Uint8Array(codeLen(env)));
   let out = '';
   for (const b of bytes) out += ALPHABET[b % ALPHABET.length];
   return out;
@@ -42,6 +49,21 @@ function authorized(request, env) {
   let diff = 0;
   for (let i = 0; i < want.length; i++) diff |= got.charCodeAt(i) ^ want.charCodeAt(i);
   return diff === 0;
+}
+
+// 写入口的限流：token 泄露就是敞开的写接口，KV 免费层 1000 写/天打两下就穿。
+// 用 Worker 的 ratelimits 绑定（免费），key 取真实客户端 IP。
+// 没绑定、或限流器报错时放行 —— 宁可漏限，不能因为限流器抖动把正常创建全拒了。
+async function rateLimited(request, env) {
+  const rl = env && env.LINK_WRITE;
+  if (!rl || typeof rl.limit !== 'function') return false;
+  const key = request.headers.get('CF-Connecting-IP') || 'unknown';
+  try {
+    const { success } = await rl.limit({ key });
+    return !success;
+  } catch {
+    return false;
+  }
 }
 
 function normalize(input) {
@@ -74,6 +96,7 @@ export default {
     // POST /api/link  { "url": "...", "code": "可选" }
     if (path === '/api/link' && request.method === 'POST') {
       if (!authorized(request, env)) return json({ message: 'unauthorized' }, 401);
+      if (await rateLimited(request, env)) return json({ message: 'too many requests' }, 429);
 
       let body;
       try {
@@ -88,7 +111,7 @@ export default {
       // KV 的 put 是覆盖语义，撞码会静默改掉别人的链接，所以必须读一次确认
       let code = null;
       for (let i = 0; i < 5; i++) {
-        const candidate = body.code && CODE_RE.test(body.code) ? body.code : newCode();
+        const candidate = body.code && CODE_RE.test(body.code) ? body.code : newCode(env);
         const exists = await env.LINKS.get(candidate);
         if (!exists) {
           code = candidate;

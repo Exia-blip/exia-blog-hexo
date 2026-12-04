@@ -1,7 +1,7 @@
 // 短链 Worker 配置
 // 路由用路径前缀而不是子域：少一个 DNS 记录和一张证书，短链也更短。
-// 同一 zone 内 Worker 路由优先于 Pages，但只对命中的 pattern 生效，不会抢整站。
-// /api/link* 必须一起挂，否则创建接口会被 Pages 当静态路径处理并返回 404。
+// 同一 zone 内 Worker 路由优先于 Pages，但只对命中的 pattern 生效 —— 部署后必须
+// curl 验一次 /api/fcircle/* 仍然走 Pages（见文章里的第 5 条检查）。
 {
   "name": "shortlink",
   "main": "src/worker.js",
@@ -9,6 +9,18 @@
   "routes": [
     { "pattern": "exia.dpdns.org/s/*", "zone_name": "exia.dpdns.org" },
     { "pattern": "exia.dpdns.org/api/link*", "zone_name": "exia.dpdns.org" }
+  ],
+  "vars": {
+    "CODE_LEN": "6"
+  },
+  // 写入口限流：同一 IP 每分钟最多 20 次创建。
+  // token 泄露时这是最后一道闸 —— KV 免费层只有 1000 写/天，被刷两下就穿。
+  "ratelimits": [
+    {
+      "name": "LINK_WRITE",
+      "namespace_id": "1001",
+      "simple": { "limit": 20, "period": 60 }
+    }
   ],
   "kv_namespaces": [
     { "binding": "LINKS", "id": "<wrangler kv namespace create LINKS 输出的 id>" }

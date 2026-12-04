@@ -27,7 +27,7 @@ Functions 和 Worker 跑的是同一个 runtime，API 一样、`Response` 一样
 | 维度 | Pages Functions | 独立 Worker |
 |---|---|---|
 | 部署方式 | 跟 Pages 项目一起上传 | `wrangler deploy` 单独发 |
-| 部署粒度 | 240 个文件全量 | 只有脚本本身，秒级 |
+| 部署粒度 | 整个站点全量（@@SITE_FILES@@ 个文件） | 只有脚本本身，秒级 |
 | 触发入口 | 只能是 Pages 项目的路径 | 可绑自有域、子域、多 zone 路由 |
 | 定时任务 | **不支持** | `triggers.crons` |
 | 绑定配置 | dashboard（Direct Upload 项目） | `wrangler.jsonc` 声明式 |
@@ -39,7 +39,7 @@ Functions 和 Worker 跑的是同一个 runtime，API 一样、`Response` 一样
 
 ### 1.1 改一行要重传整站
 
-Functions 的部署单位是「整个 Pages 项目」。改 `_middleware.js` 里一个字符串，`wrangler pages deploy public` 会把 240 个文件重新上传一遍（增量上传会跳过未变的，但仍要建立清单、走完整个部署流程，还要等 Functions bundle 编译）。
+Functions 的部署单位是「整个 Pages 项目」。改 `_middleware.js` 里一个字符串，`wrangler pages deploy public` 会把 @@SITE_FILES@@ 个文件重新走一遍（增量上传会跳过未变的，但仍要建立清单、走完整个部署流程，还要等 Functions bundle 编译）。
 
 实测一次完整部署十几秒。不算慢，但**它把一个本该是「保存即生效」的动作变成了「发一次版」**。短链这种会频繁调逻辑的东西放在里面，试错成本被放大了。
 
@@ -78,11 +78,18 @@ Functions 的路径空间属于 Pages 项目：`exia.dpdns.org/api/xxx`。想让
 ```js
 // tools/worker-shortlink/src/worker.js
 const ALPHABET = '23456789abcdefghijkmnpqrstuvwxyz'; // 去掉 0/1/l/o 等易混字符
-const CODE_LEN = 6;
+const DEFAULT_CODE_LEN = 6;
 const CODE_RE = /^[a-z0-9-]{3,24}$/;
 
-function newCode() {
-  const bytes = crypto.getRandomValues(new Uint8Array(CODE_LEN));
+// 短码长度做成环境变量：量大了改 7 位不用动代码。
+// 4~12 之外的值直接忽略，避免配错时生成一个字符的码。
+function codeLen(env) {
+  const n = Number(env && env.CODE_LEN);
+  return Number.isInteger(n) && n >= 4 && n <= 12 ? n : DEFAULT_CODE_LEN;
+}
+
+function newCode(env) {
+  const bytes = crypto.getRandomValues(new Uint8Array(codeLen(env)));
   let out = '';
   for (const b of bytes) out += ALPHABET[b % ALPHABET.length];
   return out;
@@ -104,6 +111,21 @@ function authorized(request, env) {
   let diff = 0;
   for (let i = 0; i < want.length; i++) diff |= got.charCodeAt(i) ^ want.charCodeAt(i);
   return diff === 0;
+}
+
+// 写入口的限流：token 泄露就是敞开的写接口，KV 免费层 1000 写/天打两下就穿。
+// 用 Worker 的 ratelimits 绑定（免费），key 取真实客户端 IP。
+// 没绑定、或限流器报错时放行 —— 宁可漏限，不能因为限流器抖动把正常创建全拒了。
+async function rateLimited(request, env) {
+  const rl = env && env.LINK_WRITE;
+  if (!rl || typeof rl.limit !== 'function') return false;
+  const key = request.headers.get('CF-Connecting-IP') || 'unknown';
+  try {
+    const { success } = await rl.limit({ key });
+    return !success;
+  } catch {
+    return false;
+  }
 }
 
 function normalize(url) {
@@ -135,6 +157,7 @@ export default {
     // POST /api/link  { "url": "https://..." }
     if (path === '/api/link' && request.method === 'POST') {
       if (!authorized(request, env)) return json({ message: 'unauthorized' }, 401);
+      if (await rateLimited(request, env)) return json({ message: 'too many requests' }, 429);
 
       let body;
       try {
@@ -146,11 +169,13 @@ export default {
       const target = normalize(body.url);
       if (!target) return json({ message: 'invalid url' }, 400);
 
-      // 撞码重试。6 位 base32 空间是 32^6 ≈ 10 亿，实际撞的概率忽略不计，
-      // 但 kv.put 是覆盖语义，撞上会静默改掉别人的链接，所以必须读一次确认。
+      // 撞码重试。6 位 32 字符集的空间是 32^6 ≈ 10.7 亿，按生日悖论：
+      // 存量 4600 条时撞率约 1%，2.3 万条时约 25% —— 不是「忽略不计」，
+      // 而是「单次生成撞上的概率极低，但存在量起来之后一定会撞」。
+      // kv.put 是覆盖语义，撞上会静默改掉别人的链接，所以必须读一次确认。
       let code = null;
       for (let i = 0; i < 5; i++) {
-        const candidate = body.code && CODE_RE.test(body.code) ? body.code : newCode();
+        const candidate = body.code && CODE_RE.test(body.code) ? body.code : newCode(env);
         const exists = await env.LINKS.get(candidate);
         if (!exists) {
           code = candidate;
@@ -201,6 +226,8 @@ export default {
 - **`kv.put` 前先 `get` 一次**。KV 的 `put` 是覆盖，撞码会静默改掉已有链接，没有报错。
 - **302 带 `no-store`**。浏览器会把 301 永久缓存，目标改了也追不回来。
 - **鉴权用定长比较**。字符串 `===` 的短路会泄露长度信息，虽然短链不值钱，但这是零成本的正确做法。
+- **写入口限流，读入口不限**。跳转是公开功能，限了等于把链接掐死；创建只有我在用，被刷就是纯损失。
+- **码长走环境变量**。现在 6 位够用，等存量过万改成 7 位只要动 `wrangler.jsonc` 里的一个数字。
 
 ### 2.2 配置
 
@@ -214,11 +241,24 @@ export default {
     { "pattern": "exia.dpdns.org/s/*", "zone_name": "exia.dpdns.org" },
     { "pattern": "exia.dpdns.org/api/link*", "zone_name": "exia.dpdns.org" }
   ],
+  "vars": { "CODE_LEN": "6" },
+  // 写入口限流：同一 IP 每分钟最多 20 次创建
+  "ratelimits": [
+    {
+      "name": "LINK_WRITE",
+      "namespace_id": "1001",
+      "simple": { "limit": 20, "period": 60 }
+    }
+  ],
   "kv_namespaces": [
     { "binding": "LINKS", "id": "<wrangler kv namespace create 输出的 id>" }
   ]
 }
 ```
+
+`ratelimits` 是 Workers 原生绑定，免费层可用，不需要额外开服务，也不需要自己在 KV 里记计数器——后者根本不可行，KV 免费写额度一天 1000 次，用来限流只会被限流本身打穿。
+
+`namespace_id` 只要在同一个 Worker 里唯一就行，随便填个数字；`limit` 与 `period` 是滑动窗口的阈值。**限流器按 IP 计数**，所以 `CF-Connecting-IP` 头必须真实——Worker 直接挂在 zone 路由上时它由 Cloudflare 注入，不可伪造。
 
 路由用**路径前缀**而不是子域，原因是：
 
@@ -237,7 +277,7 @@ npx wrangler secret put ADMIN_TOKEN --config tools/worker-shortlink/wrangler.jso
 npx wrangler deploy --config tools/worker-shortlink/wrangler.jsonc
 ```
 
-验证四件事，缺一件就说明挂错了：
+验证五件事，缺一件就说明挂错了：
 
 ```bash
 # 1. 创建（带 token）
@@ -258,11 +298,18 @@ curl -s -o /dev/null -w "%{http_code}\n" -X POST https://exia.dpdns.org/api/link
 # 4. 不存在的码
 curl -s -o /dev/null -w "%{http_code}\n" https://exia.dpdns.org/s/zzzzzz
 # 期望 404，而不是博客的 404 页面 —— 说明请求确实被 Worker 接走了
+
+# 5. route 没抢走 Pages 的现有接口
+curl -s "https://exia.dpdns.org/api/fcircle/version"
+# 期望 {"version":"static-1.0"}，来自 functions/api/fcircle/[[path]].js
+# 若返回 shortlink worker 的纯文本，说明 /api/link* 这条 pattern 写宽了
 ```
 
-第 4 条是最有价值的检查。如果返回的是博客那个花哨的 404 页，说明 route 没生效，请求还在走 Pages。
+第 4、5 条是最有价值的检查。第 4 条返回博客那个花哨的 404 页 = route 没生效，请求还在走 Pages；第 5 条返回纯文本 = 反方向，Worker 抢走了不属于它的路径。
 
-上线前用 mock KV 在本地跑过一轮行为测试，18 项全过：创建（201）、短码格式、`short` 字段拼装、302 的 `Location`、`no-store`、无 token 与错 token 都返 401、`javascript:` 与乱写 URL 返 400、手填码重复返 409 且原链接不被覆盖、元数据读取、不存在返 404、OPTIONS 返 204。逻辑层面的坑基本都能在这一层暴露，不必等部署完再试。
+**第 5 条容易被忽略，但它是唯一能证明「只接管那一段」的检查。** pattern 写成 `exia.dpdns.org/api/*` 时第 1~4 条全绿，朋友圈接口却已经死了，而且要等下一个访问 `/fcircle/` 的人才发现。
+
+上线前用 mock KV 在本地跑过一轮行为测试，23 项全过：创建（201）、默认 6 位码、`short` 字段拼装、302 的 `Location`、`no-store`、无 token 与错 token 都返 401、`javascript:` 与乱写 URL 返 400、手填码重复返 409 且原链接不被覆盖、`CODE_LEN` 取 4 / 8 / 非法值回落 6、限流触发返 429 且不影响跳转、限流器抛错时放行、元数据读取、不存在返 404、OPTIONS 返 204。逻辑层面的坑基本都能在这一层暴露，不必等部署完再试。
 
 ## 三、三个考虑过但没做的
 
@@ -280,7 +327,7 @@ curl -s -o /dev/null -w "%{http_code}\n" https://exia.dpdns.org/s/zzzzzz
 
 R2 + Workers 做 `?w=800` 的按需缩放，是 Cloudflare Images 的替代方案。
 
-没做的原因写在《图片迁 R2 的账》里：**图总共 3.8MB，没有一张超过 400KB**。没有缩放需求，谈何缩放服务。
+没做的原因写在《图片迁 R2 的账》里：**图总共 @@IMG_SIZE_MB@@MB，没有一张超过 @@MAX_IMG_KB@@KB**。没有缩放需求，谈何缩放服务。
 
 ### 3.3 访问计数
 

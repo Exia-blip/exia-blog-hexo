@@ -37,13 +37,26 @@ const CANONICAL_ORIGIN = 'https://exia.dpdns.org';
 // 这里统一纠成 404 + no-store。
 const NOT_FOUND_PATHS = new Set(['/404', '/404.html']);
 
-// 合并文章时留下的旧 URL → 新 URL。abbrlink 是固定哈希，合并后必然有一条要作废，
-// 这里给 301 保住外部引用（RSS 存档、搜索索引、别人贴的链接）。
-// 只做精确路径匹配，不做前缀匹配，避免误伤正常的 /posts/ 页面。
-const MOVED_POSTS = {
-  '/posts/e5a71b3c/': '/posts/9ac7ee97/',
+// 改地址留下的旧路径 → 新路径。
+// abbrlink 固定哈希，合并文章时必然有一条要作废；分类改名同理（生活 → 站点）。
+// 只做精确匹配，不做前缀匹配，避免误伤正常的 /posts/ 页面。
+const MOVED_PATHS = {
   '/posts/e5a71b3c': '/posts/9ac7ee97/',
+  '/categories/生活': '/categories/站点/',
 };
+
+// 路径里可能带中文（分类名），运行时给的是 percent-encoded，先解码再查表。
+// 解码失败（畸形编码）就按原样查，不抛错。
+function movedTarget(pathname) {
+  let p = pathname;
+  try {
+    p = decodeURIComponent(pathname);
+  } catch {
+    /* 保持原样 */
+  }
+  if (p.length > 1 && p.endsWith('/')) p = p.slice(0, -1);
+  return MOVED_PATHS[p] || null;
+}
 
 const COMPRESSIBLE = /^(?:text\/|application\/(?:json|javascript|xml|xhtml\+xml))/i;
 const GZIP_MAGIC = [0x1f, 0x8b];
@@ -134,7 +147,7 @@ export async function onRequest(context) {
 
   // 新域名、预览部署、以及将来的其他 host 一律放行
   if (url.hostname !== LEGACY_HOST) {
-    const moved = MOVED_POSTS[url.pathname];
+    const moved = movedTarget(url.pathname);
     if (moved) return Response.redirect(CANONICAL_ORIGIN + moved, 301);
 
     let res = await fetchStatic(context);

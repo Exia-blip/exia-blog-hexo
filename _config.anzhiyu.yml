@@ -4,7 +4,7 @@ menu:
     分类: /categories/ || anzhiyu-icon-shapes
     标签: /tags/ || anzhiyu-icon-tags
 
-  生活:
+  栏目:
     闲言碎语: /essay/ || anzhiyu-icon-lightbulb
     相册集: /album/ || anzhiyu-icon-images
     音乐馆: /music/ || anzhiyu-icon-music
@@ -246,7 +246,10 @@ post_copyright:
   enable: true
   decode: false
   author_href:
-  location: 中国
+  # 留空：这项会在文章 header 里渲染成一段没有标签的裸文本，紧跟「阅读量: N」，
+  # 读者会把它当成阅读量的值（实测被读成「阅读量: 中国」）。而且它是手填的固定值，
+  # 不是真实解析出来的属地，展示它等于展示假信息。要恢复就填具体地区。
+  location:
   license: CC BY-NC-SA 4.0
   license_url: https://creativecommons.org/licenses/by-nc-sa/4.0/
   avatarSinks: false # hover时头像下沉
@@ -1096,8 +1099,8 @@ home_top:
       shadow: var(--anzhiyu-shadow-red)
       class: red
       icon: anzhiyu-icon-fire
-    - name: 生活
-      path: /categories/生活/
+    - name: 站点
+      path: /categories/站点/
       shadow: var(--anzhiyu-shadow-green)
       class: green
       icon: anzhiyu-icon-book

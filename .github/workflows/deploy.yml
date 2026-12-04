@@ -37,6 +37,10 @@ jobs:
       - name: Verify asset versioning
         run: node tools/verify-asset-version.js
 
+      # 架构总览页的数字由构建期注入，这里断言它没残留占位符、且与产物实际一致
+      - name: Verify overview stats
+        run: node tools/verify-overview-stats.js
+
       - name: Publish
         uses: cloudflare/wrangler-action@v4
         with:
