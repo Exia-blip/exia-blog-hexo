@@ -15,9 +15,14 @@ hexo.extend.helper.register('page_description', function () {
   let description = page.description || page.content || page.title || config.description
 
   if (description) {
-    description = escapeHTML(stripHTML(description).substring(0, 150)
+    // 不要在 helper 里预先 escapeHTML：调用方（Open_Graph.pug）用的是 content=xxx，
+    // Pug 会自动做一次 HTML 属性转义，对 & < > " ' 已经足够。
+    // hexo-util 的 escapeHTML 额外把 / 转成 &#x2F;、= 转成 &#x3D;，
+    // 经过 Pug 二次转义就变成 &amp;#x2F;，浏览器里显示成字面实体
+    // （-moz-/-ms-/-o-、/posts/xxx/、text/html 这类技术写法全被破坏）。
+    description = stripHTML(description).substring(0, 150)
       .trim()
-    ).replace(/\n/g, ' ')
+      .replace(/\n/g, ' ')
     return description
   }
 })
