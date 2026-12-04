@@ -54,6 +54,12 @@ function authorized(request, env) {
 // 写入口的限流：token 泄露就是敞开的写接口，KV 免费层 1000 写/天打两下就穿。
 // 用 Worker 的 ratelimits 绑定（免费），key 取真实客户端 IP。
 // 没绑定、或限流器报错时放行 —— 宁可漏限，不能因为限流器抖动把正常创建全拒了。
+//
+// 实测（2026-12-05）：这是「每 Cloudflare 节点、每 isolate 的本地近似计数」，
+//   limit=2 时第 3 次立刻 429，说明绑定确实生效；
+//   但 limit=20 时连打 65 次（同一 colo、同一出口 IP）一次都没触发 ——
+//   请求分散到多个 isolate，各自本地计数都不到 20。
+// 结论：它挡的是「持续高强度刷量」，挡不住「中等强度滥用」。要严格限流得用 Durable Object。
 async function rateLimited(request, env) {
   const rl = env && env.LINK_WRITE;
   if (!rl || typeof rl.limit !== 'function') return false;

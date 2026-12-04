@@ -258,7 +258,20 @@ export default {
 
 `ratelimits` 是 Workers 原生绑定，免费层可用，不需要额外开服务，也不需要自己在 KV 里记计数器——后者根本不可行，KV 免费写额度一天 1000 次，用来限流只会被限流本身打穿。
 
-`namespace_id` 只要在同一个 Worker 里唯一就行，随便填个数字；`limit` 与 `period` 是滑动窗口的阈值。**限流器按 IP 计数**，所以 `CF-Connecting-IP` 头必须真实——Worker 直接挂在 zone 路由上时它由 Cloudflare 注入，不可伪造。
+`namespace_id` 在同一账号内唯一即可；`period` 只接受 10 或 60 两个值。限流的 key 我取 `CF-Connecting-IP`——Worker 挂在 zone 路由上时这个头由 Cloudflare 注入，客户端改不了。
+
+上线后做了两轮实测，结果和文档的描述有落差，值得单独说：
+
+| 配置 | 连打 | 实际状态码 |
+|---|---|---|
+| `limit: 2` / `period: 60` | 8 次 | `201 201 429 429 429 429 201 429` |
+| `limit: 20` / `period: 60` | 65 次（同 colo、同出口 IP） | 全部 201，一次没触发 |
+
+`limit: 2` 第三发就 429，绑定确实工作。但 `limit: 20` 打了 65 次一次没限住。原因就是文档里那句「approximate、计数在后台同步」：**计数是每个 Cloudflare 节点、每个 isolate 各自本地的**，请求分散到多个 isolate，每个本地计数都不到 20，加起来早就过了。
+
+所以它的定位得改成「挡持续高强度刷量」，而不是「一个 IP 一分钟只准 20 条」。要做到后者得用 Durable Object 存全局计数——多一个计费组件、一套 migration，为了一个只有自己用的写接口不值得。
+
+这条写下来比藏起来有用：`ratelimits` 不是精确配额，看到「配了 20 却打了 65 次还没限」时别急着怀疑自己配错了。
 
 路由用**路径前缀**而不是子域，原因是：
 
@@ -276,6 +289,8 @@ npx wrangler kv namespace create LINKS
 npx wrangler secret put ADMIN_TOKEN --config tools/worker-shortlink/wrangler.jsonc
 npx wrangler deploy --config tools/worker-shortlink/wrangler.jsonc
 ```
+
+`deploy` 的输出里有三行要确认：`env.LINKS` 是 KV namespace、`env.LINK_WRITE` 是 Rate Limit、`env.CODE_LEN` 是变量。三个绑定齐全，再看路由那两行有没有挂上。
 
 验证五件事，缺一件就说明挂错了：
 
@@ -309,7 +324,7 @@ curl -s "https://exia.dpdns.org/api/fcircle/version"
 
 **第 5 条容易被忽略，但它是唯一能证明「只接管那一段」的检查。** pattern 写成 `exia.dpdns.org/api/*` 时第 1~4 条全绿，朋友圈接口却已经死了，而且要等下一个访问 `/fcircle/` 的人才发现。
 
-上线前用 mock KV 在本地跑过一轮行为测试，23 项全过：创建（201）、默认 6 位码、`short` 字段拼装、302 的 `Location`、`no-store`、无 token 与错 token 都返 401、`javascript:` 与乱写 URL 返 400、手填码重复返 409 且原链接不被覆盖、`CODE_LEN` 取 4 / 8 / 非法值回落 6、限流触发返 429 且不影响跳转、限流器抛错时放行、元数据读取、不存在返 404、OPTIONS 返 204。逻辑层面的坑基本都能在这一层暴露，不必等部署完再试。
+上线前用 mock KV 在本地跑过一轮行为测试，23 项全过：创建（201）、默认 6 位码、`short` 字段拼装、302 的 `Location`、`no-store`、无 token 与错 token 都返 401、`javascript:` 与乱写 URL 返 400、手填码重复返 409 且原链接不被覆盖、`CODE_LEN` 取 4 / 8 / 非法值回落 6、限流阈值置 2 时第三发返 429 且不影响跳转、限流器抛错时放行、元数据读取、不存在返 404、OPTIONS 返 204。逻辑层面的坑基本都能在这一层暴露，不必等部署完再试。
 
 ## 三、三个考虑过但没做的
 

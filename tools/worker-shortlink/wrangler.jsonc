@@ -14,7 +14,9 @@
     "CODE_LEN": "6"
   },
   // 写入口限流：同一 IP 每分钟最多 20 次创建。
-  // token 泄露时这是最后一道闸 —— KV 免费层只有 1000 写/天，被刷两下就穿。
+  // 注意这是「每节点、每 isolate 的本地近似计数」，实测 limit=2 会立刻 429，
+  // 但 limit=20 在低并发下可能长时间不触发（请求分散到多个 isolate）。
+  // 它挡的是持续高强度刷量，不是严格配额 —— 真要严格得上 Durable Object。
   "ratelimits": [
     {
       "name": "LINK_WRITE",
@@ -23,6 +25,6 @@
     }
   ],
   "kv_namespaces": [
-    { "binding": "LINKS", "id": "<wrangler kv namespace create LINKS 输出的 id>" }
+    { "binding": "LINKS", "id": "bb773eeef6f24d199e2f9196fb978401" }
   ]
 }
