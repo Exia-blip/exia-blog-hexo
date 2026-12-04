@@ -48,7 +48,7 @@
           image: /img/equipment/photo/motherboard.webp
           link: https://www.msi.cn/Motherboard/Z790-MPOWER
         - name: G.Skill Trident Z5 DDR5-7600 C36
-          specification: 16G × 2 / 海力士 A-die
+          specification: F5-7600J3646G16GX2-TZ5RK / 16G × 2 / 海力士 A-die
           description: XMP 标称 7600 C36，实际直接开 7600 并不稳。最后落在 7200 C34 日常跑，内存测试的通过率反而更高。
           image: /img/equipment/photo/ram.webp
           link: /posts/6ebd4c6e/
@@ -57,6 +57,11 @@
           description: 系统、编译缓存、虚拟机镜像全放这块。Gen4 的随机读写对日常体感影响最大，容量反而是次要的。
           image: /img/equipment/photo/ssd.webp
           link: /posts/6ebd4c6e/
+        - name: MSI EZ Dashboard
+          specification: JDASH 接口 / 电源·重启·清 CMOS / Debug LED
+          description: 主板附件，一张连到机箱外面的小卡。内存调参最烦的是调崩了要清 CMOS，这块卡把按钮和 Debug LED 引出来，按一下重启继续调，不用拆侧板找跳线帽。三个月清了二三十次，它决定了我愿不愿意继续折腾。
+          image: /img/equipment/ez-dashboard.svg
+          link: /posts/93cada3b/
 
 - class_name: 随身设备
   description: 两台手机，各管一段日子
