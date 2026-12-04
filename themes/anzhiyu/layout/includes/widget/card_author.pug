@@ -14,7 +14,9 @@ if theme.aside.card_author.enable
       if(theme.social)
         .author-info__bottom-group
           a.author-info__bottom-group-left(href=url_for(theme.aside.card_author.name_link))
-            h1.author-info__name=config.author
+            //- 用 div 不用 h1：作者卡每页都有，h1 会和页面主标题抢语义，
+            //- 文章页因此出现 3 个 h1。/css 里只有 .author-info__name 类选择器，改标签不影响样式。
+            div.author-info__name=config.author
             .author-info__desc=config.subtitle
           .card-info-social-icons.is-center
             !=fragment_cache('social', function(){return partial('includes/header/social')}) 

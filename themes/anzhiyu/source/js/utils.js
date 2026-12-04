@@ -669,7 +669,10 @@ const anzhiyu = {
       anzhiyu_musicPlaying = true;
       navMusicEl.classList.add("stretch");
     }
-    if (changePaly) document.querySelector("#nav-music meting-js").aplayer.toggle();
+    // nav_music 关闭时 #nav-music 整个不渲染，这里必须判空，否则 musicToggle() 直接抛
+    // TypeError: Cannot read properties of null (reading 'aplayer')
+    const navMusicForToggle = document.querySelector("#nav-music meting-js");
+    if (changePaly && navMusicForToggle && navMusicForToggle.aplayer) navMusicForToggle.aplayer.toggle();
     rm && rm.hideRightMenu();
   },
   // 音乐伸缩
@@ -683,13 +686,15 @@ const anzhiyu = {
 
   //音乐上一曲
   musicSkipBack: function () {
-    navMusicEl.querySelector("meting-js").aplayer.skipBack();
+    const el = navMusicEl && navMusicEl.querySelector("meting-js");
+    if (el && el.aplayer) el.aplayer.skipBack();
     rm && rm.hideRightMenu();
   },
 
   //音乐下一曲
   musicSkipForward: function () {
-    navMusicEl.querySelector("meting-js").aplayer.skipForward();
+    const el = navMusicEl && navMusicEl.querySelector("meting-js");
+    if (el && el.aplayer) el.aplayer.skipForward();
     rm && rm.hideRightMenu();
   },
 
@@ -834,7 +839,8 @@ const anzhiyu = {
 
           // 暂停nav的音乐（nav_music 关闭时 #nav-music 不存在，必须判空）
           const navMeting = document.querySelector("#nav-music meting-js");
-          if (navMeting && navMeting.aplayer && !navMeting.aplayer.audio.paused) {
+          const navAplayer = navMeting && navMeting.aplayer;
+          if (navAplayer && navAplayer.audio && !navAplayer.audio.paused) {
             anzhiyu.musicToggle();
           }
         }

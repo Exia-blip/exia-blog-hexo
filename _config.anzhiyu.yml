@@ -118,7 +118,10 @@ docsearch:
 # Local search
 local_search:
   enable: true
-  preload: true
+  # 关掉预加载：索引是 search.xml，40 篇时未压缩 670KB、gzip 后 181KB，
+  # 比整个 index.css 还大。preload 会让每个访客在首屏就付这笔带宽，
+  # 而搜索是低频操作。改成点开搜索面板时才拉，代价是首次搜索等半秒左右。
+  preload: false
   CDN: # 留空使用主题内置 CDN，国内访问慢可自行填 jsDelivr 镜像
   # CDN: https://cdn.jsdelivr.net/npm/hexo-theme-anzhiyu@1.7.0/source/js/search/local-search.js
 

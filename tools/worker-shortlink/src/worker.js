@@ -17,6 +17,9 @@
  */
 const ALPHABET = '23456789abcdefghijkmnpqrstuvwxyz'; // 去掉 0/1/l/o 等易混字符
 const DEFAULT_CODE_LEN = 6;
+// 浏览器和中间设备对 URL 的实用上限在 2KB 附近，长过这个的短链打开时会出问题，
+// 所以创建时就拒掉，而不是等跳转失败再查。
+const MAX_URL_LEN = 2048;
 const CODE_RE = /^[a-z0-9-]{3,24}$/;
 
 // 短码长度做成环境变量：量大了改 7 位不用动代码。
@@ -73,6 +76,7 @@ async function rateLimited(request, env) {
 }
 
 function normalize(input) {
+  if (typeof input !== 'string' || input.length > MAX_URL_LEN) return null;
   try {
     const u = new URL(input);
     // 只允许 http/https：挡住 javascript: 和 data: 这类可被用作 XSS 载体的协议
@@ -112,12 +116,20 @@ export default {
       }
 
       const target = normalize(body.url);
-      if (!target) return json({ message: 'invalid url' }, 400);
+      if (!target) return json({ message: 'invalid url', max: MAX_URL_LEN }, 400);
+
+      // 手填了码但格式不合法时直接报错。原来会静默换成随机码，
+      // 调用方以为拿到了自己指定的短链，实际是另一个，回头找不到。
+      if (body.code !== undefined && body.code !== null && body.code !== '') {
+        if (typeof body.code !== 'string' || !CODE_RE.test(body.code)) {
+          return json({ message: 'invalid code', pattern: '^[a-z0-9-]{3,24}$' }, 400);
+        }
+      }
 
       // KV 的 put 是覆盖语义，撞码会静默改掉别人的链接，所以必须读一次确认
       let code = null;
       for (let i = 0; i < 5; i++) {
-        const candidate = body.code && CODE_RE.test(body.code) ? body.code : newCode(env);
+        const candidate = body.code ? body.code : newCode(env);
         const exists = await env.LINKS.get(candidate);
         if (!exists) {
           code = candidate;
@@ -154,7 +166,12 @@ export default {
       // 302 + no-store：短链要能改目标；301 会被浏览器永久缓存，改了追不回来
       return new Response(null, {
         status: 302,
-        headers: { Location: target, 'Cache-Control': 'no-store' },
+        headers: {
+          Location: target,
+          'Cache-Control': 'no-store',
+          // 不加的话目标站能从 Referer 拿到 exia.dpdns.org，短链的意义少一半
+          'Referrer-Policy': 'no-referrer',
+        },
       });
     }
 

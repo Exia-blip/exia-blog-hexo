@@ -24,7 +24,9 @@
                 i.anzhiyufont.anzhiyu-icon-hashtag
                 =item.name
 
-  h1.post-title(itemprop="name headline")= page.title || _p('no_title')
+  //- 用 div 不用 h1：正文 header 里已有 h1#CrawlerTitle 承载标题，
+  //- banner 这里再出一个 h1 会让文章页有两个同名 h1。CSS 侧只有 .post-title 类选择器。
+  div.post-title(itemprop="name headline")= page.title || _p('no_title')
     if (theme.post_edit.enable && (theme.post_edit.github !== false))
       a.post-edit-link(href=theme.post_edit.url + page.source title=_p('post.edit.github') + ' - ' + page.title target="_blank")
         i.anzhiyufont.anzhiyu-icon-pencil
