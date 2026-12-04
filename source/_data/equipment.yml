@@ -22,13 +22,18 @@
   top_background: /img/banner.webp
   good_things:
     - title: 整机
-      description: 每天都在用的那台
+      description: 两台机器，两套环境
       equipment_list:
         - name: 本机电脑
           specification: i9-13900K / Z790 MPower / DDR5-7200 C34
           description: 主力机器。24 核 32 线程扛编译和虚拟机，两条内存槽换高频稳定性——XMP 标称 7600 最终落在 7200 C34 日常跑。装机三个月的使用记录写在下面那篇文章里。
           image: /img/equipment/pc.svg
           link: /posts/93cada3b/
+        - name: DESKTOP-QBPHOAE
+          specification: AMD Ryzen 7 2700X / 16GB / 3.70 GHz
+          description: 现在这台。Zen+ 架构的 8 核 16 线程，基频 3.7GHz，配 16GB 内存。和主力机各管一段日常，配置不高但一直没换。
+          image: /img/equipment/pc-2700x.svg
+          link: https://www.amd.com/en/products/cpu/amd-ryzen-7-2700x
     - title: 核心硬件
       description: 主板、处理器、内存、系统盘
       equipment_list:
