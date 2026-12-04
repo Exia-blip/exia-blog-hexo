@@ -1,0 +1,136 @@
+/**
+ * 短链 Worker
+ *
+ * 为什么不用 Pages Functions：
+ *   1) /s/* 需要一段独立前缀路由，Functions 只能跟随 Pages 项目的路径空间；
+ *   2) 改一行要重传整个站点，且会生成一个新的 Production 部署；
+ *   3) 将来要加 Cron 清理过期链接，Functions 没有 triggers.crons。
+ *
+ * 存储用 KV：读多写少，创建后几秒内全局可见，够用。
+ * 免费层写额度 1000 次/天 —— 足够手建短链，不够做点击计数。
+ * 要做计数请上 Analytics Engine 或 D1，不要往这里塞。
+ *
+ * 部署：
+ *   npx wrangler kv namespace create LINKS
+ *   npx wrangler secret put ADMIN_TOKEN --config tools/worker-shortlink/wrangler.jsonc
+ *   npx wrangler deploy --config tools/worker-shortlink/wrangler.jsonc
+ */
+const ALPHABET = '23456789abcdefghijkmnpqrstuvwxyz'; // 去掉 0/1/l/o 等易混字符
+const CODE_LEN = 6;
+const CODE_RE = /^[a-z0-9-]{3,24}$/;
+
+function newCode() {
+  const bytes = crypto.getRandomValues(new Uint8Array(CODE_LEN));
+  let out = '';
+  for (const b of bytes) out += ALPHABET[b % ALPHABET.length];
+  return out;
+}
+
+function json(body, status = 200, extra = {}) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json; charset=utf-8', ...extra },
+  });
+}
+
+// 定长比较：字符串 === 的短路会泄露长度与公共前缀，虽然短链不值钱，但这是零成本做法
+function authorized(request, env) {
+  const h = request.headers.get('Authorization') || '';
+  const got = h.replace(/^Bearer\s+/i, '');
+  const want = env.ADMIN_TOKEN || '';
+  if (!want || got.length !== want.length) return false;
+  let diff = 0;
+  for (let i = 0; i < want.length; i++) diff |= got.charCodeAt(i) ^ want.charCodeAt(i);
+  return diff === 0;
+}
+
+function normalize(input) {
+  try {
+    const u = new URL(input);
+    // 只允许 http/https：挡住 javascript: 和 data: 这类可被用作 XSS 载体的协议
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+    return u.href;
+  } catch {
+    return null;
+  }
+}
+
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    const path = url.pathname.replace(/\/+$/, '') || '/';
+
+    if (request.method === 'OPTIONS') {
+      return new Response(null, {
+        status: 204,
+        headers: {
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+          'Access-Control-Allow-Headers': 'Authorization, Content-Type',
+        },
+      });
+    }
+
+    // POST /api/link  { "url": "...", "code": "可选" }
+    if (path === '/api/link' && request.method === 'POST') {
+      if (!authorized(request, env)) return json({ message: 'unauthorized' }, 401);
+
+      let body;
+      try {
+        body = await request.json();
+      } catch {
+        return json({ message: 'invalid json' }, 400);
+      }
+
+      const target = normalize(body.url);
+      if (!target) return json({ message: 'invalid url' }, 400);
+
+      // KV 的 put 是覆盖语义，撞码会静默改掉别人的链接，所以必须读一次确认
+      let code = null;
+      for (let i = 0; i < 5; i++) {
+        const candidate = body.code && CODE_RE.test(body.code) ? body.code : newCode();
+        const exists = await env.LINKS.get(candidate);
+        if (!exists) {
+          code = candidate;
+          break;
+        }
+        if (body.code) return json({ message: 'code taken' }, 409); // 手填的码不重试
+      }
+      if (!code) return json({ message: 'code collision' }, 409);
+
+      await env.LINKS.put(code, JSON.stringify({ url: target, created: new Date().toISOString() }));
+      return json({ code, short: `https://${url.host}/s/${code}`, url: target }, 201);
+    }
+
+    // GET /api/link/<code> → 元数据，不跳转
+    if (path.startsWith('/api/link/') && request.method === 'GET') {
+      if (!authorized(request, env)) return json({ message: 'unauthorized' }, 401);
+      const code = path.slice('/api/link/'.length);
+      const raw = await env.LINKS.get(code);
+      if (!raw) return json({ message: 'not found' }, 404);
+      return json({ code, ...JSON.parse(raw) });
+    }
+
+    // GET /s/<code> → 302
+    const m = path.match(/^\/s\/([a-z0-9-]{3,24})$/);
+    if (m && (request.method === 'GET' || request.method === 'HEAD')) {
+      const raw = await env.LINKS.get(m[1]);
+      if (!raw) {
+        return new Response('short link not found\n', {
+          status: 404,
+          headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+        });
+      }
+      const { url: target } = JSON.parse(raw);
+      // 302 + no-store：短链要能改目标；301 会被浏览器永久缓存，改了追不回来
+      return new Response(null, {
+        status: 302,
+        headers: { Location: target, 'Cache-Control': 'no-store' },
+      });
+    }
+
+    return new Response('shortlink worker\n', {
+      headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+    });
+  },
+};

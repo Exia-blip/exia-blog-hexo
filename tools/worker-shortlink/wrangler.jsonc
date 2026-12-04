@@ -1,0 +1,16 @@
+// 短链 Worker 配置
+// 路由用路径前缀而不是子域：少一个 DNS 记录和一张证书，短链也更短。
+// 同一 zone 内 Worker 路由优先于 Pages，但只对命中的 pattern 生效，不会抢整站。
+// /api/link* 必须一起挂，否则创建接口会被 Pages 当静态路径处理并返回 404。
+{
+  "name": "shortlink",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-01",
+  "routes": [
+    { "pattern": "exia.dpdns.org/s/*", "zone_name": "exia.dpdns.org" },
+    { "pattern": "exia.dpdns.org/api/link*", "zone_name": "exia.dpdns.org" }
+  ],
+  "kv_namespaces": [
+    { "binding": "LINKS", "id": "<wrangler kv namespace create LINKS 输出的 id>" }
+  ]
+}
