@@ -7,9 +7,6 @@ categories:
   - 折腾
 tags:
   - 硬件
-  - 超频
-  - DDR5
-  - 内存
 abbrlink: 9ac7ee97
 date: 2026-12-04 02:30:00
 main_color: '#2f6f92'

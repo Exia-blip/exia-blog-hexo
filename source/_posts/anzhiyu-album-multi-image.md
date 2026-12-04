@@ -4,12 +4,11 @@ cover: /img/cover-3.jpg
 description: "素材统一挪到 img/album/ 之后，一条说说和一条相册都能挂多张图。但主题自带的 album.css 是按「三列 + 空占位块」排的，多图会挤成一行小方块；画墙模式又会出现末行一大一小。这篇记下 6 栏 grid 的分配规则、rowHeight 的容差算法，以及换照片为什么必须换文件名。"
 keywords: 安知鱼相册, album.yml, 多图排版, fjGallery, rowHeight, Cloudflare 缓存, Hexo 相册
 categories:
-  - 技术
+  - 站点
 tags:
   - Hexo
   - 安知鱼
-  - CSS
-  - 相册
+  - 前端
 abbrlink: 4c6b19a2
 date: 2026-12-04 02:50:00
 updated: 2026-12-04 02:50:00

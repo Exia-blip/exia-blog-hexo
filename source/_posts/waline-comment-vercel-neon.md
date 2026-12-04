@@ -4,12 +4,12 @@ cover: /img/cover-2.jpg
 description: "《这台机器》文末写过「给博客接一个评论系统」。填坑的时候才知道，静态站接评论真正要解决的不是前端挂哪个组件，而是评论存在哪、冷启动怎么熬、以及 pjax 切页后实例怎么销毁。这台站最后选了 Waline 3.8 + Vercel + Neon 免费层，月成本 0。"
 keywords: Waline, Vercel, Neon, Hexo 评论, 安知鱼评论, 静态博客评论, serverURL, pjax
 categories:
-  - 技术
+  - 站点
 tags:
   - Hexo
-  - Waline
-  - Vercel
   - 安知鱼
+  - 部署
+  - 前端
 abbrlink: 2d41b8e6
 date: 2026-12-04 02:40:00
 updated: 2026-12-04 02:40:00

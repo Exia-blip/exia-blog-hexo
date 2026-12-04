@@ -8,7 +8,6 @@ categories:
 tags:
   - Hexo
   - 性能
-  - 缓存
 abbrlink: 3a9e6f27
 date: 2026-12-04 21:50:00
 main_color: '#8a5a44'

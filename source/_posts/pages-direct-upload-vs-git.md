@@ -8,8 +8,6 @@ categories:
 tags:
   - Cloudflare
   - 部署
-  - CI
-  - Pages
 abbrlink: 97875aef
 date: 2026-12-04 02:30:00
 main_color: '#8a5a2f'

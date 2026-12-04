@@ -7,8 +7,8 @@ categories:
   - 技术
 tags:
   - Cloudflare
-  - JavaScript
-  - 故障排查
+  - 前端
+  - 踩坑
 abbrlink: b8e4c6a2
 date: 2026-12-04 22:55:00
 main_color: '#b85c38'

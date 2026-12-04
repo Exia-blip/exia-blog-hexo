@@ -7,9 +7,7 @@ categories:
   - 技术
 tags:
   - Cloudflare
-  - Pages Functions
   - 部署
-  - API
 abbrlink: 3f7c2db5
 date: 2026-12-04 03:20:00
 updated: 2026-12-04 03:20:00

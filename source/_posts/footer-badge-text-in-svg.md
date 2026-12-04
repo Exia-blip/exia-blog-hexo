@@ -7,7 +7,6 @@ categories:
   - 技术
 tags:
   - 安知鱼
-  - SVG
   - 前端
 abbrlink: f7b3e1a8
 date: 2026-12-04 23:15:00

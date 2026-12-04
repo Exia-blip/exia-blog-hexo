@@ -4,12 +4,11 @@ cover: /img/cover-4.jpg
 description: "导航里有「追番」，421 部番剧全是静态快照。B 站接口有风控、图床偶发返回非图片、分页模板还依赖 pugjs.org——一次把三个坑填平，页面加载时不再向外站发任何一个请求。"
 keywords: hexo-bilibili-bangumi, 追番页, B站接口, 静态快照, pug.js 本地化, ORB, cron
 categories:
-  - 技术
+  - 站点
 tags:
   - Hexo
-  - 追番
-  - GitHub Actions
-  - 静态化
+  - 部署
+  - 前端
 abbrlink: 8b05d7c1
 date: 2026-12-04 03:10:00
 updated: 2026-12-04 03:10:00

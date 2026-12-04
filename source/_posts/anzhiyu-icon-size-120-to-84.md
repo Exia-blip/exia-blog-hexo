@@ -8,7 +8,7 @@ categories:
 tags:
   - Hexo
   - 安知鱼
-  - CSS
+  - 前端
   - 踩坑
 abbrlink: b7e2d94a
 date: 2026-12-04 00:52:00

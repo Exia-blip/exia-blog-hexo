@@ -7,8 +7,8 @@ categories:
   - 技术
 tags:
   - Hexo
-  - 搜索
   - 性能
+  - 搜索
 abbrlink: 5c8a04d1
 date: 2026-12-04 01:45:00
 main_color: '#3d5a80'

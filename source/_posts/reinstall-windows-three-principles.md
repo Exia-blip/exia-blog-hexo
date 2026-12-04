@@ -7,8 +7,6 @@ categories:
   - 折腾
 tags:
   - 系统
-  - 环境
-  - 备份
 abbrlink: 48681f22
 date: 2026-12-04 02:20:00
 main_color: '#4a6fa5'

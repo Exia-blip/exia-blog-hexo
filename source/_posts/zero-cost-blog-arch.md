@@ -8,7 +8,7 @@ categories:
 tags:
   - Hexo
   - Cloudflare
-  - 架构
+  - 部署
 abbrlink: c94f0a62
 date: 2026-12-04 01:30:00
 updated: 2026-12-04 01:30:00

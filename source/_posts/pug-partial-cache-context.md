@@ -7,7 +7,6 @@ categories:
   - 技术
 tags:
   - Hexo
-  - Pug
   - 踩坑
 abbrlink: 9d3ac604
 date: 2026-12-04 22:30:00

@@ -7,8 +7,6 @@ categories:
   - 折腾
 tags:
   - 硬件
-  - 超频
-  - DDR5
 abbrlink: 93cada3b
 date: 2026-12-04 03:00:00
 main_color: '#5a4a7a'

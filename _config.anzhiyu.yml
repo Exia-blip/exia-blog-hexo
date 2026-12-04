@@ -1170,7 +1170,7 @@ comment_barrage_config:
 # 左下角音乐配置项
 # https://github.com/metowolf/MetingJS
 nav_music:
-  enable: true # 接口已换成国内 api.injahow.cn，播放器资源本地化
+  enable: false # 关掉左下角常驻悬浮球：fixed 定位在窄屏会压正文；音乐馆页 /music/ 走独立模板，不受影响
   console_widescreen_music: false # 宽屏状态控制台显示音乐而不是标签 enable为true 控制台依然会显示
   id: 8152976493
   server: netease
@@ -1236,7 +1236,7 @@ post_head_ai_description:
 
 # 快捷键配置
 shortcutKey:
-  enable: true
+  enable: false # 关：shift 系列与浏览器/输入法快捷键冲突，且新手不可发现；目录、播放器等入口已在导航与侧边栏常驻
   delay: 100 # 所有键位延时触发而不是立即触发（包括shift，以解决和浏览器键位冲突问题）
   shiftDelay: 200 # shift按下延时多久开启
 

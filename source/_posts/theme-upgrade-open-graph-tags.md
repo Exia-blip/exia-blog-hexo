@@ -6,9 +6,9 @@ keywords: Open Graph, 安知鱼, Pug, SEO, article:tag, 主题升级
 categories:
   - 技术
 tags:
-  - 安知鱼
-  - SEO
   - Hexo
+  - 安知鱼
+  - 踩坑
 abbrlink: 0a6c9f2d
 date: 2026-12-04 23:20:00
 main_color: '#2f6f8f'

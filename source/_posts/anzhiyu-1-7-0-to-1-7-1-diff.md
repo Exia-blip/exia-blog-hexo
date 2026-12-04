@@ -8,7 +8,6 @@ categories:
 tags:
   - Hexo
   - 安知鱼
-  - 主题升级
   - 踩坑
 abbrlink: c3d81e6f
 date: 2026-12-04 01:05:00

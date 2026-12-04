@@ -7,8 +7,8 @@ categories:
   - 技术
 tags:
   - Hexo
-  - 链接
-  - 数据完整性
+  - 部署
+  - 踩坑
 abbrlink: d2e8b5f4
 date: 2026-12-04 23:05:00
 main_color: '#8a5a9c'

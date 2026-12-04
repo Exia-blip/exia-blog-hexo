@@ -4,11 +4,10 @@ cover: /img/cover-1.jpg
 description: "音乐馆导航点进去是有播放器的：首页在放 Cheap Thrills，/music/ 页有完整歌单。但这首歌单是怎么挂上去的、?id= 和 ?server= 从哪来、meting 的 API 为什么不用官方默认，一直没写。这篇把配置链路从头捋一遍。"
 keywords: 安知鱼音乐馆, APlayer, Meting, meting_api, 网易云歌单, Hexo 音乐页
 categories:
-  - 技术
+  - 站点
 tags:
   - Hexo
   - 安知鱼
-  - APlayer
   - 前端
 abbrlink: 7e13a5d4
 date: 2026-12-04 03:00:00

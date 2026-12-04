@@ -7,8 +7,7 @@ categories:
   - 技术
 tags:
   - Hexo
-  - CSS
-  - 移动端
+  - 前端
 abbrlink: 2e7b95d1
 date: 2026-12-04 22:20:00
 main_color: '#6a4a5a'

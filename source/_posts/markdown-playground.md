@@ -6,9 +6,7 @@ keywords: 语法速查, 数学公式, 流程图, 代码高亮, 脚注
 categories:
   - 技术
 tags:
-  - Markdown
-  - Mermaid
-  - LaTeX
+  - Hexo
 abbrlink: a1b2c3d4
 date: 2026-12-01 23:30:00
 ai: "这篇是写给自己看的语法速查：数学公式用 markdown-it-mathjax3 在构建时渲染成 SVG，流程图必须写成 mermaid 标签而不是代码块，脚注靠 markdown-it-footnote 补上，另外还测了提示块、代码高亮和图片大图查看。,一句话概括：主题支持的那些语法到底该怎么写，这篇里每种都跑了一遍，配置和踩坑点都写在正文里。,概括：公式、流程图、脚注、提示块、代码块、表格、图片查看逐项自测，附上渲染器从 marked 换成 markdown-it 的原因。"

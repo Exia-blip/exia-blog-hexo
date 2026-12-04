@@ -7,8 +7,8 @@ categories:
   - 技术
 tags:
   - Hexo
-  - CSS
   - 性能
+  - 前端
 abbrlink: f82c4d19
 date: 2026-12-04 21:40:00
 main_color: '#2b6e60'

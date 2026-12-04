@@ -7,7 +7,6 @@ categories:
   - 技术
 tags:
   - Hexo
-  - Service Worker
   - 性能
 abbrlink: 8e2d4b7a
 date: 2026-12-04 23:25:00

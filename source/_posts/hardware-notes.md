@@ -7,7 +7,7 @@ categories:
   - 折腾
 tags:
   - 硬件
-  - 环境
+  - 系统
 abbrlink: 6ebd4c6e
 date: 2026-12-01 20:00:00
 updated: 2026-12-01 21:30:00

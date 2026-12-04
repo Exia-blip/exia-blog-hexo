@@ -7,8 +7,7 @@ categories:
   - 技术
 tags:
   - Cloudflare
-  - HTTP
-  - 故障排查
+  - 踩坑
 abbrlink: c9f1a3d7
 date: 2026-12-04 23:00:00
 main_color: '#4a6fa8'
