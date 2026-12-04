@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" width="240" height="160" fill="none">
+  <defs>
+    <linearGradient id="r" x1="60" y1="30" x2="180" y2="130" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4A6BE8"/><stop offset="1" stop-color="#263BA8"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="120" cy="146" rx="62" ry="5" fill="#1B2436" opacity=".25"/>
+  <rect x="52" y="48" width="136" height="26" rx="3" fill="url(#r)"/>
+  <rect x="52" y="86" width="136" height="26" rx="3" fill="url(#r)"/>
+  <g stroke="#B8C4DF" stroke-width="1.5" opacity=".6">
+    <path d="M64 54h112M64 62h112M64 92h112M64 100h112"/>
+  </g>
+  <path d="M60 74h16l4 8h12l4-8h16M64 112h16l4 8h12l4-8h16" stroke="#9FB2FF" stroke-width="2" fill="none"/>
+  <text x="120" y="136" fill="#8FA3C4" font-family="sans-serif" font-size="10" text-anchor="middle">DDR5</text>
+</svg>

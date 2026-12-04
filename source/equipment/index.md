@@ -1,6 +1,6 @@
 ---
 title: 我的装备
-description: '我的装备清单：i9-13900K 与 Ryzen 7 2700X 两台桌面主机，以及 iPhone 11 Pro Max、REDMI K90 Pro Max 两台手机的使用记录。'
+description: '我的装备清单：i7-14700K 与 Ryzen 7 2700X 两台桌面主机的 CPU、主板、内存、显卡、存储和显示器，加上两部手机，按硬件检测截图逐项列清。'
 date: 2026-12-02 02:50:00
 type: equipment
 aside: false

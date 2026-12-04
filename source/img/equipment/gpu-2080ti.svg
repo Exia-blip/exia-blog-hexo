@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" width="240" height="160" fill="none">
+  <defs>
+    <linearGradient id="g" x1="60" y1="30" x2="180" y2="130" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3E6B52"/><stop offset="1" stop-color="#1E3B2B"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="120" cy="146" rx="62" ry="5" fill="#1B2436" opacity=".25"/>
+  <rect x="30" y="52" width="180" height="56" rx="5" fill="url(#g)"/>
+  <g stroke="#B7C8E0" stroke-width="1.5" fill="#223052">
+    <circle cx="82" cy="80" r="19"/><circle cx="158" cy="80" r="19"/>
+  </g>
+  <g stroke="#8FA3C4" stroke-width="1.5" opacity=".7">
+    <circle cx="82" cy="80" r="7"/><circle cx="158" cy="80" r="7"/>
+  </g>
+  <path d="M30 108h180l-12 10H42z" fill="#1E2A42"/>
+  <text x="120" y="46" fill="#A8BCE0" font-family="sans-serif" font-size="9" text-anchor="middle">RTX 2080 Ti</text>
+</svg>

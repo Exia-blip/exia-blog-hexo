@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" width="240" height="160" fill="none">
+  <defs>
+    <linearGradient id="n" x1="60" y1="30" x2="180" y2="130" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6A6A8C"/><stop offset="1" stop-color="#3A3A66"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="120" cy="146" rx="62" ry="5" fill="#1B2436" opacity=".25"/>
+  <rect x="46" y="62" width="148" height="40" rx="4" fill="url(#n)"/>
+  <rect x="58" y="72" width="52" height="20" rx="2" fill="#1B2436" opacity=".55"/>
+  <g fill="#7FE0A8">
+    <circle cx="132" cy="76" r="3"/><circle cx="144" cy="76" r="3"/><circle cx="156" cy="76" r="3"/>
+  </g>
+  <text x="120" y="124" fill="#A8BCE0" font-family="sans-serif" font-size="9" text-anchor="middle">USB LAN</text>
+</svg>

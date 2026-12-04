@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" width="240" height="160" fill="none">
+  <defs>
+    <linearGradient id="g9" x1="60" y1="30" x2="180" y2="130" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4E7A3C"/><stop offset="1" stop-color="#2A4A20"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="120" cy="146" rx="62" ry="5" fill="#1B2436" opacity=".25"/>
+  <rect x="34" y="56" width="172" height="52" rx="5" fill="url(#g9)"/>
+  <circle cx="120" cy="82" r="21" fill="#22301F" stroke="#A8C49A" stroke-width="1.5"/>
+  <circle cx="120" cy="82" r="8" stroke="#8FA37F" stroke-width="1.5" fill="none"/>
+  <path d="M34 108h172l-10 10H44z" fill="#1E2A42"/>
+  <text x="120" y="46" fill="#A8C49A" font-family="sans-serif" font-size="9" text-anchor="middle">GTX 970</text>
+</svg>

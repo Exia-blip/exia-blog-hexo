@@ -2,7 +2,7 @@
 title: 这台机器值得记录的几个配置
 cover: /img/cover-4.jpg
 description: 硬件、系统、开发环境的几个关键选择，以及为什么最后稳定在了这套组合上。
-keywords: 装机配置, i9-13900K, DDR5 内存超频, 开发环境, 系统调优
+keywords: 装机配置, i7-14700K, DDR5 6800, 开发环境, 系统调优
 categories:
   - 折腾
 tags:
@@ -24,11 +24,11 @@ main_color: '#6b4a7a'
 | 部件 | 型号 |
 | --- | --- |
 | 主板 | MSI Z790 MPower |
-| CPU | Intel Core i9-13900K |
-| 内存 | G.Skill Trident Z5 DDR5-7600 C36 |
+| CPU | Intel Core i7-14700K |
+| 内存 | DDR5-6800 32GB（16GB × 2，1R） |
 | 系统盘 | NVMe Gen4 |
 
-内存 XMP 直接开 7600 会不稳，最后落在 7200 C34 上日常跑，跑内存测试暴毙的概率反而比 7600 更低。**跑分好看和跑得稳是两件事**。
+两条 16GB 插满，标称 DDR5-6800 直接跑稳。**跑分好看和跑得稳是两件事**。
 
 ## 软件侧
 

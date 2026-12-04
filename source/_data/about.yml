@@ -47,7 +47,7 @@
     selfInfoTips1: 主机平台
     selfInfoContentYear: 1700
     selfInfoTips2: 内存频率
-    selfInfoContent2: DDR5-7600 C36
+    selfInfoContent2: DDR5-6800 32GB
     selfInfoTips3: 写在
     selfInfoContent3: Hexo + 安知鱼
   personalities:
@@ -68,7 +68,7 @@
   game:
     game_tips: 长期项目
     game_title: 这台主机
-    game_uid: "i9-13900K · Z790 · DDR5-7600"
+    game_uid: "i7-14700K · Z790 · DDR5-6800"
     game_bg: /img/about/cpu-dark.webp
   comic:
     comic_tips: 爱好番剧

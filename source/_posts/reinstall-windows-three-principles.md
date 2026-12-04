@@ -122,7 +122,7 @@ Get-ChildItem Env: | Where-Object { $_.Name -notmatch '^(TEMP|TMP|USERPROFILE)' 
 
 | 项 | 值 | 原因 |
 |---|---|---|
-| XMP | Profile 1 (7200 C34) | 7600 不稳，见 ddr5 笔记 |
+| XMP | Profile 1 (DDR5-6800) | 标称频率直接跑，见 ddr5 笔记 |
 | CPU Lite Load | Mode 5 | 默认 Mode 12 电压偏高 20mV |
 | Resizable BAR | Enabled | 需要 Above 4G 同时开 |
 | 风扇曲线 | 自定义 | 默认曲线在 60℃ 有个突变 |

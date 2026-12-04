@@ -45,7 +45,7 @@
         - /img/cover-1.jpg
       from: 博客搭建
 
-    - content: 13900K + DDR5-7600 C36 这套平台，调内存比调 CPU 费神多了。TM5 一轮跑下来二十分钟，改一个时序又是二十分钟。
+    - content: DDR5 调参比调 CPU 费神多了。TM5 一轮跑下来二十分钟，改一个时序又是二十分钟。
       date: 2026-12-01 21:10:00
       image:
         - /img/cover-4.jpg

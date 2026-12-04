@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" width="240" height="160" fill="none">
+  <defs>
+    <linearGradient id="au" x1="60" y1="30" x2="180" y2="130" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6A5A9C"/><stop offset="1" stop-color="#3A2E66"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="120" cy="146" rx="62" ry="5" fill="#1B2436" opacity=".25"/>
+  <rect x="52" y="56" width="136" height="48" rx="4" fill="url(#au)"/>
+  <g stroke="#DCE4FF" stroke-width="2" stroke-linecap="round">
+    <path d="M76 80h8l6-14 10 28 10-22 8 8h10"/>
+  </g>
+  <circle cx="160" cy="80" r="9" fill="#1B2436" stroke="#A8BCE0" stroke-width="1.5"/>
+  <text x="120" y="124" fill="#A8BCE0" font-family="sans-serif" font-size="9" text-anchor="middle">AUDIO</text>
+</svg>
