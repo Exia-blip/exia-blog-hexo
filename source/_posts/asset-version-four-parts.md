@@ -1,7 +1,7 @@
 ---
 title: '内容哈希四件套：改了 CSS 为什么用户还是旧样式'
 cover: /img/cover-2.jpg
-description: 'CSS 与 JS 走一年强缓存，靠的是页面引用上的版本哈希参数。这件事需要构建脚本、响应头、Service Worker 和 CI 闸门四处同时配合，少一处就会出现改了样式用户一年看不到、或者离线白屏。这篇记录四件套各自负责什么、彼此怎么咬合，以及线上裸 URL 命中旧缓存的实测。'
+description: '改完样式部署成功，用户刷新还是旧页面。根因常常不是代码，而是缓存键没变。这篇拆解内容哈希四件套——构建期挂哈希、一年强缓存响应头、Service Worker 忽略版本参数、CI 闸门拦截裸引用，并附上线上裸地址命中旧缓存的实测对比。'
 keywords: Cloudflare, 内容哈希, Cache-Control, Service Worker, Hexo, immutable, CI
 categories:
   - 技术
