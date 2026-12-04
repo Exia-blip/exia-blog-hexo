@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" width="240" height="160" fill="none">
+  <defs>
+    <linearGradient id="pc1" x1="60" y1="20" x2="180" y2="140" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4A5A78"/><stop offset="1" stop-color="#222C42"/>
+    </linearGradient>
+    <linearGradient id="pc2" x1="110" y1="40" x2="170" y2="120" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7FA8E8" stop-opacity=".75"/><stop offset="1" stop-color="#3C5A94" stop-opacity=".45"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="120" cy="145" rx="62" ry="6" fill="#1B2436" opacity=".28"/>
+  <rect x="58" y="18" width="124" height="122" rx="8" fill="url(#pc1)"/>
+  <rect x="108" y="24" width="68" height="108" rx="4" fill="url(#pc2)" stroke="#8FB2E8" stroke-width="1.5" stroke-opacity=".7"/>
+  <g stroke="#7C9BD4" stroke-width="2" opacity=".8">
+    <circle cx="142" cy="54" r="12"/><circle cx="142" cy="54" r="4"/>
+    <circle cx="142" cy="86" r="12"/><circle cx="142" cy="86" r="4"/>
+  </g>
+  <g stroke="#A9B8D4" stroke-width="2" stroke-linecap="round" opacity=".75">
+    <path d="M68 34h30M68 44h30M68 54h30M68 64h30M68 74h30M68 84h30M68 94h30M68 104h30M68 114h30"/>
+  </g>
+  <rect x="58" y="18" width="124" height="122" rx="8" stroke="#1B2436" stroke-width="2" opacity=".6"/>
+  <circle cx="166" cy="128" r="3" fill="#5BE0A0"/>
+</svg>

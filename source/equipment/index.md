@@ -1,6 +1,6 @@
 ---
 title: 我的装备
-description: '我的桌面主机配置清单：i9-13900K、MSI Z790 MPower、DDR5-7600 C36 内存和 Gen4 固态，以及每一件的选型理由。'
+description: '我的装备清单：i9-13900K 与 Z790 MPower 组成的桌面主机，以及 iPhone 11 Pro Max、REDMI K90 Pro Max 两台手机的使用记录。'
 date: 2026-12-02 02:50:00
 type: equipment
 aside: false

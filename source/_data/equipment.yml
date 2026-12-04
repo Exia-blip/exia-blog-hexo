@@ -21,6 +21,14 @@
   tip: 跑分好看和跑得稳，是两件不同的事
   top_background: /img/banner.webp
   good_things:
+    - title: 整机
+      description: 每天都在用的那台
+      equipment_list:
+        - name: 本机电脑
+          specification: i9-13900K / Z790 MPower / DDR5-7200 C34
+          description: 主力机器。24 核 32 线程扛编译和虚拟机，两条内存槽换高频稳定性——XMP 标称 7600 最终落在 7200 C34 日常跑。装机三个月的使用记录写在下面那篇文章里。
+          image: /img/equipment/pc.svg
+          link: /posts/93cada3b/
     - title: 核心硬件
       description: 主板、处理器、内存、系统盘
       equipment_list:
@@ -44,3 +52,22 @@
           description: 系统、编译缓存、虚拟机镜像全放这块。Gen4 的随机读写对日常体感影响最大，容量反而是次要的。
           image: /img/equipment/photo/ssd.webp
           link: /posts/6ebd4c6e/
+
+- class_name: 随身设备
+  description: 两台手机，各管一段日子
+  tip: 一台主力，一台留着当备用
+  top_background: /img/banner.webp
+  good_things:
+    - title: 手机
+      description: 日常带着走的东西
+      equipment_list:
+        - name: iPhone 11 Pro Max
+          specification: A13 / 6.5 英寸 OLED / 三摄
+          description: 2019 年的机器，6.5 英寸 OLED 加三摄。现在作为备用机，系统早就不在更新列表里，但日常拍照和收消息还够用。
+          image: /img/equipment/iphone-11-pro-max.svg
+          link: https://baike.baidu.com/item/iPhone%2011%20Pro%20Max
+        - name: REDMI K90 Pro Max
+          specification: 第五代骁龙 8 至尊版 / 6.9 英寸 120Hz / 7560mAh
+          description: 2025 年 10 月发布的旗舰，3nm 的第五代骁龙 8 至尊版加 D2 独显芯片，6.9 英寸直屏、5X 潜望长焦、7560mAh 电池。大屏和续航是它最实在的地方。
+          image: /img/equipment/redmi-k90-pro-max.svg
+          link: https://www.mi.com/prod/redmi-k90-pro-max
