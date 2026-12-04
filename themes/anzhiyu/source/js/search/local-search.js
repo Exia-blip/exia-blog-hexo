@@ -1,3 +1,7 @@
+const escapeSearchRegExp = string => string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const escapeSearchHTML = string =>
+  string.replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+
 window.addEventListener("load", () => {
   let loadFlag = false;
   let dataObj = [];
@@ -107,13 +111,16 @@ window.addEventListener("load", () => {
     const $loadingStatus = document.getElementById("loading-status");
 
     $input.addEventListener("input", function () {
-      const keywords = this.value.trim().toLowerCase().split(/[\s]+/);
-      if (keywords[0] !== "")
-        $loadingStatus.innerHTML = '<i class="anzhiyufont anzhiyu-icon-spinner anzhiyu-pulse-icon"></i>';
-
+      const query = this.value.trim().toLowerCase();
       $resultContent.innerHTML = "";
+      if (!query) {
+        $loadingStatus.innerHTML = "";
+        return;
+      }
+      const keywords = query.split(/[\s]+/);
+      $loadingStatus.innerHTML = '<i class="anzhiyufont anzhiyu-icon-spinner anzhiyu-pulse-icon"></i>';
+
       let str = '<div class="search-result-list">';
-      if (keywords.length <= 0) return;
       let count = 0;
       // perform local searching
       dataObj.then(data => {
@@ -183,9 +190,11 @@ window.addEventListener("load", () => {
 
               // highlight all keywords
               keywords.forEach(keyword => {
-                const regS = new RegExp(keyword, "gi");
-                matchContent = matchContent.replace(regS, '<span class="search-keyword">' + keyword + "</span>");
-                dataTitle = dataTitle.replace(regS, '<span class="search-keyword">' + keyword + "</span>");
+                if (!keyword) return;
+                const regS = new RegExp(escapeSearchRegExp(keyword), "gi");
+                const mark = '<span class="search-keyword">' + escapeSearchHTML(keyword) + "</span>";
+                matchContent = matchContent.replace(regS, () => mark);
+                dataTitle = dataTitle.replace(regS, () => mark);
               });
 
               str += '<div class="local-search__hit-item">';
@@ -248,7 +257,7 @@ window.addEventListener("load", () => {
         if (count === 0) {
           str +=
             '<div id="local-search__hits-empty">' +
-            GLOBAL_CONFIG.localSearch.languages.hits_empty.replace(/\$\{query}/, this.value.trim()) +
+            GLOBAL_CONFIG.localSearch.languages.hits_empty.replace(/\$\{query}/, escapeSearchHTML(this.value.trim())) +
             "</div>";
         }
         str += "</div>";

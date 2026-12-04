@@ -1,5 +1,6 @@
 ---
 title: 音乐馆
+description: '带 APlayer 播放器的听歌页面。默认加载网易云歌单，也可以用 id 和 server 参数切换到其他平台的歌单。'
 date: 2026-12-03 02:30:00
 type: music
 aplayer: true
