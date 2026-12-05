@@ -25,21 +25,30 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
-          cache: npm
+
+      # 缓存整个 node_modules，比 npm 下载缓存更快：命中时连解压安装都省掉。
+      # key 跟 package-lock.json 绑定，lockfile 一变自动失效重装。
+      - name: Restore node_modules
+        id: node_modules
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-node-${{ hashFiles('package-lock.json') }}
 
       - name: Install dependencies
+        if: steps.node_modules.outputs.cache-hit != 'true'
         run: npm ci
 
+      # CI 每次全新 checkout，public/ 和 db.json 都不存在，clean 是空操作，直接省掉。
       - name: Build
-        run: npx hexo clean && npx hexo generate
+        run: npx hexo generate
 
-      # CSS/JS 走一年强缓存，依赖引用带 ?v=<内容哈希>，漏挂会让用户长期看不到新样式
-      - name: Verify asset versioning
-        run: node tools/verify-asset-version.js
-
-      # 架构总览页的数字由构建期注入，这里断言它没残留占位符、且与产物实际一致
-      - name: Verify overview stats
-        run: node tools/verify-overview-stats.js
+      # CSS/JS 走一年强缓存，依赖引用带 ?v=<内容哈希>，漏挂会让用户长期看不到新样式；
+      # 架构总览页的数字由构建期注入，断言没残留占位符且与产物实际一致。
+      - name: Verify
+        run: |
+          node tools/verify-asset-version.js
+          node tools/verify-overview-stats.js
 
       - name: Publish
         uses: cloudflare/wrangler-action@v4
