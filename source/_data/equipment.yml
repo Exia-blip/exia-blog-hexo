@@ -15,6 +15,10 @@
 #       link 以 http(s) 开头显示「详情」，否则显示「查看文章」（可填站内路径）
 #
 # 数据来源：硬件检测截图（MS-7E01 / MS-7B78），2026-12-04。
+# 配图来源：photo/ 下的图片是统一风格的写实产品图（2026-12-06 生成），
+#           按型号归类，不是本人设备的实拍；有实拍直接替换同名文件即可。
+#           其中 cpu.webp 为 PGA 针脚造型，配给 2700X；cpu-14700k.webp 为 LGA 无针脚造型。
+#           音频 / 网卡三项共用 chip-macro.webp（主板芯片特写）。
 # 新增装备：在 equipment_list 下面按同样缩进追加一段即可。
 
 - class_name: 主力机 · Z790MPOWER
@@ -28,7 +32,7 @@
         - name: 本机电脑（MS-7E01）
           specification: i7-14700K / Z790MPOWER / DDR5-6800 32GB
           description: Micro-Star MS-7E01 台式电脑，Windows 10 Pro for Workstations 22H2 64 位。主力机，编译和日常都在这台上跑。
-          image: /img/equipment/pc.svg
+          image: /img/equipment/photo/pc-case.webp
           link: /posts/93cada3b/
     - title: 核心硬件
       description: 处理器、主板、内存、显卡
@@ -36,7 +40,7 @@
         - name: Intel Core i7-14700K
           specification: 8P + 12E / 20 核 28 线程
           description: Raptor Lake Refresh，20 核 28 线程。8 个性能核扛前台，12 个能效核扛后台编译和虚拟机。
-          image: /img/equipment/cpu-14700k.svg
+          image: /img/equipment/photo/cpu-14700k.webp
           link: https://www.intel.cn/content/www/cn/zh/products.html
         - name: MSI Z790MPOWER
           specification: LGA1700 / Z790 / 双 DIMM / MS-7E01
@@ -46,17 +50,17 @@
         - name: DDR5-6800 32GB
           specification: 16GB × 2 / 6800MHz
           description: 两条 16GB，标称 6800MHz。双条插满两条槽，1DPC 走线，系统上直接跑在标称频率。
-          image: /img/equipment/ram-ddr5-6800.svg
+          image: /img/equipment/photo/ram-ddr5-6800.webp
           link: /posts/6ebd4c6e/
         - name: NVIDIA GeForce RTX 2080 Ti
           specification: 11GB / 华硕
           description: 华硕的 2080 Ti，11GB 显存。日常显示走核显，重负载交给它。
-          image: /img/equipment/gpu-2080ti.svg
+          image: /img/equipment/photo/gpu-2080ti.webp
           link: https://www.asus.com.cn/
         - name: MSI EZ Dashboard
           specification: JDASH 接口 / 电源·重启·清 CMOS / Debug LED
           description: 主板附件，一张连到机箱外面的小卡。清 CMOS 不用拆侧板找跳线帽，按一下重启继续调。
-          image: /img/equipment/ez-dashboard.svg
+          image: /img/equipment/photo/ez-dashboard.webp
           link: /posts/93cada3b/
     - title: 存储
       description: 四块盘，各管一段
@@ -64,22 +68,22 @@
         - name: 铠侠 EXCERIA PLUS G3
           specification: NVMe / 1000GB
           description: 1TB 的 NVMe，主力盘。系统和常用软件放这块。
-          image: /img/equipment/ssd-kioxia.svg
+          image: /img/equipment/photo/ssd-kioxia.webp
           link: https://www.kioxia.com.cn/
         - name: Samsung SSD 860 EVO
           specification: SATA / 500GB
           description: 500GB 的 SATA 固态，当仓库盘用。
-          image: /img/equipment/ssd-samsung.svg
+          image: /img/equipment/photo/ssd-samsung.webp
           link: https://www.samsung.com.cn/
         - name: Seagate ST2000DM008
           specification: 机械硬盘 / 2000GB
           description: 2TB 机械盘，放备份和大文件。
-          image: /img/equipment/hdd-seagate.svg
+          image: /img/equipment/photo/hdd-seagate.webp
           link: https://www.seagate.com/cn/zh/
         - name: Intel SSDPEKKW256G8
           specification: NVMe / 256GB
           description: 256GB 的 Intel NVMe，容量小，留作旧系统盘。
-          image: /img/equipment/ssd-intel.svg
+          image: /img/equipment/photo/ssd.webp
           link: https://www.intel.cn/
     - title: 显示器与接口
       description: 屏幕、声卡、网卡
@@ -87,17 +91,17 @@
         - name: 惠科 HKC G27M2
           specification: 27 英寸
           description: 27 英寸显示器，主力屏。
-          image: /img/equipment/display-g27m2.svg
+          image: /img/equipment/photo/display-g27m2.webp
           link: https://www.hkc.com.cn/
         - name: Realtek 音频
           specification: Realtek High Definition Audio / USB Audio / NVIDIA HD Audio
           description: 板载 Realtek 声卡，另有 USB 音频设备和显卡走 HDMI 的 NVIDIA 音频。
-          image: /img/equipment/audio-realtek.svg
+          image: /img/equipment/photo/chip-macro.webp
           link: /posts/6ebd4c6e/
         - name: Realtek Gaming 2.5GbE
           specification: 2.5GbE 有线
           description: 板载 2.5G 网卡，主力机走这条线上网。
-          image: /img/equipment/nic-2p5g.svg
+          image: /img/equipment/photo/chip-macro.webp
           link: /posts/6ebd4c6e/
 
 - class_name: 备用机 · X470
@@ -111,7 +115,7 @@
         - name: DESKTOP-QBPHOAE（MS-7B78）
           specification: Ryzen 7 2700X / X470 / DDR4 16GB
           description: Micro-Star MS-7B78 台式电脑，Windows 10 Pro for Workstations 22H2 64 位。配置不高，一直在用。
-          image: /img/equipment/pc-2700x.svg
+          image: /img/equipment/photo/pc-case.webp
           link: https://www.amd.com/en/products/cpu/amd-ryzen-7-2700x
     - title: 核心硬件
       description: 处理器、主板、内存、显卡
@@ -119,27 +123,27 @@
         - name: AMD Ryzen 7 2700X
           specification: 八核 / 十六线程
           description: Zen+ 架构的 8 核 16 线程，老平台，配 16GB DDR4。
-          image: /img/equipment/cpu-2700x.svg
+          image: /img/equipment/photo/cpu.webp
           link: https://www.amd.com/zh-cn/products/cpu/amd-ryzen-7-2700x
         - name: MSI X470 GAMING PRO CARBON
           specification: AM4 / X470 / MS-7B78 / BIOS 2.60
           description: 2700X 的原配主板，X470 芯片组。BIOS 停在 2.60（2019 年 2 月，7B78v26）——5000 系门槛是 7B78v2I（1.2.0.7），5700X3D 要 1.2.0.C 起，对应正式版 v2J6/v2J7。想升级先刷，顺序不能反。
-          image: /img/equipment/board-x470.svg
+          image: /img/equipment/photo/board-x470.webp
           link: https://www.msi.cn/Motherboard/X470-GAMING-PRO-CARBON
         - name: DDR4 16GB
           specification: 8GB × 2 / 等效 2133
           description: 两条 8GB（VMA49UG-AMC1U23T3）。SMBIOS 报 Speed 2133、实际时钟 1067，双倍率换算正好等效 2133——标称就是 2133，是条子自己的上限，不是被主板压下来的。
-          image: /img/equipment/ram-ddr4.svg
+          image: /img/equipment/photo/ram-ddr4.webp
           link: /posts/6ebd4c6e/
         - name: NVIDIA GeForce GTX 970
           specification: 4GB / 华硕
           description: 华硕的 GTX 970，4GB 显存，老显卡还在跑。
-          image: /img/equipment/gpu-970.svg
+          image: /img/equipment/photo/gpu-970.webp
           link: https://www.asus.com.cn/
         - name: ZKSZQ-512GS
           specification: 512GB
           description: 512GB 固态，备用机的系统盘。型号按 SMBIOS 逐字核对过。
-          image: /img/equipment/ssd-ztszq.svg
+          image: /img/equipment/photo/ssd-samsung.webp
           link: /posts/6ebd4c6e/
     - title: 显示器与接口
       description: 屏幕、声卡、网卡
@@ -147,22 +151,22 @@
         - name: RTK2560 显示器
           specification: 2560 × 1600 / 60Hz
           description: 备用机配的显示器，面板只标了 RTK2560，实际输出 2560 × 1600 @ 60Hz——16:10 的 2.5K，办公比例比 16:9 舒服。
-          image: /img/equipment/display-rtk2560.svg
+          image: /img/equipment/photo/display-rtk2560.webp
           link: /posts/6ebd4c6e/
         - name: Realtek 音频
           specification: Realtek High Definition Audio / USB Audio
           description: 板载 Realtek 声卡，另有 USB 音频设备。
-          image: /img/equipment/audio-realtek.svg
+          image: /img/equipment/photo/chip-macro.webp
           link: /posts/6ebd4c6e/
         - name: Intel I211 Gigabit
           specification: 千兆有线 / I211
           description: 板载 Intel I211 千兆网卡。
-          image: /img/equipment/nic-gigabit.svg
+          image: /img/equipment/photo/chip-macro.webp
           link: /posts/6ebd4c6e/
         - name: USB 2.0 Ethernet Adapter
           specification: USB 2.0 有线
           description: 外置 USB 网卡，备用机的第二条网络通路。
-          image: /img/equipment/nic-usb.svg
+          image: /img/equipment/photo/nic-usb.webp
           link: /posts/6ebd4c6e/
 
 - class_name: 随身设备
@@ -176,10 +180,10 @@
         - name: iPhone 11 Pro Max
           specification: A13 / 6.5 英寸 OLED / 三摄
           description: 2019 年的机器，6.5 英寸 OLED 加三摄。现在作为备用机，系统早就不在更新列表里，但日常拍照和收消息还够用。
-          image: /img/equipment/iphone-11-pro-max.svg
+          image: /img/equipment/photo/iphone-11-pro-max.webp
           link: https://baike.baidu.com/item/iPhone%2011%20Pro%20Max
         - name: REDMI K90 Pro Max
           specification: 第五代骁龙 8 至尊版 / 6.9 英寸 120Hz / 7560mAh
           description: 2025 年 10 月发布的旗舰，3nm 的第五代骁龙 8 至尊版加 D2 独显芯片，6.9 英寸直屏、5X 潜望长焦、7560mAh 电池。大屏和续航是它最实在的地方。
-          image: /img/equipment/redmi-k90-pro-max.svg
+          image: /img/equipment/photo/redmi-k90-pro-max.webp
           link: https://www.mi.com/prod/redmi-k90-pro-max
