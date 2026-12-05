@@ -40,6 +40,24 @@ const ASSET_RULES = `# 注意：多个规则命中同一路径时 CF 会「追�
   Cache-Control: public, max-age=86400
 `;
 
+// 与路径无关的全站安全头。CF 对**同名**头是追加，对不同名头就是并列，
+// 所以这条 /* 只放安全头、绝不放 Cache-Control（那条必须按目录写）。
+//
+// CSP 的取舍：
+//   script-src 留 'unsafe-inline' 'unsafe-eval' 是没办法——主题有大量内联初始化和
+//   内联 onclick，hexo 没有 nonce 机制。CSP 在这里的价值不是防 XSS，是**限制可执行
+//   代码的来源**：cbd.int 上的脚本被替换成恶意内容时，只能从白名单里的域加载。
+//   img/media 放开 https: 是因为友链头像、B 站封面分散在几十个域，逐条列出只会
+//   在每次加友链时挂图。脚本/样式/字体不放开。
+const SECURITY_HEADERS = `/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(), camera=(), microphone=()
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.cbd.int https://busuanzi.ibruce.info https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://cdn.cbd.int; img-src 'self' data: blob: https:; font-src 'self' data: https://cdn.cbd.int; media-src 'self' blob: https:; connect-src 'self' https://exia-waline.vercel.app https://busuanzi.ibruce.info https://api.injahow.cn https://img2color-go.vercel.app https://unpkg.com https://cdn.cbd.int; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+`;
+
 // HTML 页面：边缘缓存 60 秒。
 // 注意：Pages 部署并不会清掉 zone 层的这份缓存（实测 Age 走到 288 还在发旧页面），
 // 所以这里的秒数就是「发版后最多多久用户还能看到旧页面」。
@@ -93,7 +111,8 @@ function writeHeaders() {
   // 注意：不要在这里加 /* 规则去设 Cache-Control。CF 对同名头是「追加」，
   // 会和下面各路径的规则拼成 "no-transform, no-cache, no-transform, s-maxage=60"。
   // 404 和不存在的路径由 functions/_middleware.js 按 content-type 补 no-transform。
-  const content = `${ASSET_RULES}
+  const content = `${SECURITY_HEADERS}
+${ASSET_RULES}
 # HTML 页面：边缘缓存，降低回源往返
 ${htmlPaths()
     .map((p) => `${p}\n  Cache-Control: ${HTML_CACHE}\n`)

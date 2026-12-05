@@ -43,6 +43,13 @@ const NOT_FOUND_PATHS = new Set(['/404', '/404.html']);
 const MOVED_PATHS = {
   '/posts/e5a71b3c': '/posts/9ac7ee97/',
   '/categories/生活': '/categories/站点/',
+  // 站上只有 atom.xml，但一堆聚合器、RSS 阅读器默认先探 /rss.xml 和 /feed。
+  // 它们拿到 404 就直接判定「这个站没有订阅」，不会再去试 atom。
+  '/rss.xml': '/atom.xml',
+  '/rss': '/atom.xml',
+  '/feed': '/atom.xml',
+  '/feed.xml': '/atom.xml',
+  '/feed/atom': '/atom.xml',
 };
 
 // 路径里可能带中文（分类名），运行时给的是 percent-encoded，先解码再查表。

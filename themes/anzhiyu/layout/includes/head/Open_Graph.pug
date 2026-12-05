@@ -1,21 +1,28 @@
 if theme.Open_Graph_meta
   - let contentType = is_post() ? 'article' : 'website'
-  - let metaImage = (page.cover || theme.avatar.img) ? full_url_for(page.cover || theme.avatar.img) : ''
+  //- 默认卡片必须是 1200×630 的横版。原来回落到 avatar（512×512 方图）会被
+  //- 微信 / X / Telegram 裁成方形或留出白边，等于没有分享卡。
+  - let defaultCard = '/img/og-default.jpg'
+  - let metaImage = full_url_for(page.cover || defaultCard)
 
   meta(property="og:type", content=contentType)
   meta(property="og:title", content=pageTitle)
-  meta(property="og:url", content=theme.post_copyright.decode ? decodeURI(url) : url)
+  //- 与 canonical 用同一个值。原来写的是 `url`，在首页展开成 .../index.html，
+  //- 而 canonical 是 .../，两处不一致，社交平台抓的是带 index.html 的那个。
+  meta(property="og:url", content=urlNoIndex())
   meta(property="og:site_name", content=config.title)
   meta(property="og:description", content=page_description())
   meta(property="og:locale", content=config.language)
   meta(property="og:image", content=metaImage)
+  if !page.cover
+    meta(property="og:image:width", content="1200")
+    meta(property="og:image:height", content="630")
   if is_post()
     - let postTags = page.tags ? (page.tags.toArray ? page.tags.toArray() : page.tags) : []
     meta(property="article:author" content=config.author)
     each tag in postTags
       meta(property="article:tag" content=tag.name)
-  meta(name="twitter:card", content="summary")
+  meta(name="twitter:card", content="summary_large_image")
   meta(name="twitter:image", content=metaImage)
 
 meta(name="description" content=page_description())
-

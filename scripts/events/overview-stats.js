@@ -8,6 +8,8 @@
  *
  * 做法：
  *   正文里写 @@SITE_FILES@@ 这类 token，exit 阶段扫 public/ 统计真实值并替换。
+ *   替换范围是产物里**所有** .html，不是指定的几篇 —— 因为文章摘要会被首页 /
+ *   归档页引用，token 会跟着摘要一起跑到别的页面上。
  *   挂在 exit 而不是 after_generate：后者触发时路由文件还在异步落盘，改完会被覆盖
  *   （同 asset-version.js 的理由，见那篇《内容哈希四件套》）。
  *
@@ -20,8 +22,9 @@
 const fs = require('fs');
 const path = require('path');
 
-// 需要注入统计数字的页面。新增一篇「引用同一口径」的文章时加到这里，
-// 正文里写同样的 @@TOKEN@@ 即可，不要在文章里手抄数字。
+// 至少要出现在产物里的三篇「引用同一口径」的文章。它们不参与替换范围限制
+// （替换是全站 HTML 扫的，见 inject 注释），列在这里只为在它们消失时报错，
+// 避免文章改名 / abbrlink 撞车后注入静默失效。
 const TARGET_ABBRS = ['a7c3e91b', 'b4e8d26f', 'c8f2a70d'];
 const MB = 1024 * 1024;
 
@@ -132,40 +135,55 @@ function buildStats() {
 function inject() {
   const stats = buildStats();
   let totalHits = 0;
-  const missing = [];
+  const touched = [];
+
+  // 全站扫，不是只扫那三篇。
+  //
+  // 原因：token 会以「引用」的形式跑到别的页面去。首页 / 归档 / 标签页的卡片
+  // 渲染的是文章正文的摘要（theme 的 post-ui 取 content），摘要里带着
+  // 「245 个文件」这类 token 的话，就原样印在首页上给读者看了。
+  // 2026-12-05 实测：只有 /index.html 残留 13 处，正是这个渠道。
+  // 所以按页面挑 target 是错的方向——只要产物里有 token，就应该被替换。
+  const htmlFiles = walk(hexo.public_dir).filter((f) => f.endsWith('.html'));
 
   for (const abbr of TARGET_ABBRS) {
     const file = path.join(hexo.public_dir, 'posts', abbr, 'index.html');
-    if (!fs.existsSync(file)) {
-      missing.push(abbr);
+    if (!fs.existsSync(file)) hexo.log.warn(`[overview-stats] 没找到产物页：/posts/${abbr}/（文章被删或 abbrlink 变了？）`);
+  }
+
+  for (const file of htmlFiles) {
+    let before;
+    try {
+      before = fs.readFileSync(file, 'utf8');
+    } catch {
       continue;
     }
-
-    const before = fs.readFileSync(file, 'utf8');
-    if (!before.includes('@@')) continue; // 这篇没写 token，跳过
+    if (!before.includes('@@')) continue;
 
     let hits = 0;
     const after = before.replace(/@@([A-Z0-9_]+)@@/g, (whole, key) => {
-      if (!(key in stats)) return whole; // 未知 token 原样保留，交给 CI 闸门报错
+      if (!(key in stats)) return whole; // 未知 token 原样保留，交给闸门报错
       hits++;
       return stats[key];
     });
 
+    if (!hits) continue; // 只有不认识的 token，交给下面的残留告警
     fs.writeFileSync(file, after);
     totalHits += hits;
+    touched.push(`${path.relative(hexo.public_dir, file).replace(/\\/g, '/')}×${hits}`);
 
     const left = after.match(/@@[A-Z0-9_]+@@/g);
-    if (left) hexo.log.warn(`[overview-stats] /posts/${abbr}/ 残留未知 token：${[...new Set(left)].join(' ')}`);
+    if (left) hexo.log.warn(`[overview-stats] ${file} 残留未知 token：${[...new Set(left)].join(' ')}`);
   }
 
-  if (missing.length) hexo.log.warn(`[overview-stats] 没找到这些页面的产物，跳过：${missing.join(' ')}`);
   if (!totalHits) {
     hexo.log.warn('[overview-stats] 一处 token 都没替换，检查文章里的占位符');
     return;
   }
 
+  hexo.log.info(`[overview-stats] 注入 ${totalHits} 处，涉及 ${touched.length} 个页面：${touched.join(' ')}`);
   hexo.log.info(
-    `[overview-stats] 注入 ${totalHits} 处：${stats.POST_COUNT} 篇 / ${stats.SITE_FILES} 文件 / ` +
+    `[overview-stats] 口径：${stats.POST_COUNT} 篇 / ${stats.SITE_FILES} 文件 / ` +
       `${stats.SITE_SIZE_MB}MB，图片 ${stats.IMG_FILES} 文件 ${stats.IMG_SIZE_MB}MB（${stats.IMG_SHARE_PCT}%），` +
       `Hexo ${stats.HEXO_VER} / 主题 ${stats.THEME_VER} / Node ${stats.NODE_VER}`
   );

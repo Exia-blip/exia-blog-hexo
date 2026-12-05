@@ -28,15 +28,18 @@ if theme.aside.card_webinfo.enable
           .webinfo-item-title
             i.anzhiyufont.anzhiyu-icon-universal-access
             .item-name= _p('aside.card_webinfo.site_uv_name') + " :"
-          .item-count#busuanzi_value_site_uv
-            i.anzhiyufont.anzhiyu-icon-spinner.anzhiyu-spin
+          //- 初始态写「—」而不是转圈图标。busuanzi 要 3 秒才回（async 脚本，不阻塞渲染），
+          //- 这段时间里标签后面必须有个东西站着，否则读起来是「总访客数 ：」然后空了。
+          //- 图标字体没加载完时转圈本身就是个空白框，等于什么都没写。
+          .item-count#busuanzi_value_site_uv —
+
       if theme.busuanzi.site_pv
         .webinfo-item
           .webinfo-item-title
             i.anzhiyufont.anzhiyu-icon-square-poll-vertical
             .item-name= _p('aside.card_webinfo.site_pv_name') + " :"
-          .item-count#busuanzi_value_site_pv
-            i.anzhiyufont.anzhiyu-icon-spinner.anzhiyu-spin
+          .item-count#busuanzi_value_site_pv —
+
       if theme.aside.card_webinfo.last_push_date
         .webinfo-item
           .webinfo-item-title

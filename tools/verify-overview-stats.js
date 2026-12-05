@@ -50,9 +50,22 @@ const themeVer = JSON.parse(fs.readFileSync(path.join(ROOT, 'themes', 'anzhiyu',
 const nodeVer = fs.readFileSync(path.join(ROOT, '.node-version'), 'utf8').trim();
 const hexoVer = String((pkg.hexo && pkg.hexo.version) || '');
 
-// 1) 残留 token
-const left = [...new Set(html.match(/@@[A-Z0-9_]+@@/g) || [])];
-if (left.length) fail(`页面残留未替换的 token：${left.join(' ')}（overview-stats.js 没跑到？）`);
+// 1) 残留 token：扫**全站** HTML，不只扫总览页。
+//    token 会随文章摘要流进首页 / 归档 / 标签页，只盯一页等于没盯。
+const offenders = [];
+for (const f of walk(PUB)) {
+  if (!f.endsWith('.html')) continue;
+  let html;
+  try {
+    html = fs.readFileSync(f, 'utf8');
+  } catch {
+    continue;
+  }
+  if (!html.includes('@@')) continue;
+  const left = [...new Set(html.match(/@@[A-Z0-9_]+@@/g) || [])];
+  if (left.length) offenders.push(`${path.relative(PUB, f).replace(/\\/g, '/')} → ${left.join(' ')}`);
+}
+if (offenders.length) fail(`产物里残留未替换的 token（${offenders.length} 个页面）：${offenders.slice(0, 5).join('；')}`);
 
 // 2) 版本号必须出现在页面里
 const must = [
