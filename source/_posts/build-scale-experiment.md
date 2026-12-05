@@ -126,7 +126,21 @@ npx hexo generate --debug
 
 后来有人建议直接用 `npx bench-hexo benchmark`，说它能给出 Load Plugin / Process Source / Render Posts / Render Files / Save Database 的分阶段耗时。实测两个子命令都不行，记录一下免得别人再试一遍。
 
-**`bench-hexo profiling`（0.2.2）**：它会先 clean，然后执行一个没有子命令的 `hexo`——终端打印出完整的命令帮助，没有跑构建。工具仍报告 `Profiling complete. Flamegraph saved to 0x directory.`，最后给出的是站点统计（45 篇 / 29 页 / 263 routes），**没有分阶段耗时**。
+**`bench-hexo profiling`（0.2.2）**：它会先 clean，然后执行一个没有子命令的 `hexo`——终端打印出完整的命令帮助，没有跑构建。工具仍报告 `Profiling complete. Flamegraph saved to 0x directory.`，最后给出的是站点统计，完整输出如下：
+
+```text
+Number of posts:              45
+Number of post assets:        0
+Avg of post content length:   12894
+Number of pages:              29
+Number of page assets:        159
+Avg of page content length:   71140
+Number of tags:               14
+Number of categories:         3
+Number of routes:             263
+```
+
+这组数字本身是真的——45 篇、29 页、263 条路由，与当时的站点状态对得上。**但它不是性能数据**：没有 Load Plugin、没有 Process Source、没有 Render Files、没有 Save Database。那 45MB 的 flamegraph 记录的只是"打印帮助"这个动作。看到工具报 `complete` 就以为拿到分阶段耗时，是最容易踩的坑。
 
 **`bench-hexo benchmark`**：这次真的跑了冷构建，然后崩在取性能标记的地方：
 
