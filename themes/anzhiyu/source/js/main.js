@@ -1499,12 +1499,17 @@ function anzhiyuPageInit() {
 
   // 监听nav是否被其他音频暂停⏸️
   const listenNavMusicPause = function () {
+    // navMusicEl 是 #nav-music 本身，再往下 querySelector("#nav-music meting-js")
+    // 是找不到的（等于要求 #nav-music 里面再套一个 #nav-music），null 上取 .aplayer 直接抛。
+    // 这里改走 getMusicAplayer：它在 root 内部找 meting-js，拿不到返回 null，
+    // 元素还没 upgrade 完就下一帧再试，不会崩。
     const timer = setInterval(() => {
-      if (navMusicEl && navMusicEl.querySelector("#nav-music meting-js").aplayer) {
+      const navAplayer = getMusicAplayer(navMusicEl);
+      if (navAplayer) {
         clearInterval(timer);
         let msgPlay = '<i class="anzhiyufont anzhiyu-icon-play"></i><span>播放音乐</span>';
         let msgPause = '<i class="anzhiyufont anzhiyu-icon-pause"></i><span>暂停音乐</span>';
-        navMusicEl.querySelector("#nav-music meting-js").aplayer.on("pause", function () {
+        navAplayer.on("pause", function () {
           navMusicEl.classList.remove("playing");
           document.getElementById("menu-music-toggle").innerHTML = msgPlay;
           document.getElementById("nav-music-hoverTips").innerHTML = "音乐已暂停";
@@ -1512,7 +1517,7 @@ function anzhiyuPageInit() {
           anzhiyu_musicPlaying = false;
           navMusicEl.classList.remove("stretch");
         });
-        navMusicEl.querySelector("#nav-music meting-js").aplayer.on("play", function () {
+        navAplayer.on("play", function () {
           navMusicEl.classList.add("playing");
           document.getElementById("menu-music-toggle").innerHTML = msgPause;
           document.querySelector("#consoleMusic").classList.add("on");
