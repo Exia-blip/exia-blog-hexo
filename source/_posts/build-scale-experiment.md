@@ -122,6 +122,25 @@ npx hexo generate --debug
 
 也就是说：**构建慢，慢在模板，不在文章。**
 
+### 补记：`bench-hexo` 在 Hexo 8 上拿不到这份数据
+
+后来有人建议直接用 `npx bench-hexo benchmark`，说它能给出 Load Plugin / Process Source / Render Posts / Render Files / Save Database 的分阶段耗时。实测两个子命令都不行，记录一下免得别人再试一遍。
+
+**`bench-hexo profiling`（0.2.2）**：它会先 clean，然后执行一个没有子命令的 `hexo`——终端打印出完整的命令帮助，没有跑构建。工具仍报告 `Profiling complete. Flamegraph saved to 0x directory.`，最后给出的是站点统计（45 篇 / 29 页 / 263 routes），**没有分阶段耗时**。
+
+**`bench-hexo benchmark`**：这次真的跑了冷构建，然后崩在取性能标记的地方：
+
+```text
+DOMException [SyntaxError]: The "processing" performance mark has not been set
+    at getMark (node:internal/perf/usertiming:65:11)
+    at calculateStartDuration (node:internal/perf/usertiming:202:11)
+    at bench-hexo/dist/benchmark.js:77:38
+```
+
+原因是它依赖 Hexo 早期版本设置的 `processing` performance mark，Hexo 8 不再设置这个标记，工具拿不到锚点直接抛异常。
+
+所以这一节的时间戳拆段法不是"没找到现成工具时的土办法"，而是**在 Hexo 8 上唯一能用的办法**。工具版本落后于生成器大版本时，它给出的 "complete" 提示和 flamegraph 文件都是真的，只是里面没有你要的数据——这比直接报错更容易误导人。
+
 ## 五、27 毫秒花在哪
 
 把四组的差值拆开：
