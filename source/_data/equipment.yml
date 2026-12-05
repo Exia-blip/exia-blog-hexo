@@ -123,7 +123,7 @@
           link: https://www.amd.com/zh-cn/products/cpu/amd-ryzen-7-2700x
         - name: MSI X470 GAMING PRO CARBON
           specification: AM4 / X470 / MS-7B78 / BIOS 2.60
-          description: 2700X 的原配主板，X470 芯片组。BIOS 停在 2.60（2019 年 1 月）——5000 系的门槛是 7B78v2I，5700X3D 还要更新的 beta 版。想升级先刷，顺序不能反。
+          description: 2700X 的原配主板，X470 芯片组。BIOS 停在 2.60（2019 年 2 月，7B78v26）——5000 系门槛是 7B78v2I（1.2.0.7），5700X3D 要 1.2.0.C 起，对应正式版 v2J6/v2J7。想升级先刷，顺序不能反。
           image: /img/equipment/board-x470.svg
           link: https://www.msi.cn/Motherboard/X470-GAMING-PRO-CARBON
         - name: DDR4 16GB
