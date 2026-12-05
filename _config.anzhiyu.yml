@@ -794,7 +794,7 @@ subtitle:
   typeSpeed: 150 # type speed in milliseconds
   backSpeed: 50 # backspacing speed in milliseconds
   # loop (循环打字)
-  loop: true
+  loop: false
   # source 调用第三方服务
   # source: false 关闭调用
   # source: 1  调用一言网的一句话（简体） https://hitokoto.cn/
@@ -803,10 +803,12 @@ subtitle:
   # subtitle 会先显示 source , 再显示 sub 的内容
   source: false # 关闭外部请求，只用下面 sub 的本地文案，保证国内打开速度
   # 如果关闭打字效果，subtitle 只会显示 sub 的第一行文字
+  # 只留一句。原来轮播三句（记录技术折腾与踩坑复盘 / 偶尔写点生活和想法 /
+  # 慢即是快，稳就是赢），加上侧栏的站点描述和按小时变的问候语，同一个位置
+  # 跑了五句话，读者一句都记不住。现在这句就是站点定位，和 subtitle 同源。
+  # loop 关掉：单句循环打字会反复删了重打，看着像卡住。
   sub:
-    - 记录技术折腾与踩坑复盘
-    - 偶尔写点生活和想法
-    - 慢即是快，稳就是赢
+    - 技术、折腾与生活
 
 # Loading Animation (加载动画)
 preloader:
@@ -1264,8 +1266,11 @@ linkPageTop:
 pageThumbnailSuffix: ""
 
 # 隐私协议弹窗
+# 关掉：每会话首访弹一次「协议提醒助手」，占屏且打断阅读。本站不接广告、
+# 不接第三方统计（busuanzi 走自建计数），没有必须前置告知的收集行为。
+# /privacy/ 页面本身保留，导航里能直接进。要恢复把 enable 改 true。
 agreementPopup:
-  enable: true
+  enable: false
   url: /privacy/
 
 # 右键菜单

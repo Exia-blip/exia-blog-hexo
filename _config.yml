@@ -4,8 +4,13 @@
 
 # Site
 title: Exia 的博客
-subtitle: '记录 · 思考 · 分享'
-description: '一个用来写技术、折腾与生活的地方。'
+# 页眉副标题。原来写的是「记录 · 思考 · 分享」，跟下面 description 的
+# 「一个用来写技术、折腾与生活的地方」各说各的，读者两句都记不住。
+# 现在副标题就是 description 的核心词，视觉上长短两个版本，记忆点只有一个。
+subtitle: '技术、折腾与生活'
+# 站点描述：进 meta description，也进侧栏作者卡。原来那句「一个用来写技术、
+# 折腾与生活的地方」跟副标题同义，SEO 上等于没写。这里换成带具体词的版本。
+description: 'Hexo 自建、Cloudflare 部署、硬件配置与踩坑记录，写完都是自己动手跑过的。'
 keywords: 博客,Hexo,安知鱼,前端,技术
 author: Exia
 language: zh-CN

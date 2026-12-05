@@ -5,4 +5,7 @@ if theme.newest_comments.enable
       span.author-content-item-title 
         != _p('aside.card_newest_comments.headline')
     .aside-list
-      span= _p('aside.card_newest_comments.loading_text')
+      //- 初始就渲染空态，不要 loading_text。Waline 在 Vercel 冷启动时要 3~5 秒，
+      //- 这期间一直是「正在加载中...」，零评论的站看起来像组件坏了。
+      //- 有评论时 fetch 回来会把这里整个覆盖成列表，代价是短暂闪一下。
+      span= _p('aside.card_newest_comments.zero')

@@ -85,7 +85,11 @@ mixin postUI(posts)
               when 'Waline'
                 +countBlockInIndex
                   a(href=url_for(link) + '#post-comment')
-                    span.waline-comment-count(id=url_for(link))
+                    //- 这里原本写的是 id=url_for(link)。卡片计数脚本读的是
+                    //- getAttribute('data-path')，取到的全是 null，拼出来的请求
+                    //- 是 /api/comment?type=count&url=,,,,,,,,,，9 个空值。
+                    //- 结果就是卡片上的评论数永远停在转圈图标。
+                    span.waline-comment-count(data-path=url_for(link))
                       i.anzhiyufont.anzhiyu-icon-spinner.anzhiyu-spin
               when 'Twikoo'
                 +countBlockInIndex
