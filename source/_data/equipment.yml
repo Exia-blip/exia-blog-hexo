@@ -123,12 +123,12 @@
           link: https://www.amd.com/zh-cn/products/cpu/amd-ryzen-7-2700x
         - name: MSI X470 GAMING PRO CARBON
           specification: AM4 / X470 / MS-7B78 / BIOS 2.60
-          description: 2700X 的原配主板，X470 芯片组，GAMING PRO CARBON 系列。BIOS 停在 2.60，2019 年 1 月之后再没刷过——想上 5000 系得先刷，顺序不能反。
+          description: 2700X 的原配主板，X470 芯片组。BIOS 停在 2.60（2019 年 1 月）——5000 系的门槛是 7B78v2I，5700X3D 还要更新的 beta 版。想升级先刷，顺序不能反。
           image: /img/equipment/board-x470.svg
           link: https://www.msi.cn/Motherboard/X470-GAMING-PRO-CARBON
         - name: DDR4 16GB
           specification: 8GB × 2 / 等效 2133
-          description: 两条 8GB（VMA49UG-AMC1U23T3）。SMBIOS 报 Speed 2133、实际时钟 1067，双倍率换算正好等效 2133——标称就是 2133，八年没开过 XMP。
+          description: 两条 8GB（VMA49UG-AMC1U23T3）。SMBIOS 报 Speed 2133、实际时钟 1067，双倍率换算正好等效 2133——标称就是 2133，是条子自己的上限，不是被主板压下来的。
           image: /img/equipment/ram-ddr4.svg
           link: /posts/6ebd4c6e/
         - name: NVIDIA GeForce GTX 970
