@@ -15,24 +15,31 @@
 const fs = require('fs');
 const path = require('path');
 
-function webpBases(dir) {
-  const set = new Set();
-  let names = [];
+// 递归扫描：子目录里也有 webp 版本（links / envelope / post / album ...）。
+// 原来只看 public/img 根目录，导致这些图片虽然已经生成 webp，HTML 里仍在下 jpg/png。
+function webpBases(dir, root, set = new Set()) {
+  let entries = [];
   try {
-    names = fs.readdirSync(dir);
+    entries = fs.readdirSync(dir, { withFileTypes: true });
   } catch {
     return set;
   }
-  for (const n of names) {
-    if (!/\.webp$/i.test(n)) continue;
-    set.add('/img/' + n.replace(/\.webp$/i, ''));
+  for (const e of entries) {
+    const full = path.join(dir, e.name);
+    if (e.isDirectory()) {
+      webpBases(full, root, set);
+      continue;
+    }
+    if (!/\.webp$/i.test(e.name)) continue;
+    const rel = path.relative(root, full).split(path.sep).join('/');
+    set.add('/' + rel.replace(/\.webp$/i, ''));
   }
   return set;
 }
 
 function swap() {
   const imgDir = path.join(hexo.public_dir, 'img');
-  const bases = webpBases(imgDir);
+  const bases = webpBases(imgDir, hexo.public_dir);
   if (!bases.size) return;
 
   let files = 0;

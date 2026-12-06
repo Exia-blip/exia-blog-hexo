@@ -1,5 +1,6 @@
 ---
 title: 闲言碎语
+description: '闲言碎语：短于文章的随手记录，写写作、折腾与日常，按时间倒序排列。'
 date: 2026-12-01 22:40:00
 type: essay
 # 页面自带的标题头图关掉：上面的 banner 由 _data/essay.yml 的 top_background 渲染，

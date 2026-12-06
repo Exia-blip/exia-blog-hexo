@@ -1,5 +1,6 @@
 ---
 title: 分类
+description: '全部文章按技术、折腾、硬件、站点、观点、记录、踩坑分类，按文章数排序。'
 date: 2026-12-01 22:00:00
 type: categories
 top_img: /img/banner.webp

@@ -10,8 +10,17 @@
 const { stripHTML, escapeHTML, prettyUrls } = require("hexo-util");
 const crypto = require("crypto");
 
+// 插件生成的页面没有 front-matter 可写，生成器一抓正文就把导航、页码和番剧简介拼成
+// 一段乱码式 description。这类页面按路径写死固定文案。
+const FIXED_DESCRIPTIONS = {
+  'bangumis/index.html': '追番列表：想看、在看、已看三组静态快照，共 421 部番剧；数据每周离线更新，页面加载不请求 B 站接口。',
+};
+
 hexo.extend.helper.register('page_description', function () {
   const { config, page } = this
+
+  const fixedKey = (page.path || this.path || '').replace(/^\//, '');
+  if (FIXED_DESCRIPTIONS[fixedKey]) return FIXED_DESCRIPTIONS[fixedKey];
 
   // 列表页（首页分页 / 归档 / 标签 / 分类）带 paginator 字段但没有 description，
   // 主题原本回落到 config.description → 几十个页面在搜索结果里是同一句。
