@@ -4,15 +4,21 @@ name: Cache Purge
 #
 # 为什么需要：
 #   _headers 给 /css /js /img 设了长期缓存。带 ?v=<hash> 的 URL 会随内容变化自动换键，
-#   但**裸路径**是固定 URL——文件改了、或者文件被删了，边缘那份还会按 immutable 发旧字节，
-#   实测 Age 走到 267000s 仍在返 200（/js/pug.js 就是这种：源站已 410，边缘仍 200）。
+#   但**裸路径**是固定 URL——文件改了、或者被删了，边缘那份还会按 immutable 发旧字节。
+#   实测 Age 走到 268000s 仍在返 200（/js/pug.js 源站已 410，边缘仍 200）。
 #
 # 为什么挂在 deploy 之后而不是塞进 deploy：
-#   1) 必须先有新产物再清，否则 purge 会把「部署前的旧内容」重新拉进缓存，反而锁死一年；
-#   2) 它顺带是 CLOUDFLARE_API_TOKEN 的权限探针——若密钥只有 Pages 权限，
-#      第一步 check 就会明确报 10000/9109，不用另建 token 去试。
+#   必须先有新产物再清，否则 purge 会把「部署前的旧内容」重新拉进缓存，反而锁死一年。
 #
-# 清单在 tools/purge-targets.txt（带注释，说明每个 URL 为什么要清）。
+# 为什么用独立的 CF_PURGE_TOKEN 而不是复用 CLOUDFLARE_API_TOKEN：
+#   实测部署用的那个密钥没有 zone 权限（check 报错、purge 被跳过），而且它一旦被换成
+#   带 Cache Purge 的 token，Cloudflare Pages 的部署权限就没了。两个用途物理分开。
+#
+# 启用方式（两步，都不需要把 token 贴进任何对话）：
+#   1) 控制台建 token：Zone → Cache Purge → Purge，加 Zone → Zone → Read，范围限 dpdns.org
+#   2) 仓库 Settings → Secrets and variables → Actions → New repository secret
+#      名字填 CF_PURGE_TOKEN，值粘贴 token
+#   没配置该密钥时本工作流直接跳过，不会让部署变红。
 on:
   workflow_dispatch:
     inputs:
@@ -44,12 +50,27 @@ jobs:
         with:
           node-version-file: .node-version
 
-      # 先探权限：能打出 zone id 和规则条数，说明 token 至少能读 zone。
-      # 失败时把 Cloudflare 的原始错误写进 annotation——运行日志要仓库权限才能下载，
-      # annotation 走 check-runs API，未认证也能读，这样权限问题不必靠猜。
-      - name: Check token scope
+      # 密钥是否配置过，只能这样探：secrets 不能直接出现在 if 表达式里当布尔值用。
+      - name: Detect purge token
+        id: tok
         env:
-          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          PURGE_TOKEN: ${{ secrets.CF_PURGE_TOKEN }}
+        run: |
+          if [ -n "$PURGE_TOKEN" ]; then echo "present=true" >> "$GITHUB_OUTPUT"
+          else echo "present=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Skip notice
+        if: steps.tok.outputs.present != 'true'
+        run: |
+          echo "::notice title=Cache Purge skipped::未配置 CF_PURGE_TOKEN（需 Zone:Cache Purge + Zone:Zone:Read），本次跳过。"
+
+      # 探权限：能打出 zone id 和规则条数，说明 token 至少能读 zone。
+      # 失败时把 Cloudflare 原始错误写进 annotation——运行日志要仓库权限才能下载，
+      # annotation 走 check-runs API，未认证也能读，权限问题不必靠猜。
+      - name: Check token scope
+        if: steps.tok.outputs.present == 'true'
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_PURGE_TOKEN }}
         run: |
           set +e
           out=$(node tools/cf-cache.mjs check 2>&1)
@@ -64,8 +85,9 @@ jobs:
 
       # 脚本内部按 30 个/批切分。清单优先用输入参数，留空读仓库快照。
       - name: Purge
+        if: steps.tok.outputs.present == 'true'
         env:
-          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_API_TOKEN: ${{ secrets.CF_PURGE_TOKEN }}
           CF_PURGE_URLS: ${{ github.event.inputs.urls }}
         run: |
           if [ -z "$CF_PURGE_URLS" ]; then
