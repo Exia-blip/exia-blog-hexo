@@ -115,7 +115,7 @@ async function runDigest(env) {
 
 用 `last_sent` 存最后发出的文章链接，下次只取链接「更靠后」的。
 
-`atom.xml` 按发布时间倒序，所以「更靠后」= 在数组里出现在 `last_sent` 之前。第一次没有 `last_sent` 时，**只发最近一篇**，不要一口气把 56 篇全发出去——那是骚扰，不是通讯。
+`atom.xml` 按发布时间倒序，所以「更靠后」= 在数组里出现在 `last_sent` 之前。第一次没有 `last_sent` 时，**只发最近一篇**，不要一口气把 @@POST_COUNT@@ 篇全发出去——那是骚扰，不是通讯。
 
 补发策略：如果某次失败（Resend 返回 5xx），不要写 `last_sent`，下次 Cron 会重试。幂等靠 KV 的单键写入。
 

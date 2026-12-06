@@ -91,7 +91,7 @@ main_color: '#6b4a7a'
 
 | 项 | 版本 | 写在哪 |
 | --- | --- | --- |
-| Node | 22.23.4 | `.node-version` |
+| Node | 22.23.4（锁 22） | `.node-version`（内容 `22`），实机 22.23.4 |
 | npm | 10.9.9 | 随 Node |
 | Git | 2.55.0.windows.3 | 系统安装 |
 | Hexo | 8.1.2 | `package.json` |
