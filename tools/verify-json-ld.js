@@ -1,38 +1,46 @@
 /**
- * 发布前闸门：每篇文章都必须有两块合法 JSON-LD（BlogPosting + BreadcrumbList），
- * 且 image 与 og:image、mainEntityOfPage 与 canonical 一致。
+ * 发布前闸门：public/posts/ 下**每一篇**都必须恰好有两块合法 JSON-LD
+ * （BlogPosting + BreadcrumbList），且字段与 og/canonical 一致、引用的图片确实落盘。
  *
- * 结构化数据是构建期 helper 注入的，helper 里改错字段不会报错，只会静默输出
- * 搜索引擎读不到的数据。这里在 CI 里拦下来。
+ * 旧版只统计「有块的页面」，helper 漏掉一篇时 66/67 照样打印通过——那正是
+ * 本闸门要防的静默失败。改为遍历文章目录逐篇断言，少一篇就拒发。
+ *
+ * 非文章页按当前设计不输出 JSON-LD，也一并断言，避免误注入到列表页。
  */
 const fs = require('fs');
 const path = require('path');
 
 const PUB = path.resolve(__dirname, '..', 'public');
+const POSTS = path.join(PUB, 'posts');
 
-function walk(dir, out = []) {
-  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, e.name);
-    if (e.isDirectory()) walk(full, out);
-    else if (e.name.endsWith('.html')) out.push(full);
-  }
-  return out;
-}
-
-if (!fs.existsSync(PUB)) {
-  console.error('[verify-jsonld] public/ 不存在，先跑 hexo generate');
+if (!fs.existsSync(PUB) || !fs.existsSync(POSTS)) {
+  console.error('[verify-jsonld] public/ 或 public/posts/ 不存在，先跑 hexo generate');
   process.exit(1);
 }
 
 const fail = [];
-let posts = 0;
-for (const file of walk(PUB)) {
-  const html = fs.readFileSync(file, 'utf8');
-  const rel = path.relative(PUB, file).replace(/\\/g, '/');
-  const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
-  if (!blocks.length) continue;
 
-  posts++;
+function localPath(url) {
+  try {
+    return path.join(PUB, decodeURIComponent(new URL(url).pathname));
+  } catch {
+    return null;
+  }
+}
+
+function checkPage(file, rel, expectBlocks) {
+  const html = fs.readFileSync(file, 'utf8');
+  const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+  if (expectBlocks && blocks.length !== 2) {
+    fail.push(`${rel}: 有 ${blocks.length} 块 JSON-LD，应为 2 块（少注入一篇也会在这里拦下）`);
+    return;
+  }
+  if (!expectBlocks && blocks.length) {
+    fail.push(`${rel}: 非文章页不该有 JSON-LD（发现 ${blocks.length} 块）`);
+    return;
+  }
+  if (!blocks.length) return;
+
   let blog;
   let crumb;
   for (const b of blocks) {
@@ -53,8 +61,20 @@ for (const file of walk(PUB)) {
     if (!blog.headline || !blog.datePublished || !blog.dateModified || !blog.author || !blog.image || !blog.mainEntityOfPage) {
       fail.push(`${rel}: BlogPosting 字段缺失`);
     }
+    if (!blog.author || !/^https?:\/\/[^/]+\/about\/$/.test(blog.author.url || '')) {
+      fail.push(`${rel}: author.url 没指向 /about/`);
+    }
+    if (!blog.publisher || blog.publisher['@type'] !== 'Organization' || !blog.publisher.logo) {
+      fail.push(`${rel}: publisher 实体不完整`);
+    }
+    const images = Array.isArray(blog.image) ? blog.image : [blog.image];
+    if (images.length < 4) fail.push(`${rel}: image 不足 4 种比例`);
+    for (const u of images) {
+      const p = localPath(u);
+      if (!p || !fs.existsSync(p)) fail.push(`${rel}: image 文件不存在 ${u}`);
+    }
     const og = (html.match(/<meta property="og:image" content="([^"]*)"/) || [])[1];
-    if (og && og !== blog.image) fail.push(`${rel}: image 与 og:image 不一致`);
+    if (og && images[0] !== og) fail.push(`${rel}: image[0] 与 og:image 不一致`);
     const canonical = (html.match(/<link rel="canonical" href="([^"]*)"/) || [])[1];
     if (canonical && canonical !== blog.mainEntityOfPage) fail.push(`${rel}: mainEntityOfPage 与 canonical 不一致`);
   }
@@ -66,8 +86,30 @@ for (const file of walk(PUB)) {
   }
 }
 
-if (!posts) {
-  console.error('[verify-jsonld] 一篇文章都没有 JSON-LD，helper 没跑到');
+const posts = fs.readdirSync(POSTS, { withFileTypes: true }).filter((e) => e.isDirectory());
+for (const dir of posts) {
+  const file = path.join(POSTS, dir.name, 'index.html');
+  if (!fs.existsSync(file)) {
+    fail.push(`posts/${dir.name}/: 缺 index.html`);
+    continue;
+  }
+  checkPage(file, path.relative(PUB, file).replace(/\\/g, '/'), true);
+}
+
+(function walk(dir) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, e.name);
+    if (e.isDirectory()) {
+      if (full === POSTS) continue;
+      walk(full);
+    } else if (e.name.endsWith('.html')) {
+      checkPage(full, path.relative(PUB, full).replace(/\\/g, '/'), false);
+    }
+  }
+})(PUB);
+
+if (!posts.length) {
+  console.error('[verify-jsonld] public/posts/ 下没有文章目录，先跑 hexo generate');
   process.exit(1);
 }
 if (fail.length) {
@@ -75,4 +117,4 @@ if (fail.length) {
   for (const line of fail.slice(0, 10)) console.error('  ' + line);
   process.exit(1);
 }
-console.log(`[verify-jsonld] 通过：${posts} 篇文章各 2 块，字段与 og/canonical 一致`);
+console.log(`[verify-jsonld] 通过：${posts.length} 篇文章各 2 块，字段/图片/og/canonical 一致；非文章页 0 块`);

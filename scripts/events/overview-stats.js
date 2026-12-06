@@ -190,4 +190,8 @@ function inject() {
   );
 }
 
-hexo.on('exit', inject);
+// exit 监听器由 Hexo 按脚本加载顺序注册，实测这个顺序在新增文件后会变
+// （asset-version 与 image-assets 谁先跑不固定），靠文件名排序不可靠。
+// nextTick 排在同步监听器之后、hexo-cli 的 process.exit() 之前，
+// 保证统计永远发生在所有改写 HTML / 生成哈希文件之后。
+hexo.on('exit', () => process.nextTick(inject));
