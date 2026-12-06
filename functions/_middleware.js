@@ -5,6 +5,7 @@
  * 4) 兜住文本响应的压缩（no-transform 把 CF 的自动压缩一起禁掉了）
  * 5) 给改写过编码的响应重算 ETag，命中 If-None-Match 直接 304
  * 6) /tags/ /categories/ 大小写不敏感 301
+ * 7) 已删除的 /js/pug.js 回 410，绕过边缘里那份 immortal 旧副本
  *
  * 为什么用 Pages Functions 而不是 Bulk Redirects：
  *   Bulk Redirects 需要账号级 API token（Bulk URL Redirects: Edit + Filter Lists: Edit），
@@ -38,6 +39,27 @@ const CANONICAL_ORIGIN = 'https://exia.dpdns.org';
 //   2) 200 + max-age=0 会进边缘缓存，发版后用户还可能看到旧的 404 页。
 // 这里统一纠成 404 + no-store。
 const NOT_FOUND_PATHS = new Set(['/404', '/404.html']);
+
+// 追番页的分页模板改成构建期 pug.compileClient 预编译后，892KB 的客户端编译器
+// （source/js/pug.js）已经从产物里删掉了。但它在删之前被 /js/* 的 immutable 规则
+// 缓存到 zone 层，实测 Age 走到 26 万仍然在发 200 —— 一年内都不会自然过期。
+// 部署不会清掉这份副本，purge 又需要 Cache Purge 权限的 token。
+// 所以在这里按路径直接拦掉：无论边缘存没存，这个 URL 都不该再返回 200。
+// 410 而不是 404：文件是永久移除，不是临时找不到。
+// 只要中间件在边缘缓存之前执行，这一条就能取代「加 Cache Rule + 手动 purge」。
+const GONE_PATHS = new Set(['/js/pug.js', '/js/pug.min.js']);
+
+function gone() {
+  return new Response('410 Gone: this file was removed.\n', {
+    status: 410,
+    statusText: 'Gone',
+    headers: {
+      'Content-Type': 'text/plain; charset=utf-8',
+      // 不能让边缘把这条 410 也存起来：将来真要恢复这个路径时不好撤
+      'Cache-Control': 'no-store, no-transform',
+    },
+  });
+}
 
 // 改地址留下的旧路径 → 新路径。
 // abbrlink 固定哈希，合并文章时必然有一条要作废；分类改名同理（生活 → 站点）。
@@ -218,6 +240,8 @@ export async function onRequest(context) {
 
   // 新域名、预览部署、以及将来的其他 host 一律放行
   if (url.hostname !== LEGACY_HOST) {
+    if (GONE_PATHS.has(url.pathname)) return gone();
+
     const moved = movedTarget(url.pathname);
     if (moved) return Response.redirect(CANONICAL_ORIGIN + moved, 301);
 
