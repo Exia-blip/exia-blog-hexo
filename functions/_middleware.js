@@ -3,6 +3,8 @@
  * 2) 给所有 HTML 响应补 no-transform
  * 3) 把 /404、/404.html 的 200 纠正成真 404（no-store）
  * 4) 兜住文本响应的压缩（no-transform 把 CF 的自动压缩一起禁掉了）
+ * 5) 给改写过编码的响应重算 ETag，命中 If-None-Match 直接 304
+ * 6) /tags/ /categories/ 大小写不敏感 301
  *
  * 为什么用 Pages Functions 而不是 Bulk Redirects：
  *   Bulk Redirects 需要账号级 API token（Bulk URL Redirects: Edit + Filter Lists: Edit），
@@ -65,8 +67,63 @@ function movedTarget(pathname) {
   return MOVED_PATHS[p] || null;
 }
 
+// 三个标签首字母大写，站内链接没问题，但外站转载 / IM 识别链接经常小写化 → 404。
+// key 一律小写，输入大小写混杂也能命中；值是 Hexo 真实生成的路径。
+// 新增大写标签时在这里补一行即可。
+const TAXONOMY_CANONICAL = new Map([
+  ['/tags/cloudflare', '/tags/Cloudflare/'],
+  ['/tags/hexo', '/tags/Hexo/'],
+  ['/tags/waline', '/tags/Waline/'],
+]);
+
+function canonicalTaxonomy(pathname) {
+  let p = pathname;
+  try {
+    p = decodeURIComponent(pathname);
+  } catch {
+    /* 畸形编码按原样 */
+  }
+  if (p.length > 1 && p.endsWith('/')) p = p.slice(0, -1);
+  return TAXONOMY_CANONICAL.get(p.toLowerCase()) || null;
+}
+
 const COMPRESSIBLE = /^(?:text\/|application\/(?:json|javascript|xml|xhtml\+xml))/i;
 const GZIP_MAGIC = [0x1f, 0x8b];
+
+// 传给客户端的响应体我们已经重压过，源站 ETag 不再代表实际字节，所以自己算。
+// 只取 SHA-256 前 12 字节，够冲突检测且头短。
+async function strongETag(bytes) {
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  const hex = [...new Uint8Array(digest).slice(0, 12)]
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+  return `"${hex}"`;
+}
+
+// 304 不能带 body，也不能带 Content-Encoding / Content-Length。
+// 保留 Cache-Control / ETag / Vary 让浏览器和 CF 边缘正确更新缓存条目。
+const REVALIDATE_HEADERS = [
+  'cache-control', 'etag', 'vary', 'content-type',
+  'strict-transport-security', 'x-content-type-options', 'x-frame-options',
+  'referrer-policy', 'permissions-policy', 'content-security-policy',
+];
+
+function notModified(res, etag) {
+  const h = new Headers();
+  for (const name of REVALIDATE_HEADERS) {
+    const v = res.headers.get(name);
+    if (v) h.set(name, v);
+  }
+  h.set('ETag', etag);
+  return new Response(null, { status: 304, statusText: 'Not Modified', headers: h });
+}
+
+function etagMatches(request, etag) {
+  const raw = request.headers.get('if-none-match');
+  if (!raw) return false;
+  if (raw.trim() === '*') return true;
+  return raw.split(',').some((v) => v.trim() === etag || v.trim() === `W/${etag}`);
+}
 
 async function pipeThroughBytes(bytes, stream) {
   const body = new Response(bytes).body.pipeThrough(stream);
@@ -97,12 +154,19 @@ async function shapeEncoding(request, res) {
 
   // 太小就别压，gzip 头比省下的字节还大
   if (bytes.length < 512) {
+    const etag = await strongETag(bytes);
+    headers.set('ETag', etag);
+    if (etagMatches(request, etag)) return notModified(res, etag);
     return new Response(bytes, { status: res.status, statusText: res.statusText, headers });
   }
 
   const isGzip = bytes.length > 2 && bytes[0] === GZIP_MAGIC[0] && bytes[1] === GZIP_MAGIC[1];
   const body = isGzip ? bytes : await pipeThroughBytes(bytes, new CompressionStream('gzip'));
   headers.set('Content-Encoding', 'gzip');
+
+  const etag = await strongETag(body);
+  headers.set('ETag', etag);
+  if (etagMatches(request, etag)) return notModified(res, etag);
 
   // encodeBody: 'manual'（Workers 专有）告诉 runtime「body 已经是编码后的字节，别再压一遍」。
   // 不加这个，runtime 会照着 Content-Encoding 再编码一次，客户端解一层出来还是乱码。
@@ -157,12 +221,18 @@ export async function onRequest(context) {
     const moved = movedTarget(url.pathname);
     if (moved) return Response.redirect(CANONICAL_ORIGIN + moved, 301);
 
+    const taxonomy = canonicalTaxonomy(url.pathname);
+    if (taxonomy && taxonomy !== url.pathname) {
+      return Response.redirect(CANONICAL_ORIGIN + taxonomy + url.search, 301);
+    }
+
     let res = await fetchStatic(context);
     res = NOT_FOUND_PATHS.has(url.pathname) ? as404(res) : noTransform(res);
     return shapeEncoding(context.request, res);
   }
 
-  const target = CANONICAL_ORIGIN + url.pathname + url.search;
+  const path = canonicalTaxonomy(url.pathname) || url.pathname;
+  const target = CANONICAL_ORIGIN + path + url.search;
 
   // GET/HEAD 用 301（可缓存、传权重）；其他方法用 308，避免浏览器把 POST 降级成 GET
   const method = context.request.method;

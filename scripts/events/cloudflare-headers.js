@@ -58,19 +58,25 @@ const SECURITY_HEADERS = `/*
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.cbd.int https://busuanzi.ibruce.info https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://cdn.cbd.int; img-src 'self' data: blob: https:; font-src 'self' data: https://cdn.cbd.int; media-src 'self' blob: https:; connect-src 'self' https://exia-waline.vercel.app https://busuanzi.ibruce.info https://api.injahow.cn https://img2color-go.vercel.app https://unpkg.com https://cdn.cbd.int; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
 `;
 
-// HTML 页面：边缘缓存 60 秒。
+// HTML 页面：浏览器不缓存、边缘缓存 60 秒。
+// 实测旧值 `no-cache, no-transform, s-maxage=60` 的边缘命中率是 0：
+// no-cache 的优先级高于 s-maxage，共享缓存每次使用前都必须回源校验；
+// 而 middleware 又剥掉了 ETag/Last-Modified，校验永远换不回 304，
+// 于是每次浏览都在跑 Function + 读 122KB + gzip 一遍。
+// 改成 max-age=0 后浏览器侧仍不缓存，边缘才是真的存 60 秒。
+//
 // 注意：Pages 部署并不会清掉 zone 层的这份缓存（实测 Age 走到 288 还在发旧页面），
 // 所以这里的秒数就是「发版后最多多久用户还能看到旧页面」。
 // 不要加 stale-while-revalidate，那会把过期后继续返回旧页的窗口拉长到小时级。
 //
-// 用 no-cache 而不是 max-age=0：CF 的 Browser Cache TTL 会把 max-age 无条件改写成
-// 14400，于是回访用户 4 小时内都拿浏览器缓存的旧 HTML。no-cache 是更硬的语义，
-// 不会被 max-age 改写掩盖掉，浏览器每次导航仍会回源校验，边缘那 60 秒照样生效。
+// CF 的 Browser Cache TTL 可能把 max-age=0 改写成 14400；
+// middleware 现在会自己算 ETag 并处理 If-None-Match，校验回源只传 200 字节级响应，
+// 不再整页重新生成。
 //
 // no-transform：CF 会往 HTML 里注入 static.cloudflareinsights.com/beacon.min.js
 // （type=module，国内会挂起 → DOMContentLoaded 永不触发）。实测这个注入受 no-transform 影响，
 // 加上之后 CF 不再改写响应体。
-const HTML_CACHE = 'no-cache, no-transform, s-maxage=60';
+const HTML_CACHE = 'public, max-age=0, no-transform, s-maxage=60';
 
 // 无论产物结构如何都必须覆盖的路径
 const ALWAYS_HTML = ['/', '/posts/*', '/page/*'];
