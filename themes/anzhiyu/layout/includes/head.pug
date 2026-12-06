@@ -42,6 +42,9 @@ meta(name="apple-mobile-web-app-status-bar-style", content=themeColor)
 //- Open_Graph
 include ./head/Open_Graph.pug
 
+//- 结构化数据：文章页输出 BlogPosting + BreadcrumbList，构建期生成，零运行时开销
+!=jsonLd(is_post())
+
 !=favicon_tag(theme.favicon || config.favicon)
 link(rel="canonical" href=urlNoIndex())
 
