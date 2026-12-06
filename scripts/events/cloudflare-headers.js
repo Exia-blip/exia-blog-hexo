@@ -27,8 +27,11 @@ const ASSET_RULES = `# 注意：多个规则命中同一路径时 CF 会「追�
 /js/*
   Cache-Control: public, max-age=31536000, immutable
 
+# 图片可以和 CSS/JS 一样一年 immutable：webp-swap.js 的 imageVersion() 给所有
+# /img/ 引用挂了 ?v=<内容哈希>（含 onerror 兜底），内容一改 URL 就变。
+# 注意 og:image 仍是裸 jpg（社交平台不收 webp），它的换新依赖换文件名。
 /img/*
-  Cache-Control: public, max-age=604800
+  Cache-Control: public, max-age=31536000, immutable
 
 /anzhiyu/*
   Cache-Control: public, max-age=604800

@@ -13,9 +13,10 @@
  *   挂在 exit 而不是 after_generate：后者触发时路由文件还在异步落盘，改完会被覆盖
  *   （同 asset-version.js 的理由，见那篇《内容哈希四件套》）。
  *
- * 与 asset-version.js 的关系：
- *   两者都挂在 exit、都是同步 FS 操作，注册顺序按文件名排，串行执行不会互相覆盖。
- *   本脚本只替换 token，不碰 CSS/JS 引用；体积与文件数的统计也不受 ?v= 影响。
+ * 与其他 exit 钩子的关系：
+ *   注册顺序按文件名排：asset-version → cloudflare-headers → image-assets → 本脚本。
+ *   本脚本必须最后跑：asset-version / image-assets 会给 HTML 里的 CSS/JS/图片引用
+ *   挂 ?v=<哈希>，改变文件体积；先统计再挂哈希，注入的「N 文件 / X MB」就会和产物不符。
  *
  * 配套闸门：tools/verify-overview-stats.js 在 CI 里断言没有残留 token。
  */

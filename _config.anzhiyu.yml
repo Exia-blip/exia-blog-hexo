@@ -184,8 +184,8 @@ cover:
 
 # Replace Broken Images (替换无法显示的图片)
 error_img:
-  flink: /img/cover-1.jpg
-  post_page: /img/cover-2.jpg
+  flink: /img/cover-1.webp
+  post_page: /img/cover-2.webp
 
 # A simple 404 page
 error_404:
