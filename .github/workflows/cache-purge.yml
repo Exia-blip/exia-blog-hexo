@@ -1,0 +1,63 @@
+name: Cache Purge
+
+# 部署完成后，把 zone 层里「固定 URL + 长期缓存」的旧副本清掉。
+#
+# 为什么需要：
+#   _headers 给 /css /js /img 设了长期缓存。带 ?v=<hash> 的 URL 会随内容变化自动换键，
+#   但**裸路径**是固定 URL——文件改了、或者文件被删了，边缘那份还会按 immutable 发旧字节，
+#   实测 Age 走到 267000s 仍在返 200（/js/pug.js 就是这种：源站已 410，边缘仍 200）。
+#
+# 为什么挂在 deploy 之后而不是塞进 deploy：
+#   1) 必须先有新产物再清，否则 purge 会把「部署前的旧内容」重新拉进缓存，反而锁死一年；
+#   2) 它顺带是 CLOUDFLARE_API_TOKEN 的权限探针——若密钥只有 Pages 权限，
+#      第一步 check 就会明确报 10000/9109，不用另建 token 去试。
+#
+# 清单在 tools/purge-targets.txt（带注释，说明每个 URL 为什么要清）。
+on:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: '要清的 URL（每行一个）。留空则用 tools/purge-targets.txt'
+        required: false
+        default: ''
+  workflow_run:
+    workflows: ['Deploy to Cloudflare Pages']
+    types: [completed]
+
+concurrency:
+  group: cache-purge
+  cancel-in-progress: false
+
+jobs:
+  purge:
+    # 手动触发随意跑；自动触发只在部署成功后跑
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+
+      # 先探权限：能打出 zone id 和规则条数，说明 token 至少能读 zone。
+      - name: Check token scope
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: node tools/cf-cache.mjs check
+
+      # 脚本内部按 30 个/批切分。清单优先用输入参数，留空读仓库快照。
+      - name: Purge
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_PURGE_URLS: ${{ github.event.inputs.urls }}
+        run: |
+          if [ -z "$CF_PURGE_URLS" ]; then
+            export CF_DEFAULT_URLS="$(cat tools/purge-targets.txt)"
+            echo "清单来源：tools/purge-targets.txt"
+          fi
+          node tools/cf-cache.mjs purge

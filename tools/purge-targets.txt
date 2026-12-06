@@ -1,0 +1,46 @@
+# 需要显式 purge 的边缘缓存 URL（zone: dpdns.org）
+#
+# 为什么需要这个文件：_headers 给 /css /js /img 设了长期缓存，带 ?v=<hash> 的 URL 会
+# 随内容变化自动换键，但**裸路径**是固定 URL，内容改了边缘还按 immutable 发旧字节，
+# 直到显式 purge。文件被删掉的情况更糟（旧副本继续返 200）。
+#
+# 由 tools/edge-drift.mjs 审计得出（185 个长期缓存资源里 28 个漂移，Age 约 3 天）。
+# 改这个文件会触发 .github/workflows/cache-purge.yml，自动执行 purge。
+#
+# 注意：这是 2026-12-07 的快照。以后用 `node tools/edge-drift.mjs --json` 重新生成。
+
+# --- 已删除文件：中间件回 410，但边缘旧副本仍在返 200 ---
+https://exia.dpdns.org/js/pug.js
+https://exia.dpdns.org/js/pug.min.js
+
+# --- 裸路径旧副本：CSS/JS（当前构建与边缘差 128KB 的 index.css 在内） ---
+https://exia.dpdns.org/css/index.css
+https://exia.dpdns.org/css/custom.css
+https://exia.dpdns.org/css/APlayer.min.css
+https://exia.dpdns.org/css/third-party/swiper.min.css
+https://exia.dpdns.org/js/main.js
+https://exia.dpdns.org/js/utils.js
+https://exia.dpdns.org/js/search/local-search.js
+https://exia.dpdns.org/js/friends/index.js
+
+# --- 裸路径旧副本：SVG（差 10~17 字节，7 天 TTL，自然过期前顺手清掉） ---
+https://exia.dpdns.org/img/algolia.svg
+https://exia.dpdns.org/img/bangumi-cover.svg
+https://exia.dpdns.org/img/equipment/audio-realtek.svg
+https://exia.dpdns.org/img/equipment/board-x470.svg
+https://exia.dpdns.org/img/equipment/cpu-14700k.svg
+https://exia.dpdns.org/img/equipment/cpu-2700x.svg
+https://exia.dpdns.org/img/equipment/display-g27m2.svg
+https://exia.dpdns.org/img/equipment/display-rtk2560.svg
+https://exia.dpdns.org/img/equipment/gpu-2080ti.svg
+https://exia.dpdns.org/img/equipment/gpu-970.svg
+https://exia.dpdns.org/img/equipment/hdd-seagate.svg
+https://exia.dpdns.org/img/equipment/nic-2p5g.svg
+https://exia.dpdns.org/img/equipment/nic-gigabit.svg
+https://exia.dpdns.org/img/equipment/nic-usb.svg
+https://exia.dpdns.org/img/equipment/ram-ddr4.svg
+https://exia.dpdns.org/img/equipment/ram-ddr5-6800.svg
+https://exia.dpdns.org/img/equipment/ssd-intel.svg
+https://exia.dpdns.org/img/equipment/ssd-kioxia.svg
+https://exia.dpdns.org/img/equipment/ssd-samsung.svg
+https://exia.dpdns.org/img/equipment/ssd-ztszq.svg

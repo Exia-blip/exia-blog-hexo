@@ -94,12 +94,29 @@ async function check() {
   }
 }
 
-async function purge(urls) {
-  if (!urls.length) throw new Error('用法: purge <url> [url...]');
+const PURGE_BATCH = 30; // purge_cache 单次 URL 上限
+
+async function purge(args) {
+  // 三个来源，按优先级：命令行参数 → CF_PURGE_URLS → CF_DEFAULT_URLS
+  // CI 里没有命令行参数，靠环境变量传清单（workflow_dispatch 的 urls 输入）。
+  let urls = args.map((a) => a.trim()).filter(Boolean);
+  if (!urls.length) {
+    const raw = process.env.CF_PURGE_URLS || process.env.CF_DEFAULT_URLS || '';
+    // 清单文件里允许 # 注释行，便于标注每个 URL 为什么要清
+    urls = raw
+      .split(/\r?\n/)
+      .map((l) => l.replace(/#.*$/, '').trim())
+      .filter((l) => /^https?:\/\//.test(l));
+  }
+  if (!urls.length) throw new Error('没有任何 URL：传参、CF_PURGE_URLS 或 CF_DEFAULT_URLS 均可');
+
   const zid = await zoneId();
-  const r = await call('POST', `${API}/zones/${zid}/purge_cache`, { files: urls });
-  console.log('purge 成功，id:', r.id);
-  for (const u of urls) console.log('  purged', u);
+  for (let s = 0; s < urls.length; s += PURGE_BATCH) {
+    const batch = urls.slice(s, s + PURGE_BATCH);
+    const r = await call('POST', `${API}/zones/${zid}/purge_cache`, { files: batch });
+    console.log(`purge 第 ${s / PURGE_BATCH + 1} 批 ${batch.length} 个，id: ${r.id}`);
+    for (const u of batch) console.log('  purged', u);
+  }
 }
 
 const EXPR = '(http.request.uri.path eq "/js/pug.js") or (http.request.uri.path eq "/js/pug.min.js")';
