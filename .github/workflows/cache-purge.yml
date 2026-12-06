@@ -45,10 +45,22 @@ jobs:
           node-version-file: .node-version
 
       # 先探权限：能打出 zone id 和规则条数，说明 token 至少能读 zone。
+      # 失败时把 Cloudflare 的原始错误写进 annotation——运行日志要仓库权限才能下载，
+      # annotation 走 check-runs API，未认证也能读，这样权限问题不必靠猜。
       - name: Check token scope
         env:
           CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: node tools/cf-cache.mjs check
+        run: |
+          set +e
+          out=$(node tools/cf-cache.mjs check 2>&1)
+          rc=$?
+          printf '%s\n' "$out"
+          if [ "$rc" -ne 0 ]; then
+            msg=$(printf '%s' "$out" | tr '\n' ' ' | sed 's/%/%25/g' | cut -c1-800)
+            echo "::error title=CF token scope failed (rc=$rc)::${msg}"
+            exit "$rc"
+          fi
+          echo "::notice title=CF token scope::ok"
 
       # 脚本内部按 30 个/批切分。清单优先用输入参数，留空读仓库快照。
       - name: Purge
