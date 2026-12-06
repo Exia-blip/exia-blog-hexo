@@ -36,8 +36,15 @@ const ASSET_RULES = `# 注意：多个规则命中同一路径时 CF 会「追�
 /vendor/*
   Cache-Control: public, max-age=31536000, immutable
 
+# manifest 属于「改一次管很久」的元数据：旧值 86400 让线上旧版再发 23 小时，
+# 期间安装 PWA 的用户拿到旧图标。base 路径降到 1 小时兜底；
+# 页面实际引用的是 asset-version 生成的 manifest.<hash>.json，内容哈希进文件名，
+# 可以一年 immutable，改图标立刻换 URL。
 /manifest.json
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=3600
+
+/manifest.*.json
+  Cache-Control: public, max-age=31536000, immutable
 `;
 
 // 与路径无关的全站安全头。CF 对**同名**头是追加，对不同名头就是并列，

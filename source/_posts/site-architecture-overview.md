@@ -132,6 +132,7 @@ CF 边缘节点
 | 内容哈希 | [a3d7f2e1](/posts/a3d7f2e1/) | 四件套缺一不可，改写必须挂 `exit` |
 | CSS 体积 | [f82c4d19](/posts/f82c4d19/) | 613KB→485KB，`css_prefix` 是死开关 |
 | SW 预缓存 | [8e2d4b7a](/posts/8e2d4b7a/) · [3a9e6f27](/posts/3a9e6f27/) | 预缓存清单会把没人要的资源一起拉 |
+| 构建规模 | [58bd1ad9](/posts/58bd1ad9/) | 实测每篇只贵 27ms，三分之二花在写盘 |
 | Pug 缓存 | [9d3ac604](/posts/9d3ac604/) | partial 缓存跨页面串了上下文 |
 | OG 模板 | [0a6c9f2d](/posts/0a6c9f2d/) | 升级会覆盖，非文章页也带 `article:tag` |
 | 主题升级 | [c3d81e6f](/posts/c3d81e6f/) | 1.7.1 的 26 个文件零视觉改动 |

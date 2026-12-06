@@ -1,33 +1,60 @@
 /**
  * 追番页（hexo-bilibili-bangumi）的两处修补：
  *
- * 1) 分页依赖客户端 pug 编译模板，插件把 https://pugjs.org/js/pug.js 硬编码在
- *    模板里。国内访问 pugjs.org 时常超时，一旦加载失败，分页脚本里的 waitForPug
- *    会无限轮询，页面永远停在前 10 条。这里把外链换成本地 /js/pug.js
- *    （source/js/pug.js，913KB，边缘节点自动 gzip/brotli 压到 150KB 左右）。
+ * 1) 插件把整只 pug 编译器（/js/pug.js，892 KB）同步塞进 <head>，只为在浏览器里
+ *    编译一张 1.9 KB 的卡片模板——等于「下载编译器再渲染一个静态页」。
+ *    这里在构建期用 pug.compileClient 预编译同一份模板，产物约 6.5 KB 内联脚本；
+ *    waitForPug 从等 require('pug') 改为等预编译结果，分页行为不变。
+ *    页面不再引用 pug.js，source/js/pug.js 也随之删除。
  *
  * 2) 封面兜底。B 站图床偶发返回非图片内容，Chrome 会以 ERR_BLOCKED_BY_ORB
  *    拦掉，表现为那一格空白。主题的 post_lazyload 过滤器会给所有 <img> 统一塞
  *    onerror="/img/cover-2.jpg"，但那是文章封面图，比例和语义都不对；而分页后
- *    由客户端 pug 渲染的卡片根本没有 onerror。
+ *    由客户端渲染的卡片根本没有 onerror。
  *    所以在 <head> 里挂一个捕获阶段的 error 监听：无论图片是服务端输出还是
  *    后来动态插入，只要在 .bangumi-picture 里加载失败，就换成占位图。
  *    必须放 head，否则首屏图片的错误事件在脚本执行前就已经过去了。
  */
+const pug = require('pug');
+
 const FALLBACK = '/img/bangumi-cover.svg';
+const TPL_RE = /pugTemplate = `([\s\S]*?)`;/;
+const PUG_TAG_RE = /<script[^>]+src="(?:https:\/\/pugjs\.org\/js\/pug\.js|\/js\/pug\.js)[^"]*"[^>]*><\/script>/g;
 
 hexo.extend.filter.register('after_render:html', function (str) {
   if (!str || !str.includes('bangumi-picture')) return str;
 
   const root = (this.config.root || '/').replace(/\/?$/, '/');
   const fb = root.replace(/\/$/, '') + FALLBACK;
+  const tpl = str.match(TPL_RE);
+  let boot = '';
 
-  if (str.includes('pugjs.org/js/pug.js')) {
-    str = str.replace(/https:\/\/pugjs\.org\/js\/pug\.js/g, `${root}js/pug.js`);
+  if (tpl && !str.includes('data-bgm-pug')) {
+    const compiled = pug
+      .compileClient(tpl[1], { compileDebug: false, filename: 'bangumi-card.pug' })
+      // 避免模板里出现 </script> 时提前闭合内联脚本
+      .replace(/<\/script/gi, '<\\/script');
+    boot =
+      '<script data-bgm-pug>(function(){\n' + compiled +
+      '\nwindow.__BGM_PUG_COMPILED__={' +
+      'compile:function(){return template;},' +
+      'render:function(_,locals){return template(locals);}' +
+      '};})();</script>';
+
+    str = str.replace(PUG_TAG_RE, '');
+    str = str.replace(
+      /typeof require !== 'undefined' && require\('pug'\)/g,
+      '!!window.__BGM_PUG_COMPILED__'
+    );
+    str = str.replace(
+      /window\.hexoBilibiliBangumiOptions\.pug = require\('pug'\)/g,
+      'window.hexoBilibiliBangumiOptions.pug = window.__BGM_PUG_COMPILED__'
+    );
   }
 
+  let fallback = '';
   if (!str.includes('data-bgm-fallback') && str.includes('</head>')) {
-    const script =
+    fallback =
       '<script data-bgm-fallback>' +
       '(function(){var FB=' + JSON.stringify(fb) + ';' +
       'document.addEventListener("error",function(e){' +
@@ -43,7 +70,11 @@ hexo.extend.filter.register('after_render:html', function (str) {
       't.src=FB;' +
       '},true);})();' +
       '</script>';
-    str = str.replace('</head>', script + '</head>');
+  }
+
+  const scripts = boot + fallback;
+  if (scripts && str.includes('</head>')) {
+    str = str.replace('</head>', scripts + '</head>');
   }
 
   return str;

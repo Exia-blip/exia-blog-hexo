@@ -6,7 +6,10 @@
 - else pageTitle = page.title || config.title || ''
 
 - var isSubtitle = config.subtitle ? ' - ' + config.subtitle : ''
-- var tabTitle = is_home() || !pageTitle ? config.title + isSubtitle : pageTitle + ' | ' + config.title
+//- 分页页原本和第一页共用同一个 <title>，搜索结果里完全无法区分。
+//- 只给第 2 页起加标记，第一页保持原样，不影响首页/栏目页的既有权重。
+- var pagingSuffix = (page.total > 1 && page.current > 1) ? ' · 第 ' + page.current + ' / ' + page.total + ' 页' : ''
+- var tabTitle = (is_home() || !pageTitle ? config.title + isSubtitle : pageTitle + ' | ' + config.title) + pagingSuffix
 
 - var pageKeywords
 - if (page.keywords) pageKeywords = Array.isArray(page.keywords) ? (page.keywords).join(',') :  ([]).join(',') || page.keywords

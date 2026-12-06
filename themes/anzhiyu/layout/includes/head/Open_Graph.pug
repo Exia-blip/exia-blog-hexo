@@ -6,7 +6,7 @@ if theme.Open_Graph_meta
   - let metaImage = full_url_for(page.cover || defaultCard)
 
   meta(property="og:type", content=contentType)
-  meta(property="og:title", content=pageTitle)
+  meta(property="og:title", content=pageTitle + pagingSuffix)
   //- 与 canonical 用同一个值。原来写的是 `url`，在首页展开成 .../index.html，
   //- 而 canonical 是 .../，两处不一致，社交平台抓的是带 index.html 的那个。
   meta(property="og:url", content=urlNoIndex())

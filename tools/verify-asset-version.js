@@ -30,6 +30,7 @@ if (!fs.existsSync(PUB)) {
 
 const bad = [];
 let checked = 0;
+let bareManifest = 0;
 for (const file of walk(PUB)) {
   if (!file.endsWith('.html')) continue;
   const html = fs.readFileSync(file, 'utf8');
@@ -37,13 +38,26 @@ for (const file of walk(PUB)) {
     checked++;
     bad.push(`${path.relative(PUB, file)} -> ${m[1]}`);
   }
+  if (/href="\/manifest\.json"/.test(html)) {
+    bareManifest++;
+    bad.push(`${path.relative(PUB, file)} -> /manifest.json（未换内容哈希文件名）`);
+  }
 }
 
-if (checked === 0) {
-  console.log('[verify] 没有发现裸的 CSS/JS 引用，通过');
+// manifest 哈希版必须真的生成，否则页面引用 404
+if (fs.existsSync(path.join(PUB, 'manifest.json')) &&
+    !fs.readdirSync(PUB).some(f => /^manifest\.[0-9a-f]{10}\.json$/.test(f))) {
+  bad.push('缺少 manifest.<hash>.json 产物');
+}
+
+if (checked === 0 && bareManifest === 0 && bad.length === 0) {
+  console.log('[verify] 没有裸的 CSS/JS 或 manifest 引用，通过');
   process.exit(0);
 }
 
-console.error(`[verify] 发现 ${checked} 处不带 ?v= 的引用，拒绝发布：`);
-for (const line of [...new Set(bad)].slice(0, 10)) console.error('  ' + line);
-process.exit(1);
+if (bad.length) {
+  console.error(`[verify] 发现 ${bad.length} 处未版本化引用，拒绝发布：`);
+  for (const line of [...new Set(bad)].slice(0, 10)) console.error('  ' + line);
+  process.exit(1);
+}
+console.log('[verify] 通过');

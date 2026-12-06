@@ -12,6 +12,21 @@ const crypto = require("crypto");
 
 hexo.extend.helper.register('page_description', function () {
   const { config, page } = this
+
+  // 列表页（首页分页 / 归档 / 标签 / 分类）带 paginator 字段但没有 description，
+  // 主题原本回落到 config.description → 几十个页面在搜索结果里是同一句。
+  if (page.current && page.total) {
+    let scope
+    if (page.tag) scope = `标签「${page.tag}」`
+    else if (page.category) scope = `分类「${page.category}」`
+    else if (page.month) scope = `${page.year} 年 ${page.month} 月归档`
+    else if (page.year) scope = `${page.year} 年归档`
+    else if (this.is_home && this.is_home()) scope = '首页'
+    else scope = '文章列表'
+    const where = page.total > 1 ? `第 ${page.current} 页，共 ${page.total} 页` : '全部文章'
+    return `${config.title} · ${scope}${where}：技术笔记、折腾记录和踩坑复盘。`
+  }
+
   let description = page.description || page.content || page.title || config.description
 
   if (description) {
@@ -20,6 +35,8 @@ hexo.extend.helper.register('page_description', function () {
     // hexo-util 的 escapeHTML 额外把 / 转成 &#x2F;、= 转成 &#x3D;，
     // 经过 Pug 二次转义就变成 &amp;#x2F;，浏览器里显示成字面实体
     // （-moz-/-ms-/-o-、/posts/xxx/、text/html 这类技术写法全被破坏）。
+    // 追番页把整段主题 CSS 内联进 content，不清掉会被 stripHTML 当成正文描述。
+    description = String(description).replace(/<(style|script)[\s\S]*?<\/\1>/gi, ' ')
     description = stripHTML(description).substring(0, 150)
       .trim()
       .replace(/\n/g, ' ')

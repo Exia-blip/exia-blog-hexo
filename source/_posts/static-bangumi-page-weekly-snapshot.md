@@ -1,8 +1,8 @@
 ---
 title: 静态站的追番页：每周抓一次，页面 0 请求
 cover: /img/cover-4.jpg
-description: "导航里有「追番」，421 部番剧全是静态快照。B 站接口有风控、图床偶发返回非图片、分页模板还依赖 pugjs.org——一次把三个坑填平，页面加载时不再向外站发任何一个请求。"
-keywords: hexo-bilibili-bangumi, 追番页, B站接口, 静态快照, pug.js 本地化, ORB, cron
+description: "导航里有「追番」，421 部番剧全是静态快照。B 站接口有风控、图床偶发返回非图片、分页模板还把整只 pug 编译器搬到了浏览器——一次把三个坑填平，页面加载时不再向外站发任何一个请求。"
+keywords: hexo-bilibili-bangumi, 追番页, B站接口, 静态快照, pug 预编译, ORB, cron
 categories:
   - 站点
 tags:
@@ -94,7 +94,7 @@ jobs:
 - **`GITHUB_TOKEN` 触发的 push 不会连带触发其他 workflow**，所以最后要显式 `gh workflow run deploy.yml` 调一次部署；
 - **`workflow_dispatch` 和「改文件自身也跑」**是留的手动验证入口——接口链路坏了不用等下周。
 
-## 四、坑 1：分页模板依赖 pugjs.org，国内会卡死
+## 四、坑 1：分页模板把编译器搬到了浏览器
 
 插件的分页依赖客户端 pug 编译模板，模板里硬编码了：
 
@@ -104,16 +104,23 @@ https://pugjs.org/js/pug.js
 
 国内访问 pugjs.org 经常超时。一旦加载失败，分页脚本里的 `waitForPug` 会**无限轮询**——页面永远停在前 10 条，后面 411 部加载不出来，控制台还没报错。
 
-我写了个 `after_render:html` 过滤器把它换成本地文件：
+第一版解法是把外链换成本地 `source/js/pug.js`——不卡死了，但代价是每个打开追番页的人都要在 `<head>` 里同步下载 **892 KB 的编译器**，只为渲染一张 1.9 KB 的卡片模板。这是全站最像「下载编译器再渲染一个静态页」的地方。
+
+最终版在构建期把同一份模板预编译掉：
 
 ```js
 // scripts/filters/bangumi-pug-local.js
-if (str.includes('pugjs.org/js/pug.js')) {
-  str = str.replace(/https:\/\/pugjs\.org\/js\/pug\.js/g, `${root}js/pug.js`);
-}
+const compiled = pug.compileClient(tpl[1], {
+  compileDebug: false,
+  filename: 'bangumi-card.pug'
+});
+boot = '<script data-bgm-pug>' + compiled + '</script>';
+str = str.replace(PUG_TAG_RE, '');                       // 移除 892 KB 的 <script src>
+str = str.replace(/typeof require !== 'undefined' && require\('pug'\)/g,
+                  '!!window.__BGM_PUG_COMPILED__');      // waitForPug 改等预编译结果
 ```
 
-本地的 `source/js/pug.js` 是 913KB，走 CF 边缘的 gzip/brotli 压到 150KB 左右。**没有 `?v=` 版本参数**，所以它走的是 `_headers` 里 JS 的一年 immutable——文件名不变，升级插件时要手动改路径或清缓存。
+预编译产物约 6.5 KB，内联进 HTML；`source/js/pug.js` 已从仓库删除。分页行为不变：点击标签、翻到第 2 页之后仍然能渲染完整卡片，只是浏览器不再需要认识 pug。
 
 ## 五、坑 2：图床偶发返回非图片，Chrome 直接拦掉
 

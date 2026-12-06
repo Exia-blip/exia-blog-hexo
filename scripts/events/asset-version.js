@@ -24,6 +24,9 @@ const ASSET_DIRS = ['css', 'js', 'anzhiyu'];
 const ASSET_EXT = /\.(css|js)$/;
 // 只匹配本地绝对路径的样式/脚本引用，跳过外链、协议相对地址和已带 query 的
 const REF_RE = /(href|src)="(\/(?:css|js|anzhiyu)\/[^"?#]+\.(?:css|js))"/g;
+// PWA manifest 同理：/manifest.json 本身只给 1 小时缓存兜底，页面实际引用内容哈希版。
+// 图标一改，manifest 内容变 → 文件名变 → 立刻生效，不用等旧副本过期。
+const MANIFEST_RE = /href="\/manifest\.json"/g;
 
 function walk(dir, out = []) {
   let entries = [];
@@ -61,25 +64,40 @@ function applyVersion() {
     return;
   }
 
+  const manifestFile = path.join(pub, 'manifest.json');
+  let manifestHref = null;
+  if (fs.existsSync(manifestFile)) {
+    const hash = hashFile(manifestFile);
+    manifestHref = `/manifest.${hash}.json`;
+    fs.copyFileSync(manifestFile, path.join(pub, `manifest.${hash}.json`));
+  }
+
   // 2. 改写所有 HTML 里的引用
   let pages = 0;
   let refs = 0;
+  let manifestRefs = 0;
   for (const file of walk(pub)) {
     if (!file.endsWith('.html')) continue;
     const html = fs.readFileSync(file, 'utf8');
-    const out = html.replace(REF_RE, (whole, attr, url) => {
+    let out = html.replace(REF_RE, (whole, attr, url) => {
       const hash = version.get(url);
       if (!hash) return whole;
       refs++;
       return `${attr}="${url}?v=${hash}"`;
     });
+    if (manifestHref) {
+      out = out.replace(MANIFEST_RE, () => {
+        manifestRefs++;
+        return `href="${manifestHref}"`;
+      });
+    }
     if (out !== html) {
       fs.writeFileSync(file, out);
       pages++;
     }
   }
 
-  hexo.log.info(`[asset-version] ${version.size} 个资源，改写 ${pages} 个页面 / ${refs} 处引用`);
+  hexo.log.info(`[asset-version] ${version.size} 个资源，改写 ${pages} 个页面 / ${refs} 处引用；manifest ${manifestRefs} 处 → ${manifestHref || '未生成'}`);
 }
 
 // CLI 收尾时 public/ 已完全落盘
