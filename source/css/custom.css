@@ -811,3 +811,15 @@ body[data-type="categories"] #tag #tag-page-tags a .tagsPageCount {
 #sidebar-menus .sidebar-menu-item a.toc-sidebar-entry span {
   margin-left: 10px;
 }
+
+/* 归档页首月集中说明：建站初期真实节奏，避免读者误以为归档漏项 */
+.archive-timeline-note {
+  margin: 8px 0 18px;
+  padding: 10px 14px;
+  color: var(--anzhiyu-fontcolor);
+  background: var(--anzhiyu-card-bg);
+  border-left: 3px solid var(--anzhiyu-main);
+  border-radius: 6px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}

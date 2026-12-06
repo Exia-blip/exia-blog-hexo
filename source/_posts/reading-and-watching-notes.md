@@ -8,8 +8,9 @@ categories:
 tags:
   - 写作
 abbrlink: 07f47cfb
-date: 2026-12-06 23:30:00
+date: 2026-12-06 20:51:06
 main_color: '#4a4a5a'
+published: false
 ---
 
 这站 56 篇，技术线、硬件线、工程化、方法论都有，非技术内容一篇没有。

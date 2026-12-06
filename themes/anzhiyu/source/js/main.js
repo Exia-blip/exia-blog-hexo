@@ -1136,10 +1136,12 @@ function anzhiyuPageInit() {
     });
   };
 
-  const relativeDate = function (selector) {
+  const relativeDate = function (selector, simple = false) {
     selector.forEach(item => {
       const timeVal = item.getAttribute("datetime");
-      item.textContent = anzhiyu.diffDate(timeVal, true);
+      // 原主题丢弃了 simple 参数：simplehomepage 模式也被当成完整相对时间渲染，
+      // 于是几天前的文章一律显示"X分钟前"。把参数透传给 diffDate。
+      item.textContent = anzhiyu.diffDate(timeVal, true, simple);
       item.style.display = "inline";
     });
   };
