@@ -11,7 +11,7 @@
  *
  * 凭据（只从环境变量读，不落盘）：
  *   CF_API_TOKEN   必填。Zone:Cache Purge（purge 用）或 Zone:Cache Rules:Edit（rule 用）
- *   CF_ZONE_NAME   可选，默认 dpdns.org
+ *   CF_ZONE_NAME   可选，默认 exia.dpdns.org
  *   CF_ZONE_ID     可选，给了就不查 zone
  *
  * 例：
@@ -21,7 +21,7 @@
  */
 const API = 'https://api.cloudflare.com/client/v4';
 const TOKEN = process.env.CF_API_TOKEN;
-const ZONE_NAME = process.env.CF_ZONE_NAME || 'dpdns.org';
+const ZONE_NAME = process.env.CF_ZONE_NAME || 'exia.dpdns.org';
 
 if (!TOKEN) {
   console.error('缺少 CF_API_TOKEN 环境变量。');

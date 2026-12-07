@@ -15,7 +15,7 @@ name: Cache Purge
 #   带 Cache Purge 的 token，Cloudflare Pages 的部署权限就没了。两个用途物理分开。
 #
 # 启用方式（两步，都不需要把 token 贴进任何对话）：
-#   1) 控制台建 token：Zone → Cache Purge → Purge，加 Zone → Zone → Read，范围限 dpdns.org
+#   1) 控制台建 token：Zone → Cache Purge → Purge，加 Zone → Zone → Read，范围限 exia.dpdns.org
 #   2) 仓库 Settings → Secrets and variables → Actions → New repository secret
 #      名字填 CF_PURGE_TOKEN，值粘贴 token
 #   没配置该密钥时本工作流直接跳过，不会让部署变红。

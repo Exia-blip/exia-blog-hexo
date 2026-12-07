@@ -27,9 +27,11 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PUB = path.resolve(HERE, '..', 'public');
 const ORIGIN = 'https://exia.dpdns.org';
 const API = 'https://api.cloudflare.com/client/v4';
-const ZONE_NAME = process.env.CF_ZONE_NAME || 'dpdns.org';
+const ZONE_NAME = process.env.CF_ZONE_NAME || 'exia.dpdns.org';
 const CONC = 6;
-const TEXT_EXT = new Set(['.css', '.js']);
+// svg 是文本：Windows checkout 会转 CRLF，CI(Linux) 部署的是 LF。
+// 当二进制比字节会把纯换行差异误报成漂移，所以和 css/js 一样归一化换行后比。
+const TEXT_EXT = new Set(['.css', '.js', '.svg']);
 const BATCH = 30; // purge_cache 单次 URL 上限
 
 // 已经删掉、但仍被边缘旧副本覆盖的 URL（回源是 410，见 _middleware.js）
@@ -66,9 +68,11 @@ async function check(file) {
     const res = await fetch(url, { redirect: 'manual' });
     if (res.status !== 200) return { rel, status: res.status };
     const body = Buffer.from(await res.arrayBuffer());
+    // 文本类统一按 LF 比较，避免 Windows CRLF 与 CI LF 的假漂移
+    const canon = (b) => TEXT_EXT.has(ext) ? Buffer.from(b.toString('utf8').replace(/\r\n/g, '\n')) : b;
     return {
       rel,
-      ok: md5(body) === md5(fs.readFileSync(file)),
+      ok: md5(canon(body)) === md5(canon(fs.readFileSync(file))),
       age: res.headers.get('age'),
       edgeLen: body.length,
       localLen: local,
