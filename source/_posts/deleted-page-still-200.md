@@ -1,7 +1,7 @@
 ---
-title: '删掉的页面还在返 200：三层判断，三次都错'
+title: '删掉的页面还在返 200：四层判断，四次都错'
 cover: /img/cover-4.jpg
-description: '删掉的文章在 sitemap 里消失，线上却一直返回 200。我先判断是长期缓存，又判断 60 秒会自愈，两次都错。第三天拿到响应头才看清：边缘每 60 秒回源拿一次 404，然后继续派发旧副本。'
+description: '删掉的文章在 sitemap 里消失，线上却一直返回 200。我先判断是长期缓存，又判断 60 秒会自愈，第三次拿到响应头才看清边缘在续期旧副本；purge 之后撞上第四层——Pages 的静态资源层根本不删旧文件。'
 keywords: Cloudflare, 边缘缓存, 404, s-maxage, 缓存失效
 categories:
   - 记录
@@ -18,7 +18,7 @@ main_color: '#3a3a4a'
 
 但线上那个 URL 一直返回 200。
 
-这件事我判断了三次，三次都错。每次都「有道理」，每次都没验证到最后一步。写下来是因为第三层的机制，比「删掉的东西还在」这个现象有价值得多。
+这件事我判断了四次，四次都错。每次都「有道理」，每次都没验证到最后一步。写下来是因为后面那两层的机制，比「删掉的东西还在」这个现象有价值得多。
 
 ## 一、第一次判断：immutable 长期缓存
 
@@ -101,38 +101,126 @@ Age: 22
 
 **结论：middleware 只能管「还没被缓存的请求」，管不了「已经被缓存的旧副本」。** 想改后者，只有 purge 或 Cache Rule 两种手段。
 
-## 五、三层判断错在哪
+## 五、第四次：purge 也不行
+
+上一节最后一句给了两条路。Cache Rule 是 zone 级配置，手上只有 Pages 部署令牌和后来单独建的 `CF_PURGE_TOKEN`，改不了，所以先走 purge：
+
+```bash
+curl -X POST "https://api.cloudflare.com/client/v4/zones/$ZONE/purge_cache" \
+  -H "Authorization: Bearer $CF_PURGE_TOKEN" \
+  -H "Content-Type: application/json" \
+  --data '{"files":["https://exia.dpdns.org/posts/ecb6de65/"]}'
+```
+
+```json
+{"success": true, "errors": [], "result": {"id": "<request-id>"}}
+```
+
+API 说清干净了——`success: true`，`errors` 空。那就再请求一次：
+
+```
+GET /posts/ecb6de65/
+HTTP/1.1 200 OK
+cf-cache-status: MISS
+Age: 98688
+cache-control: public, max-age=0, no-transform, s-maxage=60
+```
+
+`MISS` 是真的——边缘条目确实没了，这次是回源拿的。但拿回来的**还是 200**，而且 `Age` 还有 98688 秒，约 27 小时。
+
+一个刚 `MISS` 的响应不可能带着 27 小时的 Age，除非**给它打 Age 的不是刚才那层缓存**。
+
+于是第四层浮出来了：
+
+```
+客户端 → zone 边缘缓存 → Pages Functions → Pages 静态资源层
+```
+
+Pages 自己的静态资源层也是缓存。Direct Upload 模式下，它的职责是「把上传过的文件按路径发出去」，而**上传是增量的，删除不是**：新产物里已经没有 `ecb6de65/` 了，asset 层里那份旧 HTML 还在，回源照旧命中，200。
+
+`MISS + 200 + Age: 98688` 三个值能并存，就是因为：zone 边缘清空了，asset 层没清，而 **asset 层没有任何手段能清**。它不是 zone 缓存，purge 够不着；它也不是构建产物，重新构建不会通知它删。
+
+**错在哪：** 把「purge 成功」当成了「结果达成」。purge 的语义只是「删掉这个 cache key 在 zone 边缘的条目」，它对回源拿到什么没有任何影响力。回源是 200，它就重新存一个 200；60 秒后再回源，还是 200。
+
+这也顺带解释了为什么之前几次 purge「看起来没用」：清完 zone 边缘，asset 层立刻把旧正文再喂一次，边缘再存 60 秒。观察到的永远是 200，只有 `cf-cache-status` 在 `MISS` 和 `HIT` 之间来回跳——那是边缘在反复重建，不是页面还在。
+
+## 六、真正的解：在源站前面拦
+
+四层摆齐之后，能动手的位置就清楚了：
+
+| 层 | 能改吗 | 手段 |
+|---|---|---|
+| zone 边缘缓存 | 能，但会重建 | purge（一次性）/ Cache Rule（长期） |
+| Pages Functions | 能 | 代码 |
+| Pages 静态资源层 | **不能** | 无 |
+| 源站产物 | 能 | 重新构建 |
+
+asset 层碰不到，那就在它**前面**判。middleware 是唯一跑在「边缘缓存之后、静态资源之前」的东西——第四节担心的正是这个位置：HIT 时它根本不执行。但 HIT 是可以消掉一次的。
+
+组合起来就是：
+
+1. `_middleware.js` 里加一张 `UNPUBLISHED_PATHS`，命中直接返回 404；
+2. purge 一次，把边缘那份旧 200 清掉；
+3. 之后所有请求边缘 MISS → 进 Functions → 404 且 `no-store`，不写回缓存 → 永远 404。
+
+```js
+const UNPUBLISHED_PATHS = new Set(['/posts/ecb6de65', '/posts/ecb6de65/']);
+
+if (UNPUBLISHED_PATHS.has(url.pathname)) return unpublished();
+
+function unpublished() {
+  return new Response('404 Not Found: this post is not published yet.\n', {
+    status: 404,
+    statusText: 'Not Found',
+    headers: {
+      'Content-Type': 'text/plain; charset=utf-8',
+      'Cache-Control': 'no-store, no-transform',
+      'X-Robots-Tag': 'noindex',
+    },
+  });
+}
+```
+
+验证：
+
+```
+GET /posts/ecb6de65/
+HTTP/1.1 404 Not Found
+cache-control: no-store, no-transform
+cf-cache-status: BYPASS
+x-robots-tag: noindex
+```
+
+`BYPASS` 是关键：这个响应**不进缓存**，所以不存在「过阵子又要 purge 一次」的问题。一次 purge 加一张表，事情才算完。
+
+前提是**必须 purge 那一次**。代码先上线、边缘旧副本还在，浏览器照样拿 200。这和前面 `/js/pug.js` 是同一句话：**没 purge，新代码等于没部署。**
+
+## 七、四层判断错在哪
 
 | 判断 | 依据 | 缺口 |
 |---|---|---|
 | 长期缓存 | 站上有 immutable 规则 | 没看 `/posts/*` 实际命中的 TTL |
 | 60 秒自愈 | `s-maxage=60` | 把 TTL 当成「过期即删除」 |
-| 边缘在发旧副本 | 完整响应头 | — |
+| 边缘在发旧副本 | 完整响应头 | 只对了半句：副本是 asset 层给的，不是边缘自己守的 |
+| purge 能解决 | purge API 返回 success | 没查回源那一侧还有几层缓存 |
 
-前两层都有同一个毛病：**用一条听起来对的规则，替代了对这条路径的实际观测。**
+前三层都有同一个毛病：**用一条听起来对的规则，替代了对这条路径的实际观测。**
 
-第一条是「站上有 immutable」→ 推到「这条路径也是」。第二条是「TTL 是 60 秒」→ 推到「60 秒后一定更新」。两次都跳过了「去看响应头」这一步。
+第一条是「站上有 immutable」→ 推到「这条路径也是」。第二条是「TTL 是 60 秒」→ 推到「60 秒后一定更新」。第三条稍微接近了，拿到 `REVALIDATED` 和 `Age: 97027`，确认边缘在续期旧副本——但没接着问「这份旧副本每次是从哪儿捞回来的」。答案就是 asset 层，这一问就能提前一天撞上第四层。
 
-## 六、怎么处理
+第四条是另一类：把「操作成功」当成「结果达成」。API 返回 `success: true` 只说明命令被接受，不说明它够得着问题所在的那一层。
 
-三条路，按彻底程度排：
+## 八、怎么处理
 
-**1. purge 精确 URL。** 已有 `CF_PURGE_TOKEN` 和部署后的自动 purge 流程，一条命令：
+三条路，按「以后还要不要操心」排：
 
-```bash
-curl -X POST "https://api.cloudflare.com/client/v4/zones/$ZONE/purge_cache" \
-  -H "Authorization: Bearer $CF_API_TOKEN" \
-  -H "Content-Type: application/json" \
-  --data '{"files":["https://exia.dpdns.org/posts/ecb6de65/"]}'
-```
+**1. 根本做法：不删已发布文章的路径。** 合并文章时保留旧 abbrlink，用 301 指向新地址——站上的 `MOVED_PATHS` 就是干这个的，`/posts/e5a71b3c` → `/posts/9ac7ee97/`。301 是源站给出的正常响应，不存在「404 与缓存 200 冲突」这回事，后面一整套问题都不会出现。
 
-purge 之后边缘没有旧条目，请求直接 404，和带参数那次一致。
+**2. 已经删了的：middleware 拦截 + 一次 purge。** 只拦不 purge，边缘旧副本照发；只 purge 不拦，asset 层再把旧正文喂回来。两件一起做，做完就不需要再管。
 
-**2. Cache Rule 对废弃路径 bypass。** 长期有效，但 zone 级配置，`wrangler` 的令牌改不了，只能控制台或带 zone 权限的 API token。
+**3. Cache Rule 对废弃路径 bypass。** 治的是「以后别再缓存这条路径」，不改已有响应，属于防守。zone 级配置，`wrangler` 的令牌够不着，得单独建带 zone 权限的 token。
 
-**3. 根本做法：不删已发布文章的路径。** 合并文章时保留旧 abbrlink，用 301 指向新地址——站上的 `MOVED_PATHS` 就是干这个的，`/posts/e5a71b3c` → `/posts/9ac7ee97/`。这样根本不会出现「源站 404 vs 缓存 200」的冲突。
-
-第三条是唯一不需要事后清理的方案。前两条都是补锅。
+站上现在：`/posts/ecb6de65/` 返回 404、`cf-cache-status: BYPASS`，那条 200 已经不在了。
 
 ## 结论
 
@@ -142,6 +230,8 @@ purge 之后边缘没有旧条目，请求直接 404，和带参数那次一致�
 | 裸路径为何 200 | 边缘旧副本，`REVALIDATED` 后续期 |
 | TTL 是否 60 秒 | 是，但 TTL 不等于「失效即删除」 |
 | middleware 能否拦住 | 不能，HIT 时 Functions 不执行 |
-| 解法 | purge / Cache Rule / 不删已发布路径 |
+| purge 后为何还是 200 | 边缘 `MISS`，Pages asset 层仍有旧 HTML，`Age: 98688` |
+| purge 有没有用 | 有用，但只清第一层，必须和 middleware 一起上 |
+| 解法 | 不删已发布路径 / middleware + 一次 purge / Cache Rule |
 
-这件事的价值不在于「又发现一个缓存坑」，而在于三层判断的失败方式完全一样：**每一层都用一条通用规则替代了对具体对象的观测**。响应头就在那里，拿到它只需要三条 curl。
+这件事的价值不在于「又发现一个缓存坑」，而在于四次判断的失败方式几乎是同一套：**前三次用通用规则替代了观测，第四次用操作成功替代了结果**。响应头就在那里，三条 curl 就能拿到；回源到底给了什么也在那里，一个 `cf-cache-status` 就能看出来。
