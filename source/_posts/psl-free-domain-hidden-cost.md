@@ -1,7 +1,7 @@
 ---
 title: '免费域名的隐藏代价：公共后缀列表会渗进工具报表'
 cover: /img/cover-3.jpg
-description: 'PSI 把自家样式表报成「第三方 80.9 KiB / 1200ms」，域名却是一个从没见过的 shturl.cc。查下去发现两个事实：dpdns.org 确实在 PSL 里，而 shturl.cc 既不在 PSL 也没有 DNS 记录。一次报表误读的完整拆解。'
+description: 'PSI 把自家样式表报成「第三方 80.9 KiB / 1200ms」，域名却是一个从没见过的 shturl.cc。查下去发现：dpdns.org 确实在 PSL 第 13134 行，80.9 KiB 是两个样式表逐项相加；shturl.cc 的来历待确认。一次报表误读的完整拆解。'
 keywords: 公共后缀列表, PSL, eTLD, 免费域名, PageSpeed Insights, 第三方资源
 categories:
   - 记录
@@ -52,25 +52,32 @@ custom.css   未压缩 10.7 KiB  +  450 ms
 
 公共后缀列表（Public Suffix List）告诉工具：哪些域名后缀是「所有人都可以在下面注册名字」的公共后缀。浏览器用它决定是否允许给某个后缀写 cookie；性能工具用它算 eTLD+1，也就是「一个站点」的边界。
 
-`dpdns.org` 在 PSL 里。我在官方列表 `public_suffix_list.dat`（17039 行）里核过：
+`dpdns.org` 在 PSL 里。我在官方列表 `public_suffix_list.dat`（17039 行）里核过，原文和行号：
 
 ```
-13133  // Submitted by Edward Hsing <contact@digitalplat.org>
-13134  qzz.io
-13135  us.kg
-13136  xx.kg
-13137  dpdns.org
+13129  // DigitalPlat : https://www.digitalplat.org/
+13130  // Submitted by Edward Hsing <contact@digitalplat.org>
+13131  qzz.io
+13132  us.kg
+13133  xx.kg
+13134  dpdns.org
+```
+
+那行 `dpdns.org` 由 DigitalPlat（免费二级域名服务商）提交，位于 PSL 的 PRIVATE 区。行号随列表更新会漂移，查的时候以内容为准——链接在 `https://publicsuffix.org/list/public_suffix_list.dat`，一行命令就能核：
+
+```bash
+curl -s https://publicsuffix.org/list/public_suffix_list.dat | grep -n '^dpdns\.org$'
 ```
 
 这一条带来一个实际后果：按 PSL 算法，`dpdns.org` 是公共后缀，`exia.dpdns.org` 才是可注册域（eTLD+1）。任何用 PSL 算站点边界的工具，都会把 `exia.dpdns.org` 当作独立站点，而不是 `dpdns.org` 的子域。这是对的——同一免费域名下的不同用户站点本来就该隔离。
 
 免费域名服务商把域名加进 PSL 是常规做法（GitHub Pages 的 `github.io` 也在里面），不是什么异常。
 
-## 三、那 `shturl.cc` 呢：没查到
+## 三、那 `shturl.cc` 呢：待确认
 
 到这里有个顺理成章的推测：`shturl.cc` 也在 PSL 里，于是工具按 eTLD+1 算边界时把某个短链域名当成独立站点，报表就出现了裸域名。
 
-但实测三条全否：
+我在当前环境里查了三条，结果都指向「没有」：
 
 | 检查 | 结果 |
 |---|---|
@@ -78,16 +85,16 @@ custom.css   未压缩 10.7 KiB  +  450 ms
 | `shturl.cc` DNS A 记录 | **NXDOMAIN**（Status 3） |
 | 线上首页 / `public/` 产物全文搜 | **0 处** |
 
-所以这个域名在当前环境里既不能解析，也不在任何 PSL 副本里，站点更没有引用它。我不能把它写进 PSL 那一行——没有证据。
+**这三条是待确认，不是定论。** 我手上只有一份当前版本的官方列表、一次 DoH 查询和一份本地产物——它们说明「在我查的这份数据里没有」，不能证明「在任何工具用的任何版本里都不存在」。工具可能内置了旧版或改过的 PSL 副本，报表也可能是另一条链路（短链跳转、证书归属、分组逻辑）生成的名字。这条线索先挂着，等拿到那个版本的实际数据再下结论。
 
 能确认的只有两件事：
 
 1. `dpdns.org` 在 PSL 第 13134 行，这解释了为什么 eTLD+1 算法会把 `exia.dpdns.org` 当独立站点；
 2. 那 80.9 KiB / 1200ms 就是两个本地样式表的数字，逐项相加完全吻合。
 
-至于报表里那个名字是怎么冒出来的——可能是 Lighthouse 某次抓取时的短链跳转、报表工具自己的分组逻辑，或者我手上的截图与当前报表版本不同。没有证据的部分不下结论。
+至于报表里那个名字是怎么冒出来的——待确认。可能是 Lighthouse 某次抓取时的短链跳转、报表工具自己的分组逻辑，或者我手上的截图与当前报表版本不同。这部分先挂着，等拿到可核的数据再补。
 
-**判定：数字归因确定（自己的两个 CSS），域名来历未证实。**
+**判定：数字归因确定（自己的两个 CSS），域名来历待确认。**
 
 ## 四、为什么这种误读值得单独记一篇
 
@@ -99,7 +106,7 @@ custom.css   未压缩 10.7 KiB  +  450 ms
 2. **查源码**——产物和线上 HTML 全文搜这个域名。0 命中说明不是显式引用。
 3. **查 PSL**——`curl -s https://publicsuffix.org/list/public_suffix_list.dat | grep <域名>`。确认它是不是被工具当成公共后缀。
 4. **查 DNS**——`dig <域名>` 或 DoH。NXDOMAIN 说明它在当前网络里根本不存在，报表里的名字不是一次真实请求。
-5. **别补故事**——查不到就写「未证实」。一个未被证实的归因比一个错误的归因危害小得多。
+5. **别补故事**——查不到就标「待确认」。一个待确认的归因比一个错误的归因危害小得多。
 
 这套顺序五分钟能跑完，比顺着报表名字去找「不存在的第三份资源」省一小时。
 
@@ -115,16 +122,16 @@ custom.css   未压缩 10.7 KiB  +  450 ms
 - 工具报表里会出现你不认识的域名标签，排查时得多走一层。
 - 同一免费后缀下的其它站点出问题，可能影响这个后缀在工具里的分类行为——你无法控制邻居。
 
-这些都是可接受的代价。免费域名换来的是零成本和全球 CDN，观测上多花五分钟不算什么。但前提是知道这层存在，否则就会像我一样，去找一个压根不存在的第三方资源。
+这些都是可接受的代价。免费域名换来的是零成本和全球 CDN，观测上多花五分钟不算什么。但前提是知道这层存在，否则就会像我一样，去找一个当前查不到依据的第三方资源。
 
 ## 结论
 
 | 项 | 结果 |
 |---|---|
 | 80.9 KiB / 1200ms | 确定是 `index.css` + `custom.css`，逐项相加完全吻合 |
-| `dpdns.org` 在 PSL | 确定，第 13134 行；eTLD+1 因此是 `exia.dpdns.org` |
-| `shturl.cc` 在 PSL | 查不到，官方列表 0 命中 |
-| `shturl.cc` 的 DNS | NXDOMAIN |
-| 站点是否引用它 | 0 处 |
+| `dpdns.org` 在 PSL | 确定，第 13134 行（DigitalPlat 提交）；eTLD+1 因此是 `exia.dpdns.org` |
+| `shturl.cc` 在 PSL | **待确认**——当前官方列表 0 命中，不能证明工具用的副本也没有 |
+| `shturl.cc` 的 DNS | **待确认**——本次 DoH 为 NXDOMAIN，不排除其它解析环境 |
+| 站点是否引用它 | 本次扫描 0 处 |
 
-报表里的第三方标签不是事实，是算法输出。查不出来就标未证实，别让一个不存在的域名占据待办列表。
+报表里的第三方标签不是事实，是算法输出。数字能对齐就先归因，来历查不清就标待确认——别让一个还没查实的域名占据待办列表。
