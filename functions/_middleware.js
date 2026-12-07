@@ -61,6 +61,32 @@ function gone() {
   });
 }
 
+// 未发布文章的旧地址。
+//
+// 实测链条：文章设成 `published: false`（或直接删掉）之后，构建产物里确实没有
+// /posts/ecb6de65/ 了，sitemap 也没有；但线上仍然 200，正文是旧全文。
+// 而且 —— 这一条最反直觉 —— **purge 之后还是 200**：
+//   边缘 MISS → 回源 Pages → Pages 从自己的 asset 层把旧 HTML 拿出来，带 Age 98688 返回。
+// 也就是说 Direct Upload 并不会因为「新产物里没有这个文件」就把旧 asset 删掉，
+// 回源永远能拿到那份旧的。所以按 URL purge 只是让边缘重新去拉一次旧副本。
+// 结论：源站层面拦。不管 Pages 还存不存在，这个路径都不该再吐正文。
+//
+// 用 404 + no-store 而不是 410：文章是「还没写」不是「永久作废」，将来发布时
+// 从集合里删掉这一条即可（abbrlink 不变，不需要别的迁移）。
+const UNPUBLISHED_PATHS = new Set(['/posts/ecb6de65', '/posts/ecb6de65/']);
+
+function unpublished() {
+  return new Response('404 Not Found: this post is not published yet.\n', {
+    status: 404,
+    statusText: 'Not Found',
+    headers: {
+      'Content-Type': 'text/plain; charset=utf-8',
+      'Cache-Control': 'no-store, no-transform',
+      'X-Robots-Tag': 'noindex',
+    },
+  });
+}
+
 // 改地址留下的旧路径 → 新路径。
 // abbrlink 固定哈希，合并文章时必然有一条要作废；分类改名同理（生活 → 站点）。
 // 只做精确匹配，不做前缀匹配，避免误伤正常的 /posts/ 页面。
@@ -241,6 +267,7 @@ export async function onRequest(context) {
   // 新域名、预览部署、以及将来的其他 host 一律放行
   if (url.hostname !== LEGACY_HOST) {
     if (GONE_PATHS.has(url.pathname)) return gone();
+    if (UNPUBLISHED_PATHS.has(url.pathname)) return unpublished();
 
     const moved = movedTarget(url.pathname);
     if (moved) return Response.redirect(CANONICAL_ORIGIN + moved, 301);
