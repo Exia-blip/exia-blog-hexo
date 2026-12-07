@@ -5,13 +5,17 @@
  * 旧版只统计「有块的页面」，helper 漏掉一篇时 66/67 照样打印通过——那正是
  * 本闸门要防的静默失败。改为遍历文章目录逐篇断言，少一篇就拒发。
  *
- * 非文章页按当前设计不输出 JSON-LD，也一并断言，避免误注入到列表页。
+ * /about/ 例外：它输出 Person + Organization 两块实体定义，是文章页 @id 引用的
+ * 唯一目标；缺了它，67 篇文章的 author.url / publisher 就会指向空处。
+ * 其余非文章页仍断言 0 块，避免误注入到列表页。
  */
 const fs = require('fs');
 const path = require('path');
 
 const PUB = path.resolve(__dirname, '..', 'public');
 const POSTS = path.join(PUB, 'posts');
+const SITE_URL = 'https://exia.dpdns.org';
+const ABOUT_URL = SITE_URL + '/about/';
 
 if (!fs.existsSync(PUB) || !fs.existsSync(POSTS)) {
   console.error('[verify-jsonld] public/ 或 public/posts/ 不存在，先跑 hexo generate');
@@ -28,21 +32,17 @@ function localPath(url) {
   }
 }
 
-function checkPage(file, rel, expectBlocks) {
+function checkPage(file, rel, pageKind) {
   const html = fs.readFileSync(file, 'utf8');
   const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
-  if (expectBlocks && blocks.length !== 2) {
-    fail.push(`${rel}: 有 ${blocks.length} 块 JSON-LD，应为 2 块（少注入一篇也会在这里拦下）`);
-    return;
-  }
-  if (!expectBlocks && blocks.length) {
-    fail.push(`${rel}: 非文章页不该有 JSON-LD（发现 ${blocks.length} 块）`);
+  const expected = pageKind === 'none' ? 0 : 2;
+  if (blocks.length !== expected) {
+    fail.push(`${rel}: 有 ${blocks.length} 块 JSON-LD，应为 ${expected} 块（${pageKind}）`);
     return;
   }
   if (!blocks.length) return;
 
-  let blog;
-  let crumb;
+  const parsed = [];
   for (const b of blocks) {
     let o;
     try {
@@ -51,6 +51,13 @@ function checkPage(file, rel, expectBlocks) {
       fail.push(`${rel}: JSON 解析失败（${err.message}）`);
       continue;
     }
+    parsed.push(o);
+  }
+  if (pageKind === 'about') return checkAbout(parsed, rel);
+
+  let blog;
+  let crumb;
+  for (const o of parsed) {
     if (o['@type'] === 'BlogPosting') blog = o;
     if (o['@type'] === 'BreadcrumbList') crumb = o;
   }
@@ -64,8 +71,14 @@ function checkPage(file, rel, expectBlocks) {
     if (!blog.author || !/^https?:\/\/[^/]+\/about\/$/.test(blog.author.url || '')) {
       fail.push(`${rel}: author.url 没指向 /about/`);
     }
-    if (!blog.publisher || blog.publisher['@type'] !== 'Organization' || !blog.publisher.logo) {
-      fail.push(`${rel}: publisher 实体不完整`);
+    if (!blog.author || blog.author['@id'] !== ABOUT_URL + '#person') {
+      fail.push(`${rel}: author.@id 没指向 /about/#person`);
+    }
+    if (!blog.publisher || blog.publisher['@id'] !== SITE_URL + '/#organization') {
+      fail.push(`${rel}: publisher 没用 @id 引用 Organization`);
+    }
+    if (blog.publisher && Object.keys(blog.publisher).some((k) => !['@id'].includes(k))) {
+      fail.push(`${rel}: publisher 仍有内联字段，应只留 @id`);
     }
     const images = Array.isArray(blog.image) ? blog.image : [blog.image];
     if (images.length < 4) fail.push(`${rel}: image 不足 4 种比例`);
@@ -86,6 +99,27 @@ function checkPage(file, rel, expectBlocks) {
   }
 }
 
+function checkAbout(blocks, rel) {
+  const person = blocks.find((o) => o['@type'] === 'Person');
+  const org = blocks.find((o) => o['@type'] === 'Organization');
+  if (!person) fail.push(`${rel}: 缺 Person 实体（author.url 的最后一跳会断）`);
+  if (!org) fail.push(`${rel}: 缺 Organization 实体（67 篇文章的 @id 会指向空处）`);
+  if (person) {
+    if (person['@id'] !== ABOUT_URL + '#person') fail.push(`${rel}: Person.@id 应为 ${ABOUT_URL}#person`);
+    if (person.url !== ABOUT_URL) fail.push(`${rel}: Person.url 应为 ${ABOUT_URL}`);
+    if (!person.name || !person.image) fail.push(`${rel}: Person 缺 name/image`);
+    if (!person.worksFor || person.worksFor['@id'] !== SITE_URL + '/#organization') {
+      fail.push(`${rel}: Person.worksFor 没引用 Organization`);
+    }
+  }
+  if (org) {
+    if (org['@id'] !== SITE_URL + '/#organization') fail.push(`${rel}: Organization.@id 应为 ${SITE_URL}/#organization`);
+    if (!org.name || !org.url || !org.logo || org.logo['@type'] !== 'ImageObject') {
+      fail.push(`${rel}: Organization 缺 name/url/logo`);
+    }
+  }
+}
+
 const posts = fs.readdirSync(POSTS, { withFileTypes: true }).filter((e) => e.isDirectory());
 for (const dir of posts) {
   const file = path.join(POSTS, dir.name, 'index.html');
@@ -93,7 +127,7 @@ for (const dir of posts) {
     fail.push(`posts/${dir.name}/: 缺 index.html`);
     continue;
   }
-  checkPage(file, path.relative(PUB, file).replace(/\\/g, '/'), true);
+  checkPage(file, path.relative(PUB, file).replace(/\\/g, '/'), 'post');
 }
 
 (function walk(dir) {
@@ -103,7 +137,8 @@ for (const dir of posts) {
       if (full === POSTS) continue;
       walk(full);
     } else if (e.name.endsWith('.html')) {
-      checkPage(full, path.relative(PUB, full).replace(/\\/g, '/'), false);
+      const rel = path.relative(PUB, full).replace(/\\/g, '/');
+      checkPage(full, rel, rel === 'about/index.html' ? 'about' : 'none');
     }
   }
 })(PUB);
@@ -117,4 +152,4 @@ if (fail.length) {
   for (const line of fail.slice(0, 10)) console.error('  ' + line);
   process.exit(1);
 }
-console.log(`[verify-jsonld] 通过：${posts.length} 篇文章各 2 块，字段/图片/og/canonical 一致；非文章页 0 块`);
+console.log(`[verify-jsonld] 通过：${posts.length} 篇文章各 2 块（publisher/author 用 @id）；about 页 Person + Organization 闭合；其余非文章页 0 块`);

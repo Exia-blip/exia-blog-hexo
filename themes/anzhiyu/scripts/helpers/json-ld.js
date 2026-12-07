@@ -1,15 +1,20 @@
 /**
  * 构建期输出 JSON-LD 结构化数据（无运行时开销）。
  *
- * 只给文章页输出两块：
+ * 文章页输出两块：
  *   - BlogPosting：发布时间/修改时间/作者/分享图/规范地址
  *   - BreadcrumbList：首页 › 分类 › 文章
+ * about 页输出两块实体定义：
+ *   - Person（@id = /about/#person）：author.url 指向的最后一跳，补上才闭合作者实体链
+ *   - Organization（@id = /#organization）：品牌实体只在这里定义一次
+ *
+ * 文章页的 author / publisher 改用 @id 引用这两个实体，不再每篇内联一份
+ * Organization——67 篇重复 sameAs/logo 既冗余，又会让搜索引擎当成 67 个不同组织。
  *
  * image 第一张必须与 og:image 保持一致，所以这里复用同一套 .og.jpg 映射
  * （image-assets.js 的 ogSwap 只改 meta 标签，改不到 script 里的 JSON）。
  * 另外给 Google Discover 补 16:9 / 4:3 / 1:1 三比例：Discover 按 1:1 取图时
  * 只有 1.91:1 就退化成缩略图。四种比例都 ≥ 50 万像素。
- * author.url 指向 /about/ 闭合作者实体；publisher 用 Organization 做品牌识别。
  * JSON 里的 < 全部转义成 \\u003c，避免标题里带 </script> 时提前闭合标签。
  */
 function isoDate(value) {
@@ -31,11 +36,40 @@ function safeJSON(obj) {
 }
 
 hexo.extend.helper.register('jsonLd', function (isPost) {
-  if (!isPost) return '';
-
   const { config, page } = this;
   const canonical = this.urlNoIndex();
   const home = String(config.url || '').replace(/\/+$/, '') + '/';
+  const authorUrl = home + 'about/';
+  const personId = authorUrl + '#person';
+  const orgId = home + '#organization';
+
+  // /about/ 是实体定义的唯一来源：Person 闭合 author.url，Organization 供所有文章 @id 引用。
+  if (!isPost && page.type === 'about') {
+    const blocks = [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Person',
+        '@id': personId,
+        name: String(config.author || ''),
+        url: authorUrl,
+        image: this.full_url_for('/img/avatar.jpg'),
+        worksFor: { '@id': orgId },
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Organization',
+        '@id': orgId,
+        name: config.title || '',
+        url: home,
+        logo: { '@type': 'ImageObject', url: this.full_url_for('/img/siteicon/any-512-v2.png') },
+      },
+    ];
+    return blocks
+      .map((b) => `<script type="application/ld+json">${safeJSON(b)}</script>`)
+      .join('\n');
+  }
+
+  if (!isPost) return '';
 
   let cover = page.cover || '/img/og-default.jpg';
   const ratioMatch = String(cover).match(/^\/img\/(cover-[1-4])\.jpg$/i);
@@ -49,7 +83,6 @@ hexo.extend.helper.register('jsonLd', function (isPost) {
   const image = images[0]; // og:image 只用第一张 1.91:1
 
   const author = page.author || config.author || '';
-  const authorUrl = String(config.url || '').replace(/\/+$/, '') + '/about/';
   const published = isoDate(page.date);
   const modified = isoDate(page.updated) || published;
   const category = firstCategory(page);
@@ -60,14 +93,11 @@ hexo.extend.helper.register('jsonLd', function (isPost) {
     headline: page.title || '',
     datePublished: published,
     dateModified: modified,
-    author: { '@type': 'Person', name: author, url: authorUrl },
+    // @id 指向 /about/ 上定义的实体：作者链闭合，组织只定义一次。
+    // 保留 name/url 作为回退，搜索引擎即使暂未抓到 /about/ 也能识别作者。
+    author: { '@type': 'Person', '@id': personId, name: author, url: authorUrl },
     image: images,
-    publisher: {
-      '@type': 'Organization',
-      name: config.title || '',
-      url: String(config.url || '').replace(/\/+$/, '') + '/',
-      logo: { '@type': 'ImageObject', url: this.full_url_for('/img/siteicon/any-512-v2.png') },
-    },
+    publisher: { '@id': orgId },
     mainEntityOfPage: canonical,
   }];
 
