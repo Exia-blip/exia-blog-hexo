@@ -454,7 +454,10 @@ footer:
   custom_text:
   runtime:
     enable: true
-    launch_time: 12/01/2026 22:00:00 # 网站上线时间
+    # 必须带时区偏移（+08:00）。写成 "12/01/2026 22:00:00" 这类无时区格式时，
+    # moment 按**构建机本地时区**解析：本机 +08 得 14:00Z，CI 容器 UTC 得 22:00Z，
+    # 同一个 commit 在本地和线上会生成相差 8 小时的基准。带偏移后两边都钉在 14:00Z。
+    launch_time: '2026-12-01T22:00:00+08:00' # 网站上线时间
     # 徽标图自绘（source/img/badge/status-work.svg），不用主题作者的梗图
     work_img: /img/badge/status-work.svg
     work_description: 上班 · 搬砖中，勿扰
@@ -901,7 +904,8 @@ busuanzi:
 # Formal: Month/Day/Year Time or Year/Month/Day Time
 runtimeshow:
   enable: true
-  publish_date: 12/1/2026 22:00:00
+  # 与 footer.runtime.launch_time 必须是同一个绝对时刻，理由同上（时区偏移不可省）。
+  publish_date: '2026-12-01T22:00:00+08:00'
 
 # Console - Newest Comments
 newest_comments:

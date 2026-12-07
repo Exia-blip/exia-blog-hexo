@@ -13,6 +13,12 @@
 https://exia.dpdns.org/js/pug.js
 https://exia.dpdns.org/js/pug.min.js
 
+# --- 已删除页面：源站 404、sitemap 0 条，边缘仍返 200 REVALIDATED ---
+# REVALIDATED 不是自愈：边缘每 60 秒回源拿一次 404，但不会用 404 覆盖已存在的
+# 200 条目，只是继续派发旧副本并重置 Age。实测空转两天（Age 97027）仍在返原文。
+# 注意末尾斜杠——不带斜杠的 /posts/ecb6de65 是 404/BYPASS，清它没意义。
+https://exia.dpdns.org/posts/ecb6de65/
+
 # --- 裸路径旧副本：CSS/JS（当前构建与边缘差 128KB 的 index.css 在内） ---
 https://exia.dpdns.org/css/index.css
 https://exia.dpdns.org/css/custom.css
