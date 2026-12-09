@@ -84,7 +84,9 @@ function lastSeen() {
 /** 跑一次 curl，拿回精确的分段耗时。失败不抛异常，转成记录。 */
 function probe(target, prevMs) {
   const startedAt = Date.now();
-  const fmt = '%{http_code} %{time_namelookup} %{time_connect} %{time_appconnect} %{time_starttransfer} %{time_total} %{size_download}';
+  // cf-ray 记数据中心代码（-TPE / -SJC …），server 记是不是 Cloudflare 边缘直接回的。
+  // 部署窗口里 Pages 会短暂吐空 body 404，靠这两个字段事后能跟真故障分开。
+  const fmt = '%{http_code}|%{time_namelookup}|%{time_connect}|%{time_appconnect}|%{time_starttransfer}|%{time_total}|%{size_download}|%header{cf-ray}|%header{server}';
   const args = [
     '-sS', '-m', String(TIMEOUT_S), '-o', '-', // 输出到 stdout，body 由我们用 split 切开
     '-w', `\n__PROBE__${fmt}`,                // 用标记把 body 和指标隔开，避免 body 里出现数字被误切
@@ -104,9 +106,9 @@ function probe(target, prevMs) {
 
   const sep = raw.lastIndexOf('__PROBE__');
   const body = sep > -1 ? raw.slice(0, sep) : raw;
-  const nums = sep > -1 ? raw.slice(sep + 9).trim().split(/\s+/) : [];
-  const [http, dns, conn, tls, ttfb, total, size] = nums;
-  const ms = (s) => (s === undefined ? null : Math.round(parseFloat(s) * 1000));
+  const nums = sep > -1 ? raw.slice(sep + 9).trim().split('|') : [];
+  const [http, dns, conn, tls, ttfb, total, size, ray, server] = nums;
+  const ms = (s) => (s === undefined || s === '' ? null : Math.round(parseFloat(s) * 1000));
 
   const ok = String(http) === String(target.expect)
     && !err
@@ -116,14 +118,18 @@ function probe(target, prevMs) {
     ts: new Date(startedAt).toISOString(),
     ts_ms: startedAt,
     target: target.name,
-    http: http === undefined ? null : Number(http),
+    http: http === undefined || http === '' ? null : Number(http),
     dns_ms: ms(dns),
     tcp_ms: ms(conn),
     tls_ms: ms(tls),
     ttfb_ms: ms(ttfb),
     total_ms: ms(total),
-    bytes: size === undefined ? null : Number(size),
+    bytes: size === undefined || size === '' ? null : Number(size),
     ok,
+    // 边缘节点：ray 形如 a674a1694a350888-TPE，pop 取后半段
+    ray: ray || null,
+    pop: ray && ray.includes('-') ? ray.split('-').pop() : null,
+    server: server || null,
     err: err || undefined,
     // 距上次采样的空隙：冷启动概率随它单调上升，这是画散点的横轴
     gap_s: prevMs ? Math.round((startedAt - prevMs) / 1000) : null,
@@ -151,7 +157,7 @@ if (!dry) {
   for (const r of records) {
     const t = r.ttfb_ms === null ? '  --' : String(r.ttfb_ms).padStart(5);
     const g = r.gap_s === null ? '首次' : `${r.gap_s}s 前`;
-    console.log(`  ${r.ok ? 'OK  ' : 'FAIL'} ${r.target.padEnd(8)} http=${String(r.http).padStart(3)} ttfb=${t}ms total=${String(r.total_ms).padStart(5)}ms (${g})${r.err ? ' ' + r.err : ''}`);
+    console.log(`  ${r.ok ? 'OK  ' : 'FAIL'} ${r.target.padEnd(8)} http=${String(r.http).padStart(3)} ttfb=${t}ms total=${String(r.total_ms).padStart(5)}ms ${String(r.pop || '--').padEnd(4)} (${g})${r.err ? ' ' + r.err : ''}`);
   }
   if (bad.length) {
     // 让 CI 变红但不阻断数据落盘：数据本身比退出码重要
