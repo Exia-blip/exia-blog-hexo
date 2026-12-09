@@ -11,16 +11,23 @@ name: Probe
 #   deploy.yml 是 push 到 main 就构建。
 #   数据每小时 push 一次 main，等于每小时重建一次站点，纯浪费额度。
 #
+# 采样频率（2026-12-09 修正）：
+#   原计划 30 分钟一次。实测 GitHub 的 schedule 在 `*/7` 粒度上一天只给 1~4 次
+#   （8 天 17 次，见 keepalive.yml 的注释），30 分钟粒度同样会被大量丢弃。
+#   降到每小时一次：低频 cron 保留率高得多，一天 24 个点还够画「按小时」的趋势；
+#   真要 30 分钟粒度，只能换 Cloudflare Cron Trigger 或外部服务调 workflow_dispatch
+#   （workflow_dispatch 走 API 触发，不受 schedule 限流）。
+#
 # 观测设计（重要）：
-#   采样固定 30 分钟一次。而 keepalive 已改为只在 UTC 00:00-15:59（CST 08:00-23:59）跑。
-#   → 白天：keepalive 把函数叫醒，probe 采到的是「热响应」，作为对照组
-#   → 夜间：keepalive 停了，probe 隔几小时来的第一发必然是「冷启动」
+#   keepalive 已改为 UTC 0-15 点内每 2 小时一次。
+#   → 白天：keepalive 把函数叫醒，probe 采到的主要是「热响应」，作为对照组
+#   → 夜间（UTC 16-23）：keepalive 停了，probe 的第一发必然是「冷启动」
 #   两组一比，就能回答「保活到底值不值」，而不只是「冷启动有多慢」。
 #
 # 手动触发：Actions → Probe → Run workflow
 on:
   schedule:
-    - cron: '*/30 * * * *'
+    - cron: '0 * * * *'
   push:
     paths:
       - '.github/workflows/probe.yml'
