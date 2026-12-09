@@ -26,6 +26,10 @@
  *
  * 环境变量
  *   PROBE_SOURCE  触发来源，由 workflow 传 github.event_name；缺省 manual
+ *                 取值只会是 workflow_dispatch / schedule / push
+ *   PROBE_ORIGIN  二级来源，只对 workflow_dispatch 有意义：
+ *                 外部 cron 传 external-cron，手动点 Run workflow 留空 → manual
+ *                 没有这一层，手测数据会混进外部链路的保留率
  *   GITHUB_RUN_ID / GITHUB_REPOSITORY / GITHUB_SERVER_URL  心跳里记 run 链接
  */
 
@@ -39,6 +43,12 @@ const TIMEOUT_S = 30;
 // GitHub Actions 会把 github.event_name 传进来：workflow_dispatch / schedule / push。
 // 一条记录知道自己是谁触发的，一周后就能直接对比两条链路的到达率。
 const SOURCE = process.env.PROBE_SOURCE || 'manual';
+// 二级来源。workflow_dispatch 有两类触发者，能力完全不同但 event_name 一样：
+// 外部 cron（真链路）和我手点 Run workflow（测试）。混在一起算保留率，
+// 我多点几次就能把外部链路的到达率刷到 100%。
+const ORIGIN =
+  process.env.PROBE_ORIGIN ||
+  (SOURCE === 'workflow_dispatch' ? 'manual' : 'auto');
 
 // 探测点。expect 用来判定「成功」：http 状态必须等于它，且（若给了 bodyOk）响应体里必须出现该子串。
 const TARGETS = [
@@ -128,6 +138,7 @@ function probe(target, prevMs) {
     ts: new Date(startedAt).toISOString(),
     ts_ms: startedAt,
     source: SOURCE,
+    origin: ORIGIN,
     run_id: process.env.GITHUB_RUN_ID || null,
     target: target.name,
     http: http === undefined || http === '' ? null : Number(http),
@@ -172,6 +183,7 @@ if (!dry) {
     ts: new Date().toISOString(),
     ts_ms: Date.now(),
     source: SOURCE,
+    origin: ORIGIN,
     run_id: process.env.GITHUB_RUN_ID || null,
     points: records.length,
     failed: records.filter((r) => !r.ok).length,

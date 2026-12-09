@@ -142,13 +142,16 @@ try {
     process.exit(0);
   }
 
+  // inputs.origin 让这次运行在数据里标成 external-cron。
+  // 不带这个标记的话，外部 cron 和我手点 Run workflow 在 jsonl 里长得一模一样
+  // （source 都是 workflow_dispatch），一周后算出来的到达率会被手测数据污染。
   const dispatchPath = `${wfPath}/dispatches`;
-  const out = await call('POST', dispatchPath, { ref: 'main' });
+  const out = await call('POST', dispatchPath, { ref: 'main', inputs: { origin: 'external-cron' } });
   if (out.res.status !== 204) {
     fail('POST', dispatchPath, out.res.status, out.json, out.text);
     process.exit(1);
   }
-  console.log(`[${stamp()}] 已触发 ${REPO}/${WORKFLOW} @ main -> HTTP 204`);
+  console.log(`[${stamp()}] 已触发 ${REPO}/${WORKFLOW} @ main (origin=external-cron) -> HTTP 204`);
 } catch (e) {
   console.error('网络或解析失败:', e.message);
   process.exit(1);

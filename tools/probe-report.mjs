@@ -39,10 +39,27 @@ const fileArg = args.indexOf('--file');
 const LOCAL = fileArg >= 0 ? args[fileArg + 1] : null;
 
 // 各来源的「期望间隔」（秒）。只对自动化链路有意义；
-// push / manual / actions-log 是人工或一次性导入，不参与保留率。
+// push / actions-log / 手测 dispatch 是人工或一次性触发，不参与保留率。
+//
+// 注意这里的「期望」不是同一类东西，这是两条链路不能直接对比的根源：
+//   workflow_dispatch:external-cron 1800s = 那台外部机器的 crontab 承诺（Owner: 我自己）
+//   schedule 3600s = GitHub 调度器承诺（Owner: 不是我）
+// 所以 keep_pct 可以并排看（各自 vs 自己的承诺），
+// 但 rounds / gap_med 不能并排看（分母不同源）。
+//
+// 键名必须是 github.event_name 的真实取值，不能简写成 dispatch ——
+// 简写的那一版在这里躺了一小时：数据 9 行都在，五个 token 全是「—」，
+// 表格看起来像「还没数据」，实际是统计器认不出自己的数据。见下方键名自检。
 const EXPECTED = {
-  dispatch: 1800, // 外部 cron 每 30 分钟
-  schedule: 3600, // probe.yml 每小时（仅作备胎）
+  'workflow_dispatch:external-cron': 1800,
+  schedule: 3600,
+};
+const PROMISE_OWNER = {
+  'workflow_dispatch:external-cron': '外部机器的 crontab',
+  'workflow_dispatch:manual': '我点 Run workflow 的那一下',
+  schedule: 'GitHub 调度器',
+  push: '我 push 这个动作',
+  'actions-log': '历史日志导入（一次性）',
 };
 // 轮次切分阈值：一轮三 target 在 2 秒内跑完，跨轮至少隔几分钟
 const ROUND_GAP_S = 120;
@@ -147,18 +164,105 @@ if (!rows.length) {
   process.exit(1);
 }
 
+// ---- workflow 自身的 state：这个文件里最重要的一个悖论 ----
+//
+// 如果 probe.yml 被 disable，它就不再跑，也就没人会重新生成这张表。
+// 于是「表里写着 active」和「现在真的 active」是两件不同的事，
+// 而这张表恰恰没有能力区分它们。
+//
+// 更硬的一层：CI 构建时没有 GH_PROBE_TOKEN（token 只放在外部机器），
+// 所以默认生成的表在这一项上永远是「未知」。这不是数据缺失，
+// 这是事实——一个跑在 CI 里的探针，无法证明自己还在被允许运行。
+async function probeWorkflow() {
+  const T = process.env.GH_PROBE_TOKEN;
+  if (!T) return { known: false, why: '生成时无 GH_PROBE_TOKEN（CI 无法自证）' };
+  try {
+    const r = await fetch(
+      'https://api.github.com/repos/Exia-blip/exia-blog-hexo/actions/workflows/probe.yml',
+      {
+        headers: {
+          Authorization: `Bearer ${T}`,
+          Accept: 'application/vnd.github+json',
+          'X-GitHub-Api-Version': '2022-11-28',
+        },
+      }
+    );
+    if (!r.ok) return { known: false, why: `查询失败 HTTP ${r.status}` };
+    const j = await r.json();
+    return { known: true, state: j.state, id: j.id, checked_at: new Date().toISOString() };
+  } catch (e) {
+    return { known: false, why: `请求异常：${e.message}` };
+  }
+}
+
+const wf = await probeWorkflow();
+
 // 无 source 字段的记录：永久无法归因（那时还没记这个字段）。
 // 它们是这篇文章最硬的一条论据——字段缺失不可追补。
 const unattributed = rows.filter((r) => !r.source);
+
+// 分组键：source 一层，workflow_dispatch 再按 origin 切二层。
+// 只按 source 切是不够的——外部 cron 和我手点 Run workflow 的 event_name 一模一样，
+// 混在一组里，我多点几次就能把「外部链路到达率」刷到 100%。
+function groupKey(r) {
+  if (!r.source) return null;
+  if (r.source !== 'workflow_dispatch') return r.source;
+  return r.origin === 'external-cron' ? 'workflow_dispatch:external-cron' : 'workflow_dispatch:manual';
+}
+
 const groups = {};
 for (const r of rows) {
-  if (!r.source) continue;
-  (groups[r.source] ||= []).push(r);
+  const k = groupKey(r);
+  if (!k) continue;
+  (groups[k] ||= []).push(r);
 }
 
 const sources = {};
 for (const [k, v] of Object.entries(groups)) sources[k] = summarize(v, k);
 if (unattributed.length) sources._unattributed = summarize(unattributed, '_unattributed');
+
+// ---- 键名自检 ----
+// 这个文件最容易出的错不是算错，是「键名和数据对不上」：
+// EXPECTED 里写 dispatch，数据里存 workflow_dispatch，于是那组永远算不出保留率，
+// 表格显示「—」，没有任何东西报错，看起来就像「还没攒够数据」。
+// 判据：轮次 ≥ 2 却既不在 EXPECTED、也不在人工白名单里的组 = 认不出的来源。
+// 注意这条只报警不 exit —— 新来源出现是正常事，硬退会让构建挂掉；
+// 代价是它必须靠人看输出，和文章里讲的那批「静默」是同一类问题。
+// ---- 键名自检（两个方向）----
+//
+// 这个文件最容易出的错不是算错，是「键名和数据对不上」：
+// EXPECTED 里写 dispatch，数据里存 workflow_dispatch，于是那组永远算不出保留率，
+// 表格显示一个「—」，没有任何东西报错，看起来就像「还没攒够数据」。
+//
+// 方向一：数据里出现、EXPECTED 和人工白名单都没有 → 认不出的来源
+// 方向二：EXPECTED 里有、数据里 0 行，但存在一个名字很像的组 → 疑似键名写错
+//
+// 方向二才是真正踩过的那个。只查方向一，那个坑会完好无损地活下来。
+// 同样只报警不 exit：新来源是正常事，硬退会让构建挂掉。代价是必须靠人看。
+const MANUAL_SOURCES = new Set(['push', 'actions-log', 'workflow_dispatch:manual', '_unattributed']);
+const unrecognized = Object.entries(sources)
+  .filter(([k, v]) => !(k in EXPECTED) && !MANUAL_SOURCES.has(k) && v.rounds >= 2)
+  .map(([k, v]) => `${k}（${v.rounds} 轮）`);
+
+const mismatched = [];
+// 比对的必须是「原始 source 取值」，不是分组键。
+// 用分组键比会漏掉自己踩的那个坑：workflow_dispatch 被 groupKey 归进 :manual 后
+// 落在白名单里，于是「EXPECTED 写 dispatch、数据存 workflow_dispatch」永远不会被发现。
+const rawSources = new Set(rows.map((r) => r.source).filter(Boolean));
+for (const k of Object.keys(EXPECTED)) {
+  const src = k.split(':')[0];
+  if (rawSources.has(src)) continue; // 这个 source 真的出现过
+  const near = [...rawSources].filter((s) => s.includes(src) || src.includes(s));
+  if (near.length) mismatched.push(`EXPECTED 有「${k}」，但数据里只有 ${near.join(' / ')} —— 疑似键名写错`);
+}
+
+// 「无记录」和「0 轮」必须分开说。它们都曾经在表格里显示成「—」，
+// 但修复动作完全不同：前者要查链路跑没跑过／键名对不对，后者要查触发是否被丢。
+const statusOf = (v) => {
+  if (!v) return '无记录（链路没跑过，或键名对不上）';
+  if (v.rounds === 0) return '有记录但未成轮';
+  return `${v.rounds} 轮`;
+};
 
 const start = new Date(rows[0]._t);
 const end = new Date(rows[rows.length - 1]._t);
@@ -168,12 +272,14 @@ const num = (v, unit = '') => (v === null || v === undefined ? '—' : `${v}${un
 const fixed = (v, d = 1, unit = '') => (v === null || v === undefined ? '—' : `${v.toFixed(d)}${unit}`);
 const g = (k) => sources[k] || null;
 
-const d = g('dispatch');
+const d = g('workflow_dispatch:external-cron');
 const s = g('schedule');
+const m = g('workflow_dispatch:manual');
 
 // token 表：键名全部带 PROBE_ 前缀，overview-stats.js 会跳过它们
 const tokens = {
   PROBE_GENERATED: end.toISOString().slice(0, 10),
+  PROBE_GENERATED_AT: new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC',
   PROBE_WINDOW_START: start.toISOString().slice(0, 10),
   PROBE_WINDOW_END: end.toISOString().slice(0, 10),
   PROBE_WINDOW_DAYS: fixed(days),
@@ -181,15 +287,23 @@ const tokens = {
   PROBE_ROWS_UNATTR: String(unattributed.length),
   PROBE_UNATTR_RATIO: String(Math.round((unattributed.length / rows.length) * 100)),
 
-  PROBE_DISPATCH_ROUNDS: d ? String(d.rounds) : '—',
+  PROBE_WF_STATE: wf.known ? wf.state : '未知',
+  PROBE_WF_CHECKED: wf.known ? wf.checked_at.slice(0, 16).replace('T', ' ') + ' UTC' : '从未查过',
+  PROBE_WF_WHY: wf.known ? '查询于生成时刻，非实时' : wf.why,
+
+  PROBE_DISPATCH_ROUNDS: statusOf(d),
   PROBE_DISPATCH_GAP_MED: d ? num(d.gap_s.med, 's') : '—',
   PROBE_DISPATCH_GAP_P95: d ? num(d.gap_s.p95, 's') : '—',
   PROBE_DISPATCH_KEEP: d ? num(d.keep_pct, '%') : '—',
 
-  PROBE_SCHEDULE_ROUNDS: s ? String(s.rounds) : '—',
+  PROBE_SCHEDULE_ROUNDS: statusOf(s),
   PROBE_SCHEDULE_GAP_MED: s ? num(s.gap_s.med, 's') : '—',
   PROBE_SCHEDULE_GAP_P95: s ? num(s.gap_s.p95, 's') : '—',
   PROBE_SCHEDULE_KEEP: s ? num(s.keep_pct, '%') : '—',
+
+  // 手测轮次单独出：它不进任何保留率，但不能从表里消失——
+  // 读者需要知道「dispatch 那 9 行里有多少是我为了测试点的」
+  PROBE_MANUAL_ROUNDS: m ? String(m.rounds) : '0',
 
   PROBE_COMMENT_TTFB_DISPATCH:
     d && d.ttfb_ms.comment ? num(Math.round(d.ttfb_ms.comment.med), 'ms') : '—',
@@ -208,8 +322,21 @@ const payload = {
   rows_total: rows.length,
   rows_unattributed: unattributed.length,
   expected_s: EXPECTED,
+  promise_owner: PROMISE_OWNER,
+  workflow: wf,
+  // 哪些格子可以并排看、哪些一并不排就是在胡说。写进 payload 是为了
+  // 让下一次读这张表的人（包括三个月后的我）不用重新推一遍。
+  comparable: {
+    keep_pct: true, // 各自 vs 自己的承诺 → 可比
+    rounds: false, // dispatch 30min vs schedule 60min，轮次数不同源
+    gap_med: false, // 同上；并排只会得出「dispatch 更勤」这种废话
+    why: 'keep_pct 的分母是各自的承诺；rounds 与 gap_med 的分母是各自的配置间隔，不同源',
+  },
   round_gap_s: ROUND_GAP_S,
   sources,
+  // 空数组 = 键名和数据对上了。非空 = 统计器认不出某个来源，那组的保留率会永远「—」
+  unrecognized_sources: unrecognized,
+  mismatched_sources: mismatched,
   tokens,
 };
 
@@ -219,6 +346,14 @@ console.log(
     `${start.toISOString().slice(0, 10)} → ${end.toISOString().slice(0, 10)}（${days.toFixed(1)} 天）`
 );
 console.log(`[probe-report] 无来源标记：${unattributed.length} 行（${tokens.PROBE_UNATTR_RATIO}%），永久无法归因`);
+console.log(
+  `[probe-report] workflow state：${wf.known ? wf.state + '（查于 ' + tokens.PROBE_WF_CHECKED + '）' : '未知 —— ' + wf.why}`
+);
+if (unrecognized.length) {
+  console.error(`[probe-report] !! 认不出的来源：${unrecognized.join('、')}`);
+  console.error('[probe-report] !! 这些组的保留率会永远是「—」，但不会有任何东西报错');
+}
+for (const x of mismatched) console.error(`[probe-report] !! 键名疑似写错：${x}`);
 
 const head = ['source', '轮次', '间隔中位', '间隔p95', '保留率', 'comment TTFB', '失败'];
 const body = Object.entries(sources).map(([k, v]) => [
