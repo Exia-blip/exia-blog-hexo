@@ -21,7 +21,7 @@ name: Waline Keep Alive
 on:
   schedule:
     # UTC 0-15 点 = CST 8-23 点，每 2 小时整点
-    - cron: '0 */2 0-15 * * *'
+    - cron: '0 0,2,4,6,8,10,12,14 * * *'
   # 改本文件时顺带跑一次，便于验证脚本可用（不影响日常定时）
   push:
     paths:
