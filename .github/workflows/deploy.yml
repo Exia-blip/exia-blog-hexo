@@ -45,12 +45,14 @@ jobs:
 
       # CSS/JS/图片走一年强缓存，依赖引用带 ?v=<内容哈希>，漏挂会让用户长期看不到新样式；
       # 架构总览页的数字由构建期注入，断言没残留占位符且与产物实际一致；
-      # JSON-LD 由 helper 注入，断言每篇文章都有 BlogPosting + BreadcrumbList 且与 og/canonical 一致。
+      # JSON-LD 由 helper 注入，断言每篇文章都有 BlogPosting + BreadcrumbList 且与 og/canonical 一致；
+      # autolink 闸门断言产物里没有 markdown-it 自动补出的 http:// 链（AGESA 1.2.0.Ca 那种）。
       - name: Verify
         run: |
           node tools/verify-asset-version.js
           node tools/verify-overview-stats.js
           node tools/verify-json-ld.js
+          node tools/verify-autolink.js
 
       - name: Publish
         uses: cloudflare/wrangler-action@v4

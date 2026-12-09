@@ -61,6 +61,9 @@ markdown:
     xhtmlOut: false
     langPrefix: 'language-'
     breaks: true
+    # linkify 只负责「带协议头的裸 URL 自动成链」
+    # fuzzyLink（没有协议头也当域名）由 scripts/filters/markdown-it-fuzzy-link.js 关掉，
+    # 否则 AGESA 1.2.0.Ca / main.py / README.md 都会被转成 http://1.2.0.Ca 这种死链
     linkify: true
     typographer: false
     quotes: '“”‘’'
