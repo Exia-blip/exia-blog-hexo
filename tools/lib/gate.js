@@ -26,6 +26,13 @@ let selftestFailed = 0;
  * @param {Array<[string, () => boolean]>} cases  每条 [描述, 返回 true 表示该条通过]
  */
 function selftest(gate, cases) {
+  // 用例被删空 = 自检失效。这是最省事的「让闸门重新变绿」的办法，
+  // 所以它必须自己也是失败条件。
+  if (!Array.isArray(cases) || cases.length === 0) {
+    console.error(`[${gate}] 自检用例为空，闸门不可信，拒绝发布`);
+    process.exit(1);
+  }
+
   const results = [];
   for (const [name, fn] of cases) {
     let ok = false;
