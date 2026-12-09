@@ -24,3 +24,6 @@
 {"ts":"2026-12-08T14:50:54.083Z","ts_ms":1796741454083,"target":"keepalive","http":200,"total_ms":712,"ok":true,"source":"actions-log","run_id":"48086280591","timing":"time_total","gap_s":40884}
 {"ts":"2026-12-09T01:06:07.436Z","ts_ms":1796778367436,"target":"keepalive","http":200,"total_ms":5301,"ok":true,"source":"actions-log","run_id":"48201881932","timing":"time_total","gap_s":36913}
 {"ts":"2026-12-09T12:44:16.478Z","ts_ms":1796820256478,"target":"keepalive","http":200,"total_ms":5249,"ok":true,"source":"actions-log","run_id":"48304685491","timing":"time_total","gap_s":41889}
+{"ts":"2026-12-09T15:15:55.708Z","ts_ms":1796829355708,"target":"comment","http":200,"dns_ms":28,"tcp_ms":45,"tls_ms":90,"ttfb_ms":1259,"total_ms":1259,"bytes":32,"ok":true,"ray":null,"pop":null,"server":"Vercel","gap_s":1260}
+{"ts":"2026-12-09T15:15:56.981Z","ts_ms":1796829356981,"target":"article","http":200,"dns_ms":7,"tcp_ms":12,"tls_ms":57,"ttfb_ms":543,"total_ms":543,"bytes":44,"ok":true,"ray":null,"pop":null,"server":"Vercel","gap_s":1259}
+{"ts":"2026-12-09T15:15:57.531Z","ts_ms":1796829357531,"target":"site","http":200,"dns_ms":113,"tcp_ms":122,"tls_ms":142,"ttfb_ms":341,"total_ms":341,"bytes":0,"ok":true,"ray":"a674f7dd8aef52cc-LAX","pop":"LAX","server":"cloudflare","gap_s":1259}
