@@ -121,26 +121,74 @@ function scanSource(parser) {
   return { files: files.length, found };
 }
 
+// 从一段 HTML 里找出「自动补了 http://」的 <a>。抽成独立函数是为了能自我证伪。
+function findBadHttpLinks(html) {
+  const found = [];
+  const re = /<a\s[^>]*href="http:\/\/[^"]*"[^>]*>/g;
+  let m;
+  while ((m = re.exec(html))) {
+    const start = m.index + m[0].length;
+    const close = html.indexOf('</a>', start);
+    const inner = close > -1 ? html.slice(start, close).replace(/<[^>]*>/g, '') : '';
+    if (inner.startsWith('http://')) continue; // 原文自带的 http://，不是误转
+    found.push({ tag: m[0].slice(0, 120), text: inner.slice(0, 60) });
+  }
+  return found;
+}
+
 function scanOutput() {
   const files = walk(path.join(process.cwd(), 'public'), (n) => n.endsWith('.html'));
   const found = [];
   for (const f of files) {
     const html = fs.readFileSync(f, 'utf8');
-    const re = /<a\s[^>]*href="http:\/\/[^"]*"[^>]*>/g;
-    let m;
-    while ((m = re.exec(html))) {
-      // 只认同一个 <a> 里的可见文字（去掉标签）
-      const start = m.index + m[0].length;
-      const close = html.indexOf('</a>', start);
-      const inner = close > -1 ? html.slice(start, close).replace(/<[^>]*>/g, '') : '';
-      if (inner.startsWith('http://')) continue; // 原文自带的 http://，不是误转
-      found.push({ file: path.relative(process.cwd(), f), tag: m[0].slice(0, 120), text: inner.slice(0, 60) });
+    for (const h of findBadHttpLinks(html)) {
+      found.push({ file: path.relative(process.cwd(), f), ...h });
     }
   }
   return { files: files.length, found };
 }
 
+/**
+ * 闸门自己也必须被证伪过一次才能信。
+ *
+ * 2026-12-09 的第一版用 md.configure(扁平对象) 构造解析器；markdown-it 13 的
+ * configure() 只在参数带 .options 键时才调用 set()，扁平对象被静默忽略，
+ * 于是拿一个 linkify:false 的实例去查「有没有被 linkify 误转」——
+ * 0 命中、退出码 0、打印「通过」。假通过比被检测的问题更危险。
+ *
+ * 这里正反各喂一个已知答案的样本：
+ *   正例：markdown-it 默认配置必须把 1.2.0.Ca 转成 http://1.2.0.Ca
+ *   反例：detector 不能把「原文自带 http://」算成误转
+ * 任何一个不成立就 fail，不进真正的扫描。
+ */
+function selfCheck() {
+  const line = 'AGESA 1.2.0.Ca 修 CVE';
+  const hits = autoLinked(mdNaive, line);
+  if (!hits.some((h) => h.shown === '1.2.0.Ca' && h.href === 'http://1.2.0.Ca')) {
+    console.error('[verify-autolink] 自检失败：正例 1.2.0.Ca 没被默认解析器识别为 linkify 误转。');
+    console.error('  多半是 markdown-it 版本变了、或 mdNaive 的构造方式被改坏。闸门不可信，拒绝继续。');
+    return false;
+  }
+
+  const bad = findBadHttpLinks('<p>见 <a href="http://1.2.0.Ca">1.2.0.Ca</a></p>');
+  if (bad.length !== 1) {
+    console.error('[verify-autolink] 自检失败：产物检测器没认出已知误转样本。');
+    return false;
+  }
+
+  const good = findBadHttpLinks('<p>见 <a href="http://example.com">http://example.com</a></p>');
+  if (good.length !== 0) {
+    console.error('[verify-autolink] 自检失败：产物检测器把原文自带的 http:// 也算成了误转。');
+    return false;
+  }
+
+  console.log('[verify-autolink] 自检通过：正例命中 / 反例不误报');
+  return true;
+}
+
 function main() {
+  if (!selfCheck()) return 1;
+
   const out = scanOutput();
   const src = scanSource(mdNaive);
 
