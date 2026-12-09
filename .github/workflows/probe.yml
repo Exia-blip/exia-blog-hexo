@@ -1,0 +1,81 @@
+name: Probe
+
+# 定时采样 Waline / 站点的真实响应耗时，落成 JSONL。
+#
+# 为什么要有这个：
+#   「Waline 冷启动的真实失败率」这类文章，素材只有一张按间隔的曲线。
+#   keepalive 每 7 分钟 ping 一次，只 echo 进 Actions 日志——
+#   日志 90 天过期，等于每周制造 200 个数据点又全部丢掉。
+#
+# 为什么数据进 probe 分支而不是 main：
+#   deploy.yml 是 push 到 main 就构建。
+#   数据每小时 push 一次 main，等于每小时重建一次站点，纯浪费额度。
+#
+# 观测设计（重要）：
+#   采样固定 30 分钟一次。而 keepalive 已改为只在 UTC 00:00-15:59（CST 08:00-23:59）跑。
+#   → 白天：keepalive 把函数叫醒，probe 采到的是「热响应」，作为对照组
+#   → 夜间：keepalive 停了，probe 隔几小时来的第一发必然是「冷启动」
+#   两组一比，就能回答「保活到底值不值」，而不只是「冷启动有多慢」。
+#
+# 手动触发：Actions → Probe → Run workflow
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  push:
+    paths:
+      - '.github/workflows/probe.yml'
+      - 'tools/probe-waline.mjs'
+  workflow_dispatch:
+
+concurrency:
+  group: probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      # 脚本和 workflow 定义都在 main，数据在 probe 分支，分开 checkout
+      - name: Checkout 源码
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          path: src
+
+      - name: Checkout 数据分支
+        uses: actions/checkout@v7
+        with:
+          ref: probe
+          path: data
+
+      - name: 采样
+        env:
+          WALINE: https://exia-waline.vercel.app
+          SITE: https://exia.dpdns.org
+        run: |
+          set -uo pipefail
+          FILE="$GITHUB_WORKSPACE/data/waline/$(TZ='Asia/Shanghai' date +%Y-%m).jsonl"
+          node src/tools/probe-waline.mjs --out "$FILE"
+          # 探针故意不因失败退出：哪天 Waline 真挂了，我们要的是那几条 FAIL 记录，
+          # 不是一个红色 workflow 和空文件。
+          echo "--- 本月累计采样行数"
+          wc -l "$FILE"
+
+      - name: 提交数据
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE/data"
+          git config user.name "probe-bot"
+          git config user.email "probe-bot@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "无变化，跳过提交"
+            exit 0
+          fi
+          git commit -q -m "probe: $(TZ='Asia/Shanghai' date '+%F %H:%M') CST"
+          # cron 与手动触发可能撞车，rebase 后重试一次
+          git pull --rebase --autostash -q origin probe || true
+          git push -q origin probe
