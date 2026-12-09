@@ -20,3 +20,7 @@ chrome-profile/
 
 # 朋友圈数据缓存（构建期抓 RSS 的中间产物）
 .fcircle-cache.json
+
+# 探针与巡检的输出。历史数据在 probe 分支，不进 main——
+# push main 会触发部署，数据文件没理由每次都重建一遍站点
+data/
