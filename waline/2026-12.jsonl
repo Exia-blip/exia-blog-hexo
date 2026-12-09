@@ -1,0 +1,3 @@
+{"ts":"2026-12-09T14:14:08.388Z","ts_ms":1796825648388,"target":"comment","http":200,"dns_ms":24,"tcp_ms":47,"tls_ms":79,"ttfb_ms":4133,"total_ms":4133,"bytes":32,"ok":true,"gap_s":null}
+{"ts":"2026-12-09T14:14:12.535Z","ts_ms":1796825652535,"target":"article","http":200,"dns_ms":32,"tcp_ms":59,"tls_ms":90,"ttfb_ms":663,"total_ms":663,"bytes":44,"ok":true,"gap_s":null}
+{"ts":"2026-12-09T14:14:13.206Z","ts_ms":1796825653206,"target":"site","http":404,"dns_ms":166,"tcp_ms":196,"tls_ms":237,"ttfb_ms":473,"total_ms":473,"bytes":0,"ok":false,"gap_s":null,"body":"HTTP/2 404 date: Wed, 09 Dec 2026 14:14:13 GMT content-length: 0 referrer-policy: strict-origin-when-cross-origin report-to: {\"group\":\"cf-nel\",\"max_age\":60"}
