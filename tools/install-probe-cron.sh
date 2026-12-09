@@ -86,23 +86,43 @@ verify() {
   [[ -n "$NODE_BIN" ]] || die "node 不在 PATH 里，先装 Node 或设 NODE_BIN 绝对路径"
   [[ -f "$REPO_DIR/tools/dispatch-probe.mjs" ]] || die "找不到 $REPO_DIR/tools/dispatch-probe.mjs，仓库克隆了吗？"
   [[ -r "$ENV_FILE" ]] || die "env 文件不可读：$ENV_FILE（先跑不带 --verify 的安装）"
+  [[ -d "$(dirname "$LOG_FILE")" ]] || die "日志目录不存在：$(dirname "$LOG_FILE")"
+  [[ -w "$(dirname "$LOG_FILE")" ]] || die "日志目录不可写：$(dirname "$LOG_FILE")"
 
   # 显式加载 env 检查 token，避免把值打出来
   set -a; . "$ENV_FILE"; set +a
   [[ -n "${GH_PROBE_TOKEN:-}" ]] || die "$ENV_FILE 里 GH_PROBE_TOKEN 为空"
 
-  echo "--- 手动执行完整命令（与 crontab 完全一致）"
+  echo "--- 环境"
   echo "date: $(date -u +%FT%TZ)"
   echo "node: $NODE_BIN"
   echo "env:  $ENV_FILE (mode $(stat -c %a "$ENV_FILE" 2>/dev/null || echo '?'))"
   echo "log:  $LOG_FILE"
   echo "---"
-  # 不走 build_cmd 的重定向，让 204 结果直接可见
-  cd "$REPO_DIR"
-  "$NODE_BIN" tools/dispatch-probe.mjs
-  echo "--- 若上面是 HTTP 204，cron 链路即已跑通"
-  echo "--- 最近 10 行日志："
-  tail -10 "$LOG_FILE" 2>/dev/null || echo "(日志还没有，验证跑的是前台，下次 cron 才会写)"
+
+  # 关键在于**原样执行 crontab 那一条**，不是"功能等价的前台跑法"。
+  # 前台跑会漏掉重定向这一层：日志目录不可写 / logrotate 改了权限 /
+  # 磁盘满，都只在重定向处失败，而前台那次照样 204。这就是"手动过、cron 挂"的分叉。
+  # 注意别用 `cron_lines | head -1`：head 提前关管道会让 cron_lines 吃 SIGPIPE，
+  # 在 set -o pipefail 下整个脚本 141 退出。整串取回来再切第一行。
+  local all cmd rc
+  all="$(cron_lines)"
+  cmd="${all%%$'\n'*}"
+  cmd="$(printf '%s' "$cmd" | sed 's/^[^ ]* [^ ]* [^ ]* [^ ]* [^ ]* //')"
+  echo "--- 原样执行 crontab 第 1 行："
+  echo "\$ $cmd"
+  sh -c "$cmd" && rc=0 || rc=$?
+  echo "--- 退出码 $rc"
+
+  echo "--- $LOG_FILE 最后 5 行："
+  tail -5 "$LOG_FILE" 2>/dev/null || echo "(日志文件不存在)"
+
+  if tail -20 "$LOG_FILE" 2>/dev/null | grep -q 'HTTP 204'; then
+    echo "--- 通过：cron 链路可执行，204 已落进日志"
+  else
+    echo "--- 失败：日志里没有 HTTP 204，看看上面哪一步没走通" >&2
+    exit 1
+  fi
 }
 
 uninstall() {
