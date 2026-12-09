@@ -19,6 +19,13 @@ https://exia.dpdns.org/js/pug.min.js
 # 注意末尾斜杠——不带斜杠的 /posts/ecb6de65 是 404/BYPASS，清它没意义。
 https://exia.dpdns.org/posts/ecb6de65/
 
+# --- 列表页：每次部署后必清 ---
+# 首页是唯一「内容一变就该立刻变」又「路径永远固定」的页面，之前不在清单里，
+# 于是 12-09 那份响应带着 s-maxage=604800 进了边缘，Age 走到 86997（24 小时）
+# 仍在 HIT：文章全在、sitemap 全在、归档可见，只有首页一条新文章都不露出。
+# 源站现在给的是 s-maxage=60，但缓存对象里的旧头不会自己消失，必须显式清。
+https://exia.dpdns.org/
+
 # --- 裸路径旧副本：CSS/JS（当前构建与边缘差 128KB 的 index.css 在内） ---
 https://exia.dpdns.org/css/index.css
 https://exia.dpdns.org/css/custom.css

@@ -1,6 +1,6 @@
 {
   "_note": "由 tools/probe-report.mjs 生成，勿手改。tokens 由 scripts/events/probe-stats.js 在 exit 阶段注入文章里的 @@PROBE_*@@ 占位符。",
-  "generated": "2026-12-09T16:59:04.816Z",
+  "generated": "2026-12-09T17:04:20.003Z",
   "window": {
     "start": "2026-12-02T15:13:46.729Z",
     "end": "2026-12-09T16:57:51.132Z",
@@ -198,7 +198,7 @@
   "mismatched_sources": [],
   "tokens": {
     "PROBE_GENERATED": "2026-12-09",
-    "PROBE_GENERATED_AT": "2026-12-09 16:59 UTC",
+    "PROBE_GENERATED_AT": "2026-12-09 17:04 UTC",
     "PROBE_WINDOW_START": "2026-12-02",
     "PROBE_WINDOW_END": "2026-12-09",
     "PROBE_WINDOW_DAYS": "7.1",
