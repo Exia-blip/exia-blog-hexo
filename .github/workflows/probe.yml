@@ -62,6 +62,8 @@ jobs:
         env:
           WALINE: https://exia-waline.vercel.app
           SITE: https://exia.dpdns.org
+          # dispatch vs schedule：一周后直接对比两条链路的到达率
+          PROBE_SOURCE: ${{ github.event_name }}
         run: |
           set -uo pipefail
           FILE="$GITHUB_WORKSPACE/data/waline/$(TZ='Asia/Shanghai' date +%Y-%m).jsonl"
@@ -70,6 +72,8 @@ jobs:
           # 不是一个红色 workflow 和空文件。
           echo "--- 本月累计采样行数"
           wc -l "$FILE"
+          echo "--- 心跳（外部 watchdog 判活用）"
+          cat "$(dirname "$FILE")/last-seen.json"
 
       - name: 提交数据
         run: |

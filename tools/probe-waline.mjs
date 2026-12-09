@@ -15,20 +15,30 @@
  * 输出
  *   每行一个 JSON，字段见下方 record()。默认追加到 data/waline/<YYYY-MM>.jsonl。
  *   gap_s = 距同 target 上一次采样的秒数，用来画「空闲时长 vs TTFB」散点。
+ *   source = 触发来源（dispatch / schedule / push / manual），一周后用来对比
+ *            两条链路的存活率——外部 cron 的到达率才是真正要盯的指标。
+ *   同目录另写 last-seen.json：最近一次心跳的时间戳与来源，外部机器 watchdog 读它判活。
  *
  * 用法
  *   node tools/probe-waline.mjs                      # 追加到默认路径
  *   node tools/probe-waline.mjs --out /tmp/x.jsonl   # 指定文件
  *   node tools/probe-waline.mjs --dry                # 只打印，不写文件
+ *
+ * 环境变量
+ *   PROBE_SOURCE  触发来源，由 workflow 传 github.event_name；缺省 manual
+ *   GITHUB_RUN_ID / GITHUB_REPOSITORY / GITHUB_SERVER_URL  心跳里记 run 链接
  */
 
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, appendFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, appendFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 
 const WALINE = process.env.WALINE || 'https://exia-waline.vercel.app';
 const SITE = process.env.SITE || 'https://exia.dpdns.org';
 const TIMEOUT_S = 30;
+// GitHub Actions 会把 github.event_name 传进来：workflow_dispatch / schedule / push。
+// 一条记录知道自己是谁触发的，一周后就能直接对比两条链路的到达率。
+const SOURCE = process.env.PROBE_SOURCE || 'manual';
 
 // 探测点。expect 用来判定「成功」：http 状态必须等于它，且（若给了 bodyOk）响应体里必须出现该子串。
 const TARGETS = [
@@ -117,6 +127,8 @@ function probe(target, prevMs) {
   return {
     ts: new Date(startedAt).toISOString(),
     ts_ms: startedAt,
+    source: SOURCE,
+    run_id: process.env.GITHUB_RUN_ID || null,
     target: target.name,
     http: http === undefined || http === '' ? null : Number(http),
     dns_ms: ms(dns),
@@ -152,6 +164,21 @@ for (const r of records) {
 }
 
 if (!dry) {
+  // 心跳：外部机器 watchdog 的唯一判据。// 只记「这次 workflow 跑到了」，不记采样成功与否——
+  // Waline 挂了也要更新心跳，否则 watchdog 会把真故障误报成「采集链路死了」。
+  // 路径固定在数据目录，和 JSONL 一起 push 到 probe 分支。
+  const beatPath = resolve(dirname(outPath), 'last-seen.json');
+  const beat = {
+    ts: new Date().toISOString(),
+    ts_ms: Date.now(),
+    source: SOURCE,
+    run_id: process.env.GITHUB_RUN_ID || null,
+    points: records.length,
+    failed: records.filter((r) => !r.ok).length,
+  };
+  writeFileSync(beatPath, JSON.stringify(beat) + '\n');
+  console.log(`[probe] 心跳 → ${beatPath}`);
+
   const bad = records.filter((r) => !r.ok);
   console.log(`[probe] ${records.length} 点 → ${outPath}`);
   for (const r of records) {

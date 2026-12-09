@@ -15,8 +15,17 @@
  * 用法：
  *   GH_PROBE_TOKEN=xxx node tools/dispatch-probe.mjs           # 触发一次采样
  *   GH_PROBE_TOKEN=xxx node tools/dispatch-probe.mjs --check   # 只验 token，不触发
+ *   node tools/dispatch-probe.mjs --watchdog                   # 只查心跳，不需要 token
  *
- * 退出码：0 成功；2 缺凭据；1 调用失败。
+ * watchdog（防止「采集端自己也会骗你」）：
+ *   probe workflow 每次跑完在 probe 分支写 waline/last-seen.json。
+ *   --watchdog 读它，超过 PROBE_STALE_MIN（默认 90 分钟）没更新就报警 + 退出 1。
+ *   读心跳走 raw.githubusercontent.com 公开地址，**不依赖 token**——
+ *   token 到期/失效时 watchdog 反而最该能叫，这是故意的。
+ *   外部机器挂掉时 watchdog 也一起挂，这是同一个单点，无法自证；
+ *   要跨机器兜底只能靠第二个独立观察者（另一个 cron 服务 / CF Cron Trigger）。
+ *
+ * 退出码：0 成功；2 缺凭据；1 调用失败或心跳陈旧。
  *
  * 外部机器 crontab 示例（每 30 分钟，token 放 Secret/环境变量而不是写进脚本）：
  *   SHELL=/bin/bash
@@ -32,8 +41,10 @@ const REPO = (process.env.GH_REPO || 'Exia-blip/exia-blog-hexo').replace(/^\/+|\
 const WORKFLOW = 'probe.yml';
 const API = 'https://api.github.com';
 const CHECK_ONLY = process.argv.includes('--check');
+const WATCHDOG = process.argv.includes('--watchdog');
+const STALE_MIN = Number(process.env.PROBE_STALE_MIN || 90);
 
-if (!TOKEN) {
+if (!TOKEN && !WATCHDOG) {
   console.error('缺少 GH_PROBE_TOKEN 环境变量。token 只放外部机器 Secret，别写进文件。');
   process.exit(2);
 }
@@ -69,7 +80,48 @@ function stamp() {
   return new Date().toISOString().replace('T', ' ').replace(/\.\d+Z$/, 'Z');
 }
 
+async function watchdog() {
+  // raw 公开地址：probe 分支的心跳文件。带 token 也行，但不依赖它——
+  // token 过期时 watchdog 必须还能叫，否则最常见的失效模式恰好静默。
+  const url = `https://raw.githubusercontent.com/${REPO}/probe/waline/last-seen.json`;
+  const headers = { Accept: 'application/json', 'Cache-Control': 'no-cache', 'User-Agent': 'exia-probe-watchdog' };
+  if (TOKEN) headers.Authorization = `Bearer ${TOKEN}`;
+  let res;
+  try {
+    res = await fetch(url, { headers });
+  } catch (e) {
+    console.error(`[${stamp()}] WATCHDOG 网络失败: ${e.message}`);
+    process.exit(1);
+  }
+  if (!res.ok) {
+    console.error(`[${stamp()}] WATCHDOG 读心跳失败 HTTP ${res.status}: ${url}`);
+    process.exit(1);
+  }
+  let beat;
+  try { beat = await res.json(); } catch (e) {
+    console.error(`[${stamp()}] WATCHDOG 心跳不是合法 JSON: ${e.message}`);
+    process.exit(1);
+  }
+  if (!Number.isFinite(beat.ts_ms)) {
+    console.error(`[${stamp()}] WATCHDOG 心跳缺 ts_ms 字段`);
+    process.exit(1);
+  }
+  const ageMin = (Date.now() - beat.ts_ms) / 60000;
+  const status = beat.failed ? `（上次 ${beat.failed}/${beat.points} 点失败）` : '';
+  if (ageMin > STALE_MIN) {
+    console.error(`[${stamp()}] ⚠ WATCHDOG 心跳陈旧 ${ageMin.toFixed(1)} 分钟 > ${STALE_MIN} 分钟阈值${status}`);
+    console.error(`  上次: ${beat.ts} source=${beat.source || '?'} run_id=${beat.run_id || '?'}`);
+    console.error(`  采集链路已停。检查外部机器 cron、token、GitHub Actions 状态。`);
+    process.exit(1);
+  }
+  console.log(`[${stamp()}] WATCHDOG 正常: 心跳 ${ageMin.toFixed(1)} 分钟前，source=${beat.source || '?'}${status}`);
+}
+
 try {
+  if (WATCHDOG) {
+    await watchdog();
+    process.exit(0);
+  }
   const who = await call('GET', '/user');
   if (!who.res.ok) {
     fail('GET', '/user', who.res.status, who.json, who.text);
