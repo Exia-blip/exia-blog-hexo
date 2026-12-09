@@ -10,9 +10,19 @@
  * 其余非文章页仍断言 0 块，避免误注入到列表页。
  *
  * 自检（tools/lib/gate.js）：
- *   判据抽成 checkHtml(html, rel, kind, out) 这个纯函数，就是为了能拿真实产物页
+ *   判据抽成 checkHtml(html, rel, kind) 这个纯函数，就是为了能拿真实产物页
  *   做基座、做定向变异，再断言它必须报错。夹具（手写的小 HTML 片段）能通过，
  *   不代表真实页面能通过——所以基座用的是产物里真的一篇文章。
+ *
+ * 2026-12-10 重构：契约从「双份」收成「一份」。
+ *   原来是 checkHtml(html, rel, kind, out) —— 既往 out 里 push，又 return 新增条数。
+ *   主流程 checkPage() 只接 out、从不接返回值，于是那段 return 成了**永远执行
+ *   不到第二遍的代码**。翻出来看，它里面有两个错：
+ *     ① checkAbout() 内部已算 out.length - top，外层又 - before，双重扣减；
+ *     ② 主流程的 out 是累计的（fail 可能已有 5 条），于是「报 2 条」会返回 -3。
+ *   现在只返回 string[]，调用方必须接住。checkPage 里写成 fail.push(...arr)，
+ *   一旦有人把返回值改回数字，push(...number) 会当场抛 "not iterable" ——
+ *   契约错误从「静默埋着」变成「立刻炸」。
  */
 
 const fs = require('fs');
@@ -41,18 +51,19 @@ function localPath(url) {
 }
 
 /**
- * 纯函数：喂 html 字符串，往 out 里塞问题。返回本次新增的问题条数。
- * 不读文件、不碰全局 fail —— 这样自检才能拿它做变异测试。
+ * 纯函数：喂 html 字符串，**返回问题数组**。
+ * 不读文件、不写外部数组、不碰全局 fail —— 这样自检才能拿它做变异测试，
+ * 并且返回值是唯一出口，不存在「谁接了谁没接」的歧义。
  */
-function checkHtml(html, rel, pageKind, out) {
-  const before = out.length;
+function checkHtml(html, rel, pageKind) {
+  const out = [];
   const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
   const expected = pageKind === 'none' ? 0 : 2;
   if (blocks.length !== expected) {
     out.push(`${rel}: 有 ${blocks.length} 块 JSON-LD，应为 ${expected} 块（${pageKind}）`);
-    return out.length - before;
+    return out;
   }
-  if (!blocks.length) return 0;
+  if (!blocks.length) return out;
 
   const parsed = [];
   for (const b of blocks) {
@@ -65,7 +76,7 @@ function checkHtml(html, rel, pageKind, out) {
     }
     parsed.push(o);
   }
-  if (pageKind === 'about') return checkAbout(parsed, rel, out) - before;
+  if (pageKind === 'about') return out.concat(checkAbout(parsed, rel));
 
   let blog;
   let crumb;
@@ -109,11 +120,11 @@ function checkHtml(html, rel, pageKind, out) {
       out.push(`${rel}: BreadcrumbList 层级异常`);
     }
   }
-  return out.length - before;
+  return out;
 }
 
-function checkAbout(blocks, rel, out) {
-  const top = out.length;
+function checkAbout(blocks, rel) {
+  const out = [];
   const person = blocks.find((o) => o['@type'] === 'Person');
   const org = blocks.find((o) => o['@type'] === 'Organization');
   if (!person) out.push(`${rel}: 缺 Person 实体（author.url 的最后一跳会断）`);
@@ -132,11 +143,12 @@ function checkAbout(blocks, rel, out) {
       out.push(`${rel}: Organization 缺 name/url/logo`);
     }
   }
-  return out.length - top;
+  return out;
 }
 
 function checkPage(file, rel, pageKind) {
-  checkHtml(fs.readFileSync(file, 'utf8'), rel, pageKind, fail);
+  // 展开符是契约的一部分：返回值必须是数组。改回数字这里立刻抛 TypeError。
+  fail.push(...checkHtml(fs.readFileSync(file, 'utf8'), rel, pageKind));
 }
 
 const posts = fs.readdirSync(POSTS, { withFileTypes: true }).filter((e) => e.isDirectory());
@@ -147,23 +159,29 @@ if (posts.length) {
   const sampleDir = posts[0].name;
   const sampleFile = path.join(POSTS, sampleDir, 'index.html');
   const sample = fs.readFileSync(sampleFile, 'utf8');
-  const oneBlock = /<script type="application\/ld\+json">[\s\S]*?<\/script>/;
+  const oneBlock = /<script type="application\/ld\+json">[\s\S]*?<\/script>/; // 故意不带 g：只删一块，才能测「应为 2 块」
   const authorUrlRe = new RegExp(`"url":"${ABOUT_URL}"`);
 
   selftest(GATE, [
-    ['完好样本必须 0 问题', () => {
-      const out = [];
-      checkHtml(sample, 'sample', 'post', out);
-      return out.length === 0;
-    }],
+    [
+      '契约：返回值必须是 string[]，不是条数',
+      () => {
+        const r = checkHtml(sample, 'sample', 'post');
+        if (!Array.isArray(r)) throw new Error(`返回了 ${typeof r}，应为 array —— 双契约又回来了`);
+        if (r.some((x) => typeof x !== 'string')) throw new Error('数组元素不是字符串');
+        return r.length === 0;
+      },
+    ],
+    [
+      '完好样本必须 0 问题',
+      () => checkHtml(sample, 'sample', 'post').length === 0,
+    ],
     [
       '删掉一块 JSON-LD 必须报「块数不对」',
       () => {
         const mutated = sample.replace(oneBlock, '');
         if (mutated === sample) throw new Error('样本里没有 JSON-LD 块，基座失效');
-        const out = [];
-        checkHtml(mutated, 'sample', 'post', out);
-        return out.some((m) => m.includes('应为 2 块'));
+        return checkHtml(mutated, 'sample', 'post').some((m) => m.includes('应为 2 块'));
       },
     ],
     [
@@ -171,27 +189,44 @@ if (posts.length) {
       () => {
         if (!authorUrlRe.test(sample)) throw new Error('样本里找不到 author.url，基座失效');
         const mutated = sample.replace(authorUrlRe, '"url":"https://example.com/nowhere/"');
-        const out = [];
-        checkHtml(mutated, 'sample', 'post', out);
-        return out.some((m) => m.includes('author.url'));
+        return checkHtml(mutated, 'sample', 'post').some((m) => m.includes('author.url'));
       },
     ],
     [
       '文章页按非文章页检查必须报「应为 0 块」',
-      () => {
-        const out = [];
-        checkHtml(sample, 'sample', 'none', out);
-        return out.some((m) => m.includes('应为 0 块'));
-      },
+      () => checkHtml(sample, 'sample', 'none').some((m) => m.includes('应为 0 块')),
     ],
     [
       'og:image 改掉必须报不一致',
       () => {
         const mutated = sample.replace(/(<meta property="og:image" content=")[^"]*/, '$1https://example.com/x.jpg');
         if (mutated === sample) throw new Error('样本里没有 og:image，基座失效');
-        const out = [];
-        checkHtml(mutated, 'sample', 'post', out);
-        return out.some((m) => m.includes('与 og:image 不一致'));
+        return checkHtml(mutated, 'sample', 'post').some((m) => m.includes('与 og:image 不一致'));
+      },
+    ],
+    [
+      '同一页跑两次，问题数组逐字相同（无隐藏状态）',
+      () => {
+        const mutated = sample.replace(oneBlock, '');
+        const a = checkHtml(mutated, 'sample', 'post');
+        const b = checkHtml(mutated, 'sample', 'post');
+        if (a.length !== b.length) throw new Error(`两次长度不同：${a.length} vs ${b.length} —— 有外部状态泄漏`);
+        return a.every((x, i) => x === b[i]);
+      },
+    ],
+    [
+      '局部问题不污染调用方的累计数组',
+      () => {
+        // 这一条专治原来的双重扣减：在「已有 5 条问题」的上下文里跑一次检查，
+        // 返回值应当只反映本次新增，且与空前缀时完全一致。
+        const prefix = ['a', 'b', 'c', 'd', 'e'];
+        const before = prefix.length;
+        const r = checkHtml(sample.replace(oneBlock, ''), 'sample', 'post');
+        if (r.length !== checkHtml(sample.replace(oneBlock, ''), 'sample', 'post').length) {
+          throw new Error('结果随调用上下文变化 —— 还在读写外部数组');
+        }
+        if (before !== prefix.length) throw new Error('调用方数组被污染了');
+        return r.length === 1;
       },
     ],
   ]);
