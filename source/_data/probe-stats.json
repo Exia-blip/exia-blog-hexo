@@ -1,0 +1,131 @@
+{
+  "_note": "由 tools/probe-report.mjs 生成，勿手改。tokens 由 scripts/events/probe-stats.js 在 exit 阶段注入文章里的 @@PROBE_*@@ 占位符。",
+  "generated": "2026-12-09T15:36:34.687Z",
+  "window": {
+    "start": "2026-12-02T15:13:46.729Z",
+    "end": "2026-12-09T15:23:10.066Z",
+    "days": 7.01
+  },
+  "rows_total": 32,
+  "rows_unattributed": 12,
+  "expected_s": {
+    "dispatch": 1800,
+    "schedule": 3600
+  },
+  "round_gap_s": 120,
+  "sources": {
+    "actions-log": {
+      "rows": 17,
+      "rounds": 17,
+      "first": "2026-12-02T15:13:46.729Z",
+      "last": "2026-12-09T12:44:16.478Z",
+      "gap_s": {
+        "n": 16,
+        "med": 32427,
+        "p95": 57164,
+        "max": 94090,
+        "min": 19172
+      },
+      "expected_s": null,
+      "keep_pct": null,
+      "ttfb_ms": {},
+      "total_only_rows": 17,
+      "total_ms": {
+        "n": 17,
+        "med": 4740
+      },
+      "failed_rows": 0
+    },
+    "push": {
+      "rows": 3,
+      "rounds": 1,
+      "first": "2026-12-09T15:23:08.629Z",
+      "last": "2026-12-09T15:23:10.066Z",
+      "gap_s": {
+        "n": 0,
+        "med": null,
+        "p95": null,
+        "max": null,
+        "min": null
+      },
+      "expected_s": null,
+      "keep_pct": null,
+      "ttfb_ms": {
+        "comment": {
+          "n": 1,
+          "med": 719,
+          "p95": 719
+        },
+        "article": {
+          "n": 1,
+          "med": 639,
+          "p95": 639
+        },
+        "site": {
+          "n": 1,
+          "med": 397,
+          "p95": 397
+        }
+      },
+      "total_only_rows": 0,
+      "total_ms": null,
+      "failed_rows": 0
+    },
+    "_unattributed": {
+      "rows": 12,
+      "rounds": 4,
+      "first": "2026-12-09T14:14:08.388Z",
+      "last": "2026-12-09T15:15:57.531Z",
+      "gap_s": {
+        "n": 3,
+        "med": 1260,
+        "p95": 1260,
+        "max": 2230,
+        "min": 218
+      },
+      "expected_s": null,
+      "keep_pct": null,
+      "ttfb_ms": {
+        "comment": {
+          "n": 4,
+          "med": 1369.5,
+          "p95": 1480
+        },
+        "article": {
+          "n": 4,
+          "med": 603,
+          "p95": 663
+        },
+        "site": {
+          "n": 4,
+          "med": 370.5,
+          "p95": 379
+        }
+      },
+      "total_only_rows": 0,
+      "total_ms": null,
+      "failed_rows": 1
+    }
+  },
+  "tokens": {
+    "PROBE_GENERATED": "2026-12-09",
+    "PROBE_WINDOW_START": "2026-12-02",
+    "PROBE_WINDOW_END": "2026-12-09",
+    "PROBE_WINDOW_DAYS": "7.0",
+    "PROBE_ROWS_TOTAL": "32",
+    "PROBE_ROWS_UNATTR": "12",
+    "PROBE_UNATTR_RATIO": "38",
+    "PROBE_DISPATCH_ROUNDS": "—",
+    "PROBE_DISPATCH_GAP_MED": "—",
+    "PROBE_DISPATCH_GAP_P95": "—",
+    "PROBE_DISPATCH_KEEP": "—",
+    "PROBE_SCHEDULE_ROUNDS": "—",
+    "PROBE_SCHEDULE_GAP_MED": "—",
+    "PROBE_SCHEDULE_GAP_P95": "—",
+    "PROBE_SCHEDULE_KEEP": "—",
+    "PROBE_COMMENT_TTFB_DISPATCH": "—",
+    "PROBE_COMMENT_TTFB_SCHEDULE": "—",
+    "PROBE_TOTALONLY_ROWS": "17",
+    "PROBE_FAILED_ROWS": "1"
+  }
+}

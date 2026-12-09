@@ -145,7 +145,11 @@ function inject() {
   // 「245 个文件」这类 token 的话，就原样印在首页上给读者看了。
   // 2026-12-05 实测：只有 /index.html 残留 13 处，正是这个渠道。
   // 所以按页面挑 target 是错的方向——只要产物里有 token，就应该被替换。
-  const htmlFiles = walk(hexo.public_dir).filter((f) => f.endsWith('.html'));
+  //
+  // .xml 也要扫：atom.xml 的 content:encoded 是全文，search.xml 存全部文章的
+  // 原始正文。2026-12-10 实测这两个文件里躺着 40+ 处 SITE_FILES / POST_COUNT，
+  // 站内搜一下 token 名就能搜出来。之前只扫 .html，一直没发现。
+  const htmlFiles = walk(hexo.public_dir).filter((f) => f.endsWith('.html') || f.endsWith('.xml'));
 
   for (const abbr of TARGET_ABBRS) {
     const file = path.join(hexo.public_dir, 'posts', abbr, 'index.html');
@@ -173,7 +177,9 @@ function inject() {
     totalHits += hits;
     touched.push(`${path.relative(hexo.public_dir, file).replace(/\\/g, '/')}×${hits}`);
 
-    const left = after.match(/@@[A-Z0-9_]+@@/g);
+    // PROBE_ 前缀归 probe-stats.js（字母序 o < p，本脚本先跑，那时它们还没被替换）。
+    // 不豁免的话这里会先报一轮假警告，日志里看起来像注入失败。
+    const left = after.match(/@@(?!PROBE_)[A-Z0-9_]+@@/g);
     if (left) hexo.log.warn(`[overview-stats] ${file} 残留未知 token：${[...new Set(left)].join(' ')}`);
   }
 
