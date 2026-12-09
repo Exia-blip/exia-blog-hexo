@@ -474,7 +474,10 @@ footer:
       - link: https://hexo.io/ #徽标指向网站链接
         shields: /img/badge/hexo.svg #徽标API
         message: 博客框架为Hexo_v8.1.2 #徽标提示语
-      - link: https://hexo.anheyu.com/
+      # 原指作者主站 https://hexo.anheyu.com/。2026-12-09 实测三次 522（源站连不上，
+      # 同作者的 docs.anheyu.com 正常），而这一条在每页页脚都渲染，全站 168 处。
+      # 改指文档站：同一作者、同一主题、带安装说明，语义没偏。作者站恢复后可改回。
+      - link: https://docs.anheyu.com/
         shields: /img/badge/anzhiyu.svg
         message: 本站使用AnZhiYu主题_v1.7.1
       # - link: https://www.dogecloud.com/
