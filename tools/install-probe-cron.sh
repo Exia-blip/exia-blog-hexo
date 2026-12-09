@@ -21,16 +21,65 @@ set -euo pipefail
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ENV_FILE="${PROBE_ENV_FILE:-/etc/exia-probe.env}"
 LOG_FILE="${PROBE_LOG_FILE:-/var/log/probe-dispatch.log}"
-CRON_TAG="# exia-probe-cron (managed by tools/install-probe-cron.sh)"
+CRON_TAG="# exia-probe-cron"          # 只做标记，必须拼在命令**末尾**
 NODE_BIN="$(command -v node || true)"
-MINUTES="${PROBE_CRON_MINUTES:-30}"   # 默认每 30 分钟；先挂通可设 60
+MINUTES="${PROBE_CRON_MINUTES:-30}"    # 默认每 30 分钟；先挂通可设 60
+OFFSET="${PROBE_CRON_OFFSET:-7}"       # 起始分钟，避开整点和半点的调度洪峰
 
 die() { echo "ERROR: $*" >&2; exit 1; }
 
 # 完整命令：cron 和 --verify 跑的是同一个东西，避免"手动过、cron 挂"的分叉。
 # token 从 env 文件 source，不写进 crontab、不进命令行、不进仓库。
+#
+# 注意 CRON_TAG 的位置：它只能拼在**最后**，作为 sh 的行尾注释。
+# 拼在时间字段和命令之间会让整条命令变成注释——`sh -c '# tag && cd ...'`
+# 直接 0 退出、什么都不做。这是最难发现的一类失败：crontab -l 看着正常，
+# 系统日志里也没有报错，只是永远没有效果。
 build_cmd() {
-  printf '%s' "cd $(printf '%q' "$REPO_DIR") && set -a && . $(printf '%q' "$ENV_FILE") && set +a && $(printf '%q' "$NODE_BIN") tools/dispatch-probe.mjs >> $(printf '%q' "$LOG_FILE") 2>&1"
+  printf '%s' "cd $(printf '%q' "$REPO_DIR") && set -a && . $(printf '%q' "$ENV_FILE") && set +a && $(printf '%q' "$NODE_BIN")"
+}
+
+# 采样行 + 守夜行。守夜不依赖 token（读 raw 公开地址），
+# 所以 token 过期时它反而还能叫出来。
+cron_lines() {
+  printf '%s-%s/%s * * * * %s tools/dispatch-probe.mjs >> %s 2>&1 %s\n' \
+    "$OFFSET" 59 "$MINUTES" "$(build_cmd)" "$(printf '%q' "$LOG_FILE")" "$CRON_TAG"
+  printf '%s * * * * %s tools/dispatch-probe.mjs --watchdog >> %s 2>&1 %s\n' \
+    "$((OFFSET + 5))" "$(build_cmd)" "$(printf '%q' "$LOG_FILE")" "$CRON_TAG"
+}
+
+print_plan() {
+  echo "=== /etc/exia-probe.env（chmod 600）==="
+  cat <<EOF
+GH_PROBE_TOKEN=PASTE_TOKEN_HERE
+GH_REPO=Exia-blip/exia-blog-hexo
+PROBE_STALE_MIN=90
+EOF
+  echo
+  echo "=== /etc/logrotate.d/exia-probe ==="
+  cat <<EOF
+$LOG_FILE {
+    daily
+    rotate 7
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+    su root root
+}
+EOF
+  echo
+  echo "=== crontab -e 追加（node: ${NODE_BIN:-<未找到>}）==="
+  if [[ -z "$NODE_BIN" ]]; then
+    echo "# node 不在当前 PATH 里。先 command -v node 拿绝对路径，替换下面 <NODE_PATH>"
+    NODE_BIN="<NODE_PATH>"
+  fi
+  cron_lines
+  echo
+  echo "=== 时间点说明 ==="
+  echo "采样：每小时的第 $OFFSET 和 $((OFFSET + MINUTES)) 分（$OFFSET-59/$MINUTES），避开 0/30 分的调度洪峰"
+  echo "守夜：每小时的第 $((OFFSET + 5)) 分，错开采样 5 分钟，检查心跳是否超过 \${PROBE_STALE_MIN:-90} 分钟没更新"
 }
 
 verify() {
@@ -58,15 +107,16 @@ verify() {
 
 uninstall() {
   if command -v crontab >/dev/null 2>&1; then
-    crontab -l 2>/dev/null | grep -vF "$CRON_TAG" | grep -vF "exia-probe.mjs" | crontab - || true
+    crontab -l 2>/dev/null | grep -vF "$CRON_TAG" | grep -vF "dispatch-probe.mjs" | crontab - || true
   fi
   echo "已移除 crontab 行。env 文件 $ENV_FILE 和日志 $LOG_FILE 保留（凭据不自动删）。"
 }
 
 case "${1:-}" in
+  --print) print_plan; exit 0 ;;
   --verify) verify; exit 0 ;;
   --uninstall) uninstall; exit 0 ;;
-  -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
+  -h|--help) sed -n '2,22p' "$0"; exit 0 ;;
   "") ;;
   *) die "未知参数: $1" ;;
 esac
@@ -113,7 +163,7 @@ EOF
 fi
 
 # crontab：先删旧的同一行再追加，保证幂等
-NEW_LINE="*/$MINUTES * * * * $CRON_TAG $(build_cmd)"
+NEW_LINES="$(cron_lines)"
 if command -v crontab >/dev/null 2>&1; then
   OLD="$(crontab -l 2>/dev/null || true)"
   FILTERED="$(printf '%s\n' "$OLD" | grep -vF "$CRON_TAG" | grep -vF "dispatch-probe.mjs" || true)"
@@ -121,12 +171,12 @@ if command -v crontab >/dev/null 2>&1; then
   FILTERED="$(printf '%s' "$FILTERED" | sed '/^$/d')"
   {
     [[ -n "$FILTERED" ]] && printf '%s\n' "$FILTERED"
-    printf '%s\n' "$NEW_LINE"
+    printf '%s\n' "$NEW_LINES"
   } | crontab -
 fi
 
-echo "已安装 crontab（每 $MINUTES 分钟）："
-crontab -l 2>/dev/null | grep -F "$CRON_TAG" || echo "$NEW_LINE"
+echo "已安装 crontab（采样每 $MINUTES 分钟 + 每小时守夜）："
+crontab -l 2>/dev/null | grep -F "$CRON_TAG" || echo "$NEW_LINES"
 echo ""
 echo "下一步："
 echo "  1. 把 token 粘进 $ENV_FILE（chmod 600 已设好）"
