@@ -26,6 +26,7 @@
 const fs = require('fs');
 const path = require('path');
 const MarkdownIt = require('markdown-it');
+const { scanAssert } = require('./lib/gate');
 
 // 与 _config.yml 的 markdown 段保持一致，唯一差别是 fuzzyLink 状态
 const BASE = {
@@ -193,6 +194,14 @@ function main() {
   const src = scanSource(mdNaive);
 
   console.log(`[verify-autolink] 产物 ${out.files} 个 HTML | 源码 ${src.files} 个 md`);
+
+  // 扫描量断言：扫到 0 个页面时「没有自动补链」这句话没有意义。
+  // 参照用产物里的文章目录数——它是独立的另一条路径，不会跟着 walk 一起错。
+  const postsDir = path.join(process.cwd(), 'public', 'posts');
+  const postDirs = fs.existsSync(postsDir)
+    ? fs.readdirSync(postsDir, { withFileTypes: true }).filter((e) => e.isDirectory()).length
+    : 0;
+  scanAssert('verify-autolink', 'HTML 文件', out.files, Math.max(postDirs, 1));
 
   if (src.found.length) {
     console.log(`[verify-autolink] 备注：源码里仍有 ${src.found.length} 处裸文本「本来会被转」，靠 fuzzyLink 关闭兜住：`);

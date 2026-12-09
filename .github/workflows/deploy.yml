@@ -53,6 +53,7 @@ jobs:
           node tools/verify-overview-stats.js
           node tools/verify-json-ld.js
           node tools/verify-autolink.js
+          node tools/audit-links.mjs
 
       - name: Publish
         uses: cloudflare/wrangler-action@v4

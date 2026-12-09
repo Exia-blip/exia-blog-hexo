@@ -12,11 +12,40 @@
  */
 const fs = require('fs');
 const path = require('path');
+const { selftest, scanAssert, seal } = require('./lib/gate');
 
+const GATE = 'verify-overview';
 const ROOT = path.resolve(__dirname, '..');
 const PUB = path.join(ROOT, 'public');
+const SRC_POSTS = path.join(ROOT, 'source', '_posts');
 const ABBR = process.argv[2] || 'a7c3e91b';
 const PAGE = path.join(PUB, 'posts', ABBR, 'index.html');
+
+/**
+ * 源文件口径：这篇文章最终会不会出现在产物里。
+ *
+ * 为什么要有这条独立口径：
+ *   本闸门原来的做法是「页面上写的文章数」对比「public/posts 下有几个目录」——
+ *   两个数都来自产物。如果 walk() 或 readdir 的路径写错，两边会**一起少**，
+ *   比对自然通过。共模故障，闸门形同虚设。
+ *   源文件是另一条代码路径，拿它做第三方参照才能打破共模。
+ */
+function isPublished(md) {
+  const fm = md.replace(/^\uFEFF/, '').match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  if (!fm) return true; // 没有 front-matter，Hexo 当普通文章处理
+  const body = fm[1];
+  if (/^published:\s*false\s*$/m.test(body)) return false;
+  if (/^draft:\s*true\s*$/m.test(body)) return false;
+  return true;
+}
+
+function countSourcePosts() {
+  if (!fs.existsSync(SRC_POSTS)) return -1;
+  return fs
+    .readdirSync(SRC_POSTS)
+    .filter((f) => f.endsWith('.md'))
+    .filter((f) => isPublished(fs.readFileSync(path.join(SRC_POSTS, f), 'utf8'))).length;
+}
 
 function walk(dir, out = []) {
   let entries = [];
@@ -38,6 +67,22 @@ const fail = (msg) => {
   console.error('[verify-overview] ' + msg);
   process.exitCode = 1;
 };
+
+// ---- 判据自检：isPublished 决定「源文件口径」这个第三方参照可不可信 ----
+selftest('verify-overview', [
+  ['无 front-matter 算已发布', () => isPublished('# 标题\n\n正文') === true],
+  ['published: true 算已发布', () => isPublished('---\ntitle: x\npublished: true\n---\n正文') === true],
+  ['published: false 不算', () => isPublished('---\ntitle: x\npublished: false\n---\n正文') === false],
+  ['draft: true 不算', () => isPublished('---\ntitle: x\ndraft: true\n---\n正文') === false],
+  [
+    '正文里出现 published: false 必须仍算已发布（只认 front-matter）',
+    () => isPublished('---\ntitle: x\n---\n配置里写 published: false 就能隐藏') === true,
+  ],
+  [
+    'CRLF 换行的 front-matter 也要认',
+    () => isPublished('---\r\ntitle: x\r\npublished: false\r\n---\r\n正文') === false,
+  ],
+]);
 
 if (!fs.existsSync(PAGE)) {
   fail(`总览页不存在：${path.relative(ROOT, PAGE)}，先跑 hexo generate`);
@@ -93,14 +138,31 @@ if (!m) {
   }
 }
 
-// 4) 文章数与实际 posts 目录一致
+// 4) 文章数：页面数字 ← 产物目录 ← 源文件，三方互相钳制
 const posts = fs.existsSync(path.join(PUB, 'posts'))
   ? fs.readdirSync(path.join(PUB, 'posts'), { withFileTypes: true }).filter((d) => d.isDirectory()).length
   : 0;
-if (!html.includes(`${posts} 篇`)) fail(`页面里找不到「${posts} 篇」，文章数口径不一致`);
+const srcPosts = countSourcePosts();
+if (srcPosts < 0) {
+  fail('source/_posts 不存在，无法做独立口径校验');
+} else if (srcPosts !== posts) {
+  fail(`产物里有 ${posts} 个文章目录，源文件 published 了 ${srcPosts} 篇 —— 有文章没生成（或产物是旧的）`);
+}
+const countForPage = srcPosts >= 0 ? srcPosts : posts;
+if (!html.includes(`${countForPage} 篇`)) {
+  fail(`页面里找不到「${countForPage} 篇」，文章数口径不一致（页面数字与源文件对不上）`);
+}
+
+// 5) 扫描量：产物 HTML 必须真的存在，否则前面所有「不存在」的检查都在空跑
+const htmlCount = walk(PUB).filter((f) => f.endsWith('.html')).length;
+scanAssert('verify-overview', 'HTML 文件', htmlCount, posts);
 
 if (process.exitCode) {
   console.error('[verify-overview] 校验失败，拒绝发布');
-} else {
-  console.log(`[verify-overview] 通过：${posts} 篇 / ${files} 文件 / Hexo ${hexoVer} / 主题 ${themeVer} / Node ${nodeVer}`);
+  process.exit(1);
 }
+seal(
+  'verify-overview',
+  true,
+  `[verify-overview] 通过：${countForPage} 篇（源文件口径）/ ${files} 文件 / Hexo ${hexoVer} / 主题 ${themeVer} / Node ${nodeVer}`
+);
