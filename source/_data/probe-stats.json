@@ -1,16 +1,33 @@
 {
   "_note": "由 tools/probe-report.mjs 生成，勿手改。tokens 由 scripts/events/probe-stats.js 在 exit 阶段注入文章里的 @@PROBE_*@@ 占位符。",
-  "generated": "2026-12-09T15:36:34.687Z",
+  "generated": "2026-12-09T16:59:04.816Z",
   "window": {
     "start": "2026-12-02T15:13:46.729Z",
-    "end": "2026-12-09T15:23:10.066Z",
-    "days": 7.01
+    "end": "2026-12-09T16:57:51.132Z",
+    "days": 7.07
   },
-  "rows_total": 32,
+  "rows_total": 47,
   "rows_unattributed": 12,
   "expected_s": {
-    "dispatch": 1800,
+    "workflow_dispatch:external-cron": 1800,
     "schedule": 3600
+  },
+  "promise_owner": {
+    "workflow_dispatch:external-cron": "外部机器的 crontab",
+    "workflow_dispatch:manual": "我点 Run workflow 的那一下",
+    "schedule": "GitHub 调度器",
+    "push": "我 push 这个动作",
+    "actions-log": "历史日志导入（一次性）"
+  },
+  "workflow": {
+    "known": false,
+    "why": "生成时无 GH_PROBE_TOKEN（CI 无法自证）"
+  },
+  "comparable": {
+    "keep_pct": true,
+    "rounds": false,
+    "gap_med": false,
+    "why": "keep_pct 的分母是各自的承诺；rounds 与 gap_med 的分母是各自的配置间隔，不同源"
   },
   "round_gap_s": 120,
   "sources": {
@@ -37,10 +54,80 @@
       "failed_rows": 0
     },
     "push": {
+      "rows": 6,
+      "rounds": 2,
+      "first": "2026-12-09T15:23:08.629Z",
+      "last": "2026-12-09T16:57:05.598Z",
+      "gap_s": {
+        "n": 1,
+        "med": 5636,
+        "p95": 5636,
+        "max": 5636,
+        "min": 5636
+      },
+      "expected_s": null,
+      "keep_pct": null,
+      "ttfb_ms": {
+        "comment": {
+          "n": 2,
+          "med": 709,
+          "p95": 699
+        },
+        "article": {
+          "n": 2,
+          "med": 600,
+          "p95": 561
+        },
+        "site": {
+          "n": 2,
+          "med": 414.5,
+          "p95": 397
+        }
+      },
+      "total_only_rows": 0,
+      "total_ms": null,
+      "failed_rows": 0
+    },
+    "workflow_dispatch:manual": {
+      "rows": 9,
+      "rounds": 2,
+      "first": "2026-12-09T15:53:10.732Z",
+      "last": "2026-12-09T16:16:02.076Z",
+      "gap_s": {
+        "n": 1,
+        "med": 1331,
+        "p95": 1331,
+        "max": 1331,
+        "min": 1331
+      },
+      "expected_s": null,
+      "keep_pct": null,
+      "ttfb_ms": {
+        "comment": {
+          "n": 3,
+          "med": 793,
+          "p95": 793
+        },
+        "article": {
+          "n": 3,
+          "med": 584,
+          "p95": 584
+        },
+        "site": {
+          "n": 3,
+          "med": 435,
+          "p95": 435
+        }
+      },
+      "total_only_rows": 0,
+      "total_ms": null,
+      "failed_rows": 0
+    },
+    "workflow_dispatch:external-cron": {
       "rows": 3,
       "rounds": 1,
-      "first": "2026-12-09T15:23:08.629Z",
-      "last": "2026-12-09T15:23:10.066Z",
+      "first": "2026-12-09T16:57:49.899Z",
+      "last": "2026-12-09T16:57:51.132Z",
       "gap_s": {
         "n": 0,
         "med": null,
@@ -48,23 +135,23 @@
         "max": null,
         "min": null
       },
-      "expected_s": null,
+      "expected_s": 1800,
       "keep_pct": null,
       "ttfb_ms": {
         "comment": {
           "n": 1,
-          "med": 719,
-          "p95": 719
+          "med": 558,
+          "p95": 558
         },
         "article": {
           "n": 1,
-          "med": 639,
-          "p95": 639
+          "med": 524,
+          "p95": 524
         },
         "site": {
           "n": 1,
-          "med": 397,
-          "p95": 397
+          "med": 652,
+          "p95": 652
         }
       },
       "total_only_rows": 0,
@@ -107,23 +194,30 @@
       "failed_rows": 1
     }
   },
+  "unrecognized_sources": [],
+  "mismatched_sources": [],
   "tokens": {
     "PROBE_GENERATED": "2026-12-09",
+    "PROBE_GENERATED_AT": "2026-12-09 16:59 UTC",
     "PROBE_WINDOW_START": "2026-12-02",
     "PROBE_WINDOW_END": "2026-12-09",
-    "PROBE_WINDOW_DAYS": "7.0",
-    "PROBE_ROWS_TOTAL": "32",
+    "PROBE_WINDOW_DAYS": "7.1",
+    "PROBE_ROWS_TOTAL": "47",
     "PROBE_ROWS_UNATTR": "12",
-    "PROBE_UNATTR_RATIO": "38",
-    "PROBE_DISPATCH_ROUNDS": "—",
+    "PROBE_UNATTR_RATIO": "26",
+    "PROBE_WF_STATE": "未知",
+    "PROBE_WF_CHECKED": "从未查过",
+    "PROBE_WF_WHY": "生成时无 GH_PROBE_TOKEN（CI 无法自证）",
+    "PROBE_DISPATCH_ROUNDS": "1 轮",
     "PROBE_DISPATCH_GAP_MED": "—",
     "PROBE_DISPATCH_GAP_P95": "—",
     "PROBE_DISPATCH_KEEP": "—",
-    "PROBE_SCHEDULE_ROUNDS": "—",
+    "PROBE_SCHEDULE_ROUNDS": "无记录（链路没跑过，或键名对不上）",
     "PROBE_SCHEDULE_GAP_MED": "—",
     "PROBE_SCHEDULE_GAP_P95": "—",
     "PROBE_SCHEDULE_KEEP": "—",
-    "PROBE_COMMENT_TTFB_DISPATCH": "—",
+    "PROBE_MANUAL_ROUNDS": "2",
+    "PROBE_COMMENT_TTFB_DISPATCH": "558ms",
     "PROBE_COMMENT_TTFB_SCHEDULE": "—",
     "PROBE_TOTALONLY_ROWS": "17",
     "PROBE_FAILED_ROWS": "1"

@@ -31,6 +31,8 @@ import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const RAW = 'https://raw.githubusercontent.com/Exia-blip/exia-blog-hexo/probe/waline/2026-12.jsonl';
+const API_CONTENT =
+  'https://api.github.com/repos/Exia-blip/exia-blog-hexo/contents/waline/2026-12.jsonl?ref=probe';
 const OUT = path.join(ROOT, 'source', '_data', 'probe-stats.json');
 
 const args = process.argv.slice(2);
@@ -80,6 +82,30 @@ function pct(a, p) {
 
 async function load() {
   if (LOCAL) return readFileSync(LOCAL, 'utf8');
+
+  // 优先走 API contents，再退回 raw。
+  //
+  // 原因：raw.githubusercontent 前面挂着一个不理会 query 的 CDN 缓存。
+  // 2026-12-10 实测 —— 同一个时刻，raw 带 ?t=<时间戳> 和带 ?t= 都是 41 行，
+  // API contents 是 47 行。刚 push 上去的那几个采样点在报表里不存在，
+  // 而且没有任何东西提示你手上是旧数据。请求头写 Cache-Control: no-cache
+  // 也没用，它不看。
+  //
+  // API 走公开仓库不需要 token（限流 60 次/小时，这个脚本一小时跑一次都不到）。
+  if (!LOCAL) {
+    try {
+      const h = { Accept: 'application/vnd.github+json' };
+      if (process.env.GH_PROBE_TOKEN) h.Authorization = `Bearer ${process.env.GH_PROBE_TOKEN}`;
+      const r = await fetch(API_CONTENT, { headers: h });
+      if (r.ok) {
+        const j = await r.json();
+        if (j.content) return Buffer.from(j.content, 'base64').toString('utf8');
+      }
+    } catch {
+      /* 落下去走 raw */
+    }
+  }
+
   const r = await fetch(RAW, { headers: { 'Cache-Control': 'no-cache' } });
   if (!r.ok) throw new Error(`拉取 probe 数据失败：HTTP ${r.status}`);
   return r.text();
