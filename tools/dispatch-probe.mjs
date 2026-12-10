@@ -17,6 +17,12 @@
  *   GH_PROBE_TOKEN=xxx node tools/dispatch-probe.mjs --check   # 只验 token，不触发
  *   node tools/dispatch-probe.mjs --watchdog                   # 只查心跳，不需要 token
  *
+ * 触发别的 workflow（外部机器给首页缓存守卫兜底用）：
+ *   GH_PROBE_TOKEN=xxx node tools/dispatch-probe.mjs \
+ *     --workflow=home-cache-guard.yml --no-inputs
+ *   不带 --no-inputs 会给所有 workflow 都塞 inputs.origin，
+ *   而没声明该 input 的 workflow 会直接 422，所以必须显式关掉。
+ *
  * watchdog（防止「采集端自己也会骗你」）：
  *   probe workflow 每次跑完在 probe 分支写 waline/last-seen.json。
  *   --watchdog 读它，超过 PROBE_STALE_MIN（默认 90 分钟）没更新就报警 + 退出 1。
@@ -38,7 +44,9 @@
  */
 const TOKEN = process.env.GH_PROBE_TOKEN || '';
 const REPO = (process.env.GH_REPO || 'Exia-blip/exia-blog-hexo').replace(/^\/+|\/+$/g, '');
-const WORKFLOW = 'probe.yml';
+const WF_ARG = process.argv.find((a) => a.startsWith('--workflow='));
+const WORKFLOW = WF_ARG ? WF_ARG.slice('--workflow='.length).trim() : 'probe.yml';
+const NO_INPUTS = process.argv.includes('--no-inputs');
 const API = 'https://api.github.com';
 const CHECK_ONLY = process.argv.includes('--check');
 const WATCHDOG = process.argv.includes('--watchdog');
@@ -145,13 +153,17 @@ try {
   // inputs.origin 让这次运行在数据里标成 external-cron。
   // 不带这个标记的话，外部 cron 和我手点 Run workflow 在 jsonl 里长得一模一样
   // （source 都是 workflow_dispatch），一周后算出来的到达率会被手测数据污染。
+  // 触发非 probe 的 workflow 时要关掉：多余的 inputs 会让 API 直接 422。
   const dispatchPath = `${wfPath}/dispatches`;
-  const out = await call('POST', dispatchPath, { ref: 'main', inputs: { origin: 'external-cron' } });
+  const payload = { ref: 'main' };
+  if (!NO_INPUTS) payload.inputs = { origin: 'external-cron' };
+  const out = await call('POST', dispatchPath, payload);
   if (out.res.status !== 204) {
     fail('POST', dispatchPath, out.res.status, out.json, out.text);
     process.exit(1);
   }
-  console.log(`[${stamp()}] 已触发 ${REPO}/${WORKFLOW} @ main (origin=external-cron) -> HTTP 204`);
+  const tag = NO_INPUTS ? '' : ' (origin=external-cron)';
+  console.log(`[${stamp()}] 已触发 ${REPO}/${WORKFLOW} @ main${tag} -> HTTP 204`);
 } catch (e) {
   console.error('网络或解析失败:', e.message);
   process.exit(1);

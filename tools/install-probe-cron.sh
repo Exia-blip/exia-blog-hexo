@@ -14,8 +14,17 @@
 #   bash tools/install-probe-cron.sh --verify   # 手动跑一次完整命令，确认真的 204
 #
 # 选项：
-#   --verify   只跑一次完整命令验证，不改动 crontab/env/logrotate
+#   --print     只打印要写的文件内容，不动系统
+#   --verify    只跑一次完整命令验证，不改动 crontab/env/logrotate
 #   --uninstall 移除本脚本装的 crontab 行（env 文件和日志保留，防误删凭据）
+#   --reset     清场后重装。这是「别留旧缓存」的正解：
+#                 · crontab 备份到 /var/backups/exia-crontab.<ts>.bak
+#                 · 删掉**所有**含 dispatch-probe.mjs 的行（旧版本 tag 可能不同，只认 tag 会漏）
+#                 · 删旧 logrotate 配置、把旧日志改名保留（--purge-log 才真删）
+#                 · 仓库 fetch + reset --hard origin/main —— 旧 clone 才是最隐蔽的旧缓存，
+#                   它会让 cron 一直跑几个月前的老脚本，数据里少字段就是这么来的
+#   --force     配合 --reset：仓库有未提交改动时也允许 reset --hard
+#   --purge-log 配合 --reset：日志直接删掉，不留备份
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -46,6 +55,11 @@ cron_lines() {
     "$OFFSET" 59 "$MINUTES" "$(build_cmd)" "$(printf '%q' "$LOG_FILE")" "$CRON_TAG"
   printf '%s * * * * %s tools/dispatch-probe.mjs --watchdog >> %s 2>&1 %s\n' \
     "$((OFFSET + 5))" "$(build_cmd)" "$(printf '%q' "$LOG_FILE")" "$CRON_TAG"
+  # 第三行：首页缓存守卫的兜底触发。GitHub 自己的 schedule 只保证低频，
+  # 整点被丢弃时这里补一次；守卫本身在 CI 里做检测+purge+复验，外部机器只负责叫醒它。
+  # 每 2 小时一次，分钟错开到 OFFSET+11，避开整点与采样。
+  printf '%s */2 * * * %s tools/dispatch-probe.mjs --workflow=home-cache-guard.yml --no-inputs >> %s 2>&1 %s\n' \
+    "$((OFFSET + 11))" "$(build_cmd)" "$(printf '%q' "$LOG_FILE")" "$CRON_TAG"
 }
 
 print_plan() {
@@ -80,6 +94,7 @@ EOF
   echo "=== 时间点说明 ==="
   echo "采样：每小时的第 $OFFSET 和 $((OFFSET + MINUTES)) 分（$OFFSET-59/$MINUTES），避开 0/30 分的调度洪峰"
   echo "守夜：每小时的第 $((OFFSET + 5)) 分，错开采样 5 分钟，检查心跳是否超过 \${PROBE_STALE_MIN:-90} 分钟没更新"
+  echo "守卫：每 2 小时的第 $((OFFSET + 11)) 分，触发 home-cache-guard（首页旧缓存检测 + 清理 + 复验）"
 }
 
 verify() {
@@ -123,6 +138,16 @@ verify() {
     echo "--- 失败：日志里没有 HTTP 204，看看上面哪一步没走通" >&2
     exit 1
   fi
+
+  # 守卫行单独验：把 --no-inputs 换成 --check，只确认 workflow 名与权限可达，
+  # 不真触发 CI（否则每跑一次 --verify 就多一个 run，把到达率数据搅浑）。
+  local all3 gl gc
+  all3="$(cron_lines)"
+  gl="$(printf '%s\n' "$all3" | sed -n '3p')"
+  gc="$(printf '%s' "$gl" | sed 's/^[^ ]* [^ ]* [^ ]* [^ ]* [^ ]* //; s/--no-inputs/--check/')"
+  echo "--- 校验守卫行（换成 --check，不真触发）："
+  echo "\$ $gc"
+  sh -c "$gc" || { echo "--- 失败：守卫行不可达（workflow 名或权限不对）" >&2; exit 1; }
 }
 
 uninstall() {
@@ -132,14 +157,85 @@ uninstall() {
   echo "已移除 crontab 行。env 文件 $ENV_FILE 和日志 $LOG_FILE 保留（凭据不自动删）。"
 }
 
-case "${1:-}" in
-  --print) print_plan; exit 0 ;;
-  --verify) verify; exit 0 ;;
-  --uninstall) uninstall; exit 0 ;;
-  -h|--help) sed -n '2,22p' "$0"; exit 0 ;;
-  "") ;;
-  *) die "未知参数: $1" ;;
-esac
+# 旧 clone 是本项目里最隐蔽的一类「旧缓存」：
+# crontab 行指向的脚本文件本身在磁盘上不会变，git pull 之前它一直是几个月前的版本，
+# 于是「cron 在跑」和「代码是最新的」两件事被悄悄解耦了。数据里早期 12 行缺
+# source/origin 字段就是这种状态留下的，事后无法归因。
+sync_repo() {
+  if ! git -C "$REPO_DIR" rev-parse --git-dir >/dev/null 2>&1; then
+    echo "· REPO_DIR 不是 git 仓库，跳过同步：$REPO_DIR"
+    return 0
+  fi
+  if [[ -n "$(git -C "$REPO_DIR" status --porcelain 2>/dev/null || true)" ]]; then
+    if [[ "$FORCE" != "1" ]]; then
+      die "仓库有未提交改动，拒绝 reset --hard。确认可丢弃后加 --force 重跑"
+    fi
+    echo "· 仓库有本地改动，--force 已授权，继续覆盖"
+  fi
+  git -C "$REPO_DIR" fetch --prune origin >/dev/null 2>&1 || die "git fetch 失败（网络或凭据），未做任何清理"
+  git -C "$REPO_DIR" reset --hard origin/main >/dev/null
+  echo "· 仓库已同步：$(git -C "$REPO_DIR" log -1 --format='%h %s')"
+}
+
+clean_state() {
+  local ts bak
+  ts="$(date +%Y%m%d%H%M%S)"
+
+  # crontab：整份先备份，再删掉**任何**与本项目相关的行。
+  # 只按 tag 删会漏——旧版本可能用别的 tag 甚至没 tag，那些行照样在后台跑，
+  # 而 crontab -l 看上去「正常」，只是效果永远不对。
+  if command -v crontab >/dev/null 2>&1; then
+    bak="/var/backups/exia-crontab.$ts.bak"
+    mkdir -p /var/backups 2>/dev/null || bak="./exia-crontab.$ts.bak"
+    if crontab -l >"$bak" 2>/dev/null; then
+      echo "· 已备份 crontab：$bak"
+    else
+      rm -f "$bak"
+      echo "· 当前没有 crontab，跳过备份"
+    fi
+    crontab -l 2>/dev/null | grep -vF 'dispatch-probe.mjs' | grep -vF 'exia-probe-cron' | crontab - || true
+    echo "· 已删除所有含 dispatch-probe.mjs 的 crontab 行"
+  fi
+
+  # 旧 logrotate 若指向另一个日志路径，会和新装的那份叠着轮转
+  if [[ -f /etc/logrotate.d/exia-probe ]]; then
+    rm -f /etc/logrotate.d/exia-probe
+    echo "· 已删除旧 logrotate 配置"
+  fi
+
+  # 日志：默认改名保留（证据别丢），--purge-log 才真删
+  if [[ -f "$LOG_FILE" ]]; then
+    if [[ "$PURGE_LOG" == "1" ]]; then
+      rm -f "$LOG_FILE" && echo "· 已删除旧日志：$LOG_FILE"
+    else
+      mv "$LOG_FILE" "$LOG_FILE.$ts" && echo "· 旧日志改名保留：$LOG_FILE.$ts"
+    fi
+  fi
+}
+
+RESET=0
+FORCE=0
+PURGE_LOG=0
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --print) print_plan; exit 0 ;;
+    --verify) verify; exit 0 ;;
+    --uninstall) uninstall; exit 0 ;;
+    --reset) RESET=1; shift ;;
+    --force) FORCE=1; shift ;;
+    --purge-log) PURGE_LOG=1; shift ;;
+    -h|--help) sed -n '2,27p' "$0"; exit 0 ;;
+    *) die "未知参数: $1" ;;
+  esac
+done
+
+if [[ "$RESET" == "1" ]]; then
+  echo "=== --reset：清旧 crontab / logrotate / 日志 / 旧 clone ==="
+  sync_repo
+  clean_state
+  echo "（若上面显示安装脚本本身被更新，再跑一次 --reset 让新逻辑生效）"
+  echo
+fi
 
 [[ -n "$NODE_BIN" ]] || die "node 不在 PATH 里，先装 Node 或显式设 NODE_BIN=/绝对路径/node"
 [[ -f "$REPO_DIR/tools/dispatch-probe.mjs" ]] || die "找不到 dispatch-probe.mjs，仓库克隆了吗？当前 REPO_DIR=$REPO_DIR"
@@ -195,7 +291,7 @@ if command -v crontab >/dev/null 2>&1; then
   } | crontab -
 fi
 
-echo "已安装 crontab（采样每 $MINUTES 分钟 + 每小时守夜）："
+echo "已安装 crontab（采样每 $MINUTES 分钟 + 每小时守夜 + 每 2 小时首页守卫兜底）："
 crontab -l 2>/dev/null | grep -F "$CRON_TAG" || echo "$NEW_LINES"
 echo ""
 echo "下一步："
