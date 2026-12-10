@@ -24,3 +24,13 @@ chrome-profile/
 # 探针与巡检的输出。历史数据在 probe 分支，不进 main——
 # push main 会触发部署，数据文件没理由每次都重建一遍站点
 data/
+
+# 本机卫生脚本与计划任务：只在这台机器上跑，不进仓库
+#   prune-local.sh        仓库卫生本体（fetch --prune / 分支对齐 / gc）
+#   prune-local.cmd       Windows 入口，探测本机 bash 与 node 的绝对路径
+#   install-prune-task.ps1 注册 exia-prune 计划任务（含本机路径）
+# 含本机绝对路径 + 与哪台机器强绑定，提交上去对别人无意义；
+# 以后改这三份不用 commit，改了当场就生效。
+tools/prune-local.sh
+tools/prune-local.cmd
+tools/install-prune-task.ps1
