@@ -18,6 +18,10 @@ https://exia.dpdns.org/js/pug.min.js
 # 200 条目，只是继续派发旧副本并重置 Age。实测空转两天（Age 97027）仍在返原文。
 # 注意末尾斜杠——不带斜杠的 /posts/ecb6de65 是 404/BYPASS，清它没意义。
 https://exia.dpdns.org/posts/ecb6de65/
+# 07f47cfb《读书与观影笔记：一个空槽位》：published: false，源与产物都没有，
+# 线上却 200 + HIT 返旧全文。middleware 跑在 zone 缓存之后，HIT 时整条函数不执行，
+# 所以必须先 purge 让请求打到源站，404 + no-store 才会落地并保持。
+https://exia.dpdns.org/posts/07f47cfb/
 
 # --- 列表页：每次部署后必清 ---
 # 首页是唯一「内容一变就该立刻变」又「路径永远固定」的页面，之前不在清单里，

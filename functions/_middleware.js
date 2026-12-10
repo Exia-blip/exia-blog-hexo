@@ -73,7 +73,16 @@ function gone() {
 //
 // 用 404 + no-store 而不是 410：文章是「还没写」不是「永久作废」，将来发布时
 // 从集合里删掉这一条即可（abbrlink 不变，不需要别的迁移）。
-const UNPUBLISHED_PATHS = new Set(['/posts/ecb6de65', '/posts/ecb6de65/']);
+const UNPUBLISHED_PATHS = new Set([
+  '/posts/ecb6de65',
+  '/posts/ecb6de65/',
+  // 07f47cfb《读书与观影笔记：一个空槽位》同样是 published: false。
+  // 本地 public 里早已没有它，线上却仍是 200 + HIT 旧全文——
+  // Pages Direct Upload 的 asset 层不会因为新部署而删掉旧文件，
+  // 必须在这里显式判 404，光 purge 缓存没用（回源还是那份旧 HTML）。
+  '/posts/07f47cfb',
+  '/posts/07f47cfb/',
+]);
 
 function unpublished() {
   return new Response('404 Not Found: this post is not published yet.\n', {
