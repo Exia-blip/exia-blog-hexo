@@ -349,3 +349,5 @@ npx wrangler pages deploy public --project-name=exia-blog --branch=main --commit
 - 部署必须用 `wrangler pages deploy`，输出里要看到 `Uploading Functions bundle`
 
 整站跳转逻辑不到 20 行，但省掉的是「改了域名权重还在旧地址上」这种半年后才会发现的问题。而中间件一旦接管所有响应，顺手解决的就不止是跳转 —— 本站的 no-transform、软 404、软压缩三个问题都是搭这班车一起修掉的。
+
+跳过去的自有域用的是免费二级域，它在公共后缀列表里会让性能工具把两个样式表重复报成第三方请求，那笔账写在 [《免费域名的隐藏代价：公共后缀列表会渗进工具报表》](/posts/3ef9f176/)；本篇管的是 host 精确匹配，那篇管的是域名归属怎么被工具重新分组。

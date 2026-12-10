@@ -135,3 +135,5 @@ curl -s https://publicsuffix.org/list/public_suffix_list.dat | grep -n '^dpdns\.
 | 站点是否引用它 | 本次扫描 0 处 |
 
 报表里的第三方标签不是事实，是算法输出。数字能对齐就先归因，来历查不清就标待确认——别让一个还没查实的域名占据待办列表。
+
+同一个自有域在 [《pages.dev 跳自有域名，为什么 _redirects 不管用》](/posts/a1c7e93f/) 里是另一条线索：那篇关心 host 怎么精确匹配，这篇关心域名归属怎么被工具重新分组。

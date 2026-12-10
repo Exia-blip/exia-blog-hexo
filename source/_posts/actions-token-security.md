@@ -142,3 +142,5 @@ docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest \
 4. **泄漏预案**——先吊销，再扫描，历史清理看情况。
 
 本站做到了第 2 层的一半（分支限制没配）、第 1 层的一半（权限收到 Pages 但没设过期）。写下来是为了下次别再把它当成"配了 Secrets 就安全了"。
+
+授权面不止这一层。GitHub 侧那枚 fine-grained PAT 的边界写在 [《我给了它 Actions 读写权限，它把我的部署关掉了》](/posts/f1509579/)——两个令牌分属 Cloudflare 和 GitHub，授权模型不同，但"面板上看着最小、实际能力比标签大"是同一个认知陷阱。

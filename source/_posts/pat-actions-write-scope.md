@@ -189,3 +189,5 @@ Could not delete the workflow run
 
 那个动作返回 204。
 
+CF 侧那枚 token 的权限边界写在 [《公开仓库的 Actions 密钥》](/posts/ce3d2b61/)。两把令牌分属 GitHub 和 Cloudflare，授权模型不同，但踩的是同一个坑：标签写着"最小权限"，实际能力比标签大一圈。
+
