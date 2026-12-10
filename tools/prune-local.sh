@@ -21,9 +21,17 @@
 #   bash tools/prune-local.sh --clean --build  # 清完再全量重建
 #   bash tools/prune-local.sh --dry-run        # 预演
 #
-# 想定时：Windows 计划任务每周跑一次 `--clean --build` 即可，例如
-#   schtasks /create /tn "exia-prune" /sc weekly /d SUN /st 03:00 ^
-#     /tr "C:\Program Files\Git\bin\bash.exe -lc 'cd /c/Users/Exia/WorkBuddy/2026-12-01-22-03-53 && bash tools/prune-local.sh --clean --build'"
+# 定时任务（已落成文件，不要手写 schtasks）：
+#   tools/prune-local.cmd              Windows 包装器，默认 --clean --build，带日志与轮转
+#   tools/install-prune-task.ps1       计划任务管理：register / verify / status / run / unregister
+#
+# 注册（每周日 03:00，错过自动补跑）：
+#   powershell -ExecutionPolicy Bypass -File tools/install-prune-task.ps1 -Action register
+# 真验证（立刻跑一次并断言退出码 0 + 日志落盘）：
+#   powershell -ExecutionPolicy Bypass -File tools/install-prune-task.ps1 -Action verify
+#
+# 不用 schtasks /tr 的原因：/tr 只吃一个字符串，再去嵌 "C:\Program Files\...\bash.exe"
+# 和 -c 的引号，某些 Windows 版本会截断参数，结果是任务 exit 0 但什么都没执行。
 set -euo pipefail
 
 DRY=0
@@ -35,7 +43,7 @@ for a in "$@"; do
     --dry-run) DRY=1 ;;
     --clean) DO_CLEAN=1 ;;
     --build) DO_BUILD=1; DO_CLEAN=1 ;;
-    -h|--help) sed -n '2,26p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,34p' "$0"; exit 0 ;;
     *) echo "未知参数: $a" >&2; exit 2 ;;
   esac
 done
@@ -90,6 +98,19 @@ loose_after="$(git count-objects -v | awk '/^size:/{print $2}')"
 echo "  松散对象 ${before:-?} 个 / ${loose_before:-?} KB → ${after:-?} 个 / ${loose_after:-?} KB"
 echo
 
+if [[ "$DO_CLEAN" == "1" || "$DO_BUILD" == "1" ]]; then
+  # 计划任务环境的 PATH 里没有 node（只有交互式 WorkBuddy 会话才有），
+  # 不提前拦就会在 hexo clean 里报 "node: command not found" 然后 exit 127，
+  # 127 又恰好和 OOM 崩溃的退出码一样，事后极难分辨。
+  if ! command -v node >/dev/null 2>&1; then
+    echo "错误：找不到 node，无法执行 clean/build。" >&2
+    echo "  PATH 里没有 node。用 EXIA_NODE=<node.exe 全路径> 指定，或确认 prune-local.cmd 已注入。" >&2
+    exit 4
+  fi
+  echo "node: $(node -v) @ $(command -v node)"
+  echo
+fi
+
 if [[ "$DO_CLEAN" == "1" ]]; then
   echo "4) hexo clean（删 public/ 与 db.json）"
   run node node_modules/hexo-cli/bin/hexo clean
@@ -107,6 +128,9 @@ if [[ "$DO_BUILD" == "1" ]]; then
 fi
 
 echo "完成。"
+# ASCII 结束标记：日志编码会随环境在 UTF-8 / GBK 之间飘，中文标记不可靠，
+# 机器校验认这一行（install-prune-task.ps1 -Action verify 断言它）。
+echo "[PRUNE] DONE ok"
 if [[ "$DRY" == "0" && "$DO_BUILD" == "0" && "$DO_CLEAN" == "1" ]]; then
   echo "注意：已清但未重建，跑一次 hexo generate 才有产物。"
 fi
