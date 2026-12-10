@@ -169,9 +169,9 @@ node tools/audit-posts.mjs --check   # 只查 P0，有分叉就 exit 1
 
 | 文章 | 写的 | 实际 |
 |---|---|---|
-| [abbrlink 从 crc16 迁到 crc32](/posts/d2e8b5f4/) | 本站 29 篇全是手填的 | 现在 @@POST_COUNT@@ 篇 |
-| [构建规模实验](/posts/58bd1ad9/) | 站上真实是 44 篇 | 现在 @@POST_COUNT@@ 篇 |
-| [把 RSS 转成邮件订阅](/posts/9957f6ad/) | 站上已有 56 篇 | 现在 @@POST_COUNT@@ 篇 |
+| [abbrlink 从 crc16 迁到 crc32](/posts/d2e8b5f4/) | 「本站 29 篇全是手填的」 | 现在 @@POST_COUNT@@ 篇 |
+| [构建规模实验](/posts/58bd1ad9/) | 「站上真实是 44 篇」 | 实验基数，不改 |
+| [把 RSS 转成邮件订阅](/posts/9957f6ad/) | 「站上已有 56 篇」 | 现在 @@POST_COUNT@@ 篇 |
 
 注：构建实验那篇的 44 篇是**实验当时的真实基数**，改成 @@POST_COUNT@@ 会让实验失去意义。正确处理不是改数字，是加一句口径锚点："44 是实验当时的基数，不是当前篇数。"
 
