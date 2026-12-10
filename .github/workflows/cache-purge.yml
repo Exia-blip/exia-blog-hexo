@@ -95,3 +95,12 @@ jobs:
             echo "清单来源：tools/purge-targets.txt"
           fi
           node tools/cf-cache.mjs purge
+
+      # purge 完当场复验，别把「已下发」当「已生效」。
+      # 守卫的判据是「边缘首页 vs 源站首页的文章链接集合 diff」，不看缓存头；
+      # 发现仍落后会自己再清一次并复验，清完还不对就 exit 1 让本工作流变红。
+      - name: Verify home freshness
+        if: steps.tok.outputs.present == 'true'
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_PURGE_TOKEN }}
+        run: node tools/guard-home-cache.mjs

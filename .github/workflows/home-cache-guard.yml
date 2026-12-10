@@ -1,0 +1,71 @@
+name: Home Cache Guard
+
+# 首页是唯一「路径永远固定 + 内容每次发文就变」的页面。
+# 12-09 那份响应带着 s-maxage=604800 进了边缘，Age 走到 86997（24 小时）仍在 HIT：
+# 六篇新文章全部 200、sitemap 全收录、归档页都在，唯独首页一条都不露出。
+# 部署后的 purge 只覆盖「部署那一刻」，两次部署之间再被塞进长缓存对象就没人管了。
+#
+# 判据不是缓存头，是「边缘首页 vs 源站首页的文章链接集合 diff」。
+# 头正常但内容旧、头异常但内容对，两种都真实发生过，只有内容 diff 能同时抓住。
+#
+# 频率为什么是整点每小时：GitHub 的细粒度 cron 实测会被大量丢弃
+# （*/7 八天只触发 17 次），只有小时间隔的表达式是可靠的。
+on:
+  schedule:
+    - cron: '0 * * * *'
+  workflow_dispatch:
+    inputs:
+      check_only:
+        description: '只检测，不做清理'
+        type: boolean
+        default: false
+
+concurrency:
+  group: home-cache-guard
+  cancel-in-progress: false
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+
+      - name: Detect purge token
+        id: tok
+        env:
+          PURGE_TOKEN: ${{ secrets.CF_PURGE_TOKEN }}
+        run: |
+          if [ -n "$PURGE_TOKEN" ]; then echo "present=true" >> "$GITHUB_OUTPUT"
+          else echo "present=false" >> "$GITHUB_OUTPUT"; fi
+
+      # 退出码 2 = 陈旧但没 token（修不了）。这种情况报警没意义，降级成 warning：
+      # 让「仓库没配密钥」这件事在日志里可见，又不至于把 CI 变红引来无意义的自动修复。
+      # 退出码 1 = 有 token 但 purge 后仍不一致，这个必须红，是真故障。
+      - name: Guard home cache
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_PURGE_TOKEN }}
+          CHECK_ONLY: ${{ inputs.check_only }}
+        run: |
+          set +e
+          if [ "$CHECK_ONLY" = "true" ]; then
+            node tools/guard-home-cache.mjs --check
+            rc=$?
+          else
+            node tools/guard-home-cache.mjs
+            rc=$?
+          fi
+          set -e
+          echo "guard exit=$rc"
+          if [ "$rc" -eq 2 ]; then
+            echo "::warning title=Home cache stale::首页落后于源站，但仓库未配置 CF_PURGE_TOKEN，本次只报告不清理"
+            exit 0
+          fi
+          exit "$rc"
