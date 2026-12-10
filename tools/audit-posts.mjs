@@ -12,7 +12,10 @@
  *   P1 数字过期：正文写了「N 篇 / N 个文件 / N MB」，而这处没有对应 token。
  *                这类数字会随新文章和构建变化，手抄必烂。
  *   P2 孤岛：出链 0 且入链 0。内容在，但读者从任何地方都到不了。
- *   P3 待收口：正文含「待观察 / 等一周 / 尚未 / 待定」。结论没下完，先别动。
+ *   P3 待收口：作者自己承认结论没下完。判据是「待观察项章节里有条目没写结论」
+ *              或「等一周再写 / 尚未决定」这类承诺句式，不是裸字符串。
+ *              裸词会误报：正文里「边缘节点尚未完全同步」是副词用法，
+ *              总纲里「引用"待观察"这个词来讨论判据」是提到而非使用。
  *
  * 用法：
  *   node tools/audit-posts.mjs            # 分档清单
@@ -126,7 +129,71 @@ function selftest() {
   }
 }
 
+/**
+ * P3 判据：作者自己承认结论没下完。两条独立信号，都不是裸字符串。
+ *
+ * 信号一：有「待观察」章节标题，且该章节内没有任何「已定性 / 已收口 / 复核结论」。
+ *         收口后章节还在（快照不能删），但每条都写了结论，就不算待办。
+ * 信号二：承诺句式「等一周再 / 尚未决定 / 等数据再」。
+ *         先剥掉引号和代码块——引用别人的词不算自己的待办。
+ *
+ * 为什么不能用裸词匹配：df2fa4a2 的「边缘节点尚未完全同步」是副词，
+ * 总纲的「引用"待观察"这个词来讨论判据」是提到而非使用。
+ * 第一版就是裸匹配，四篇里两篇是误报。
+ */
+function pendingItems(body) {
+  const hits = [];
+  const lines = body.split(/\r?\n/);
+
+  // 信号一：待观察章节，且整节没有收口标记
+  for (let i = 0; i < lines.length; i++) {
+    if (!/^#{1,4}\s/.test(lines[i]) || !/待观察/.test(lines[i])) continue;
+    const section = [];
+    for (let j = i + 1; j < lines.length && !/^#{1,4}\s/.test(lines[j]); j++) {
+      section.push(lines[j]);
+    }
+    if (!/已定性|已收口|已结案|复核结论/.test(section.join('\n'))) {
+      hits.push('待观察章节未收口');
+    }
+  }
+
+  // 信号二：承诺句式。先剥引号与代码，再匹配——引用不算待办。
+  const stripped = body
+    .replace(/"[^"\n]{0,60}"/g, '')
+    .replace(/「[^」\n]{0,60}」/g, '')
+    .replace(/`[^`\n]{0,80}`/g, '');
+  const promises = stripped.match(/等一周(?:再|后|才|写|补)|尚未决定|尚待决定|等数据(?:再|才)/g) || [];
+  for (const p of promises) hits.push(p);
+
+  return [...new Set(hits)];
+}
+
+function pendingSelftest() {
+  const cases = [
+    ['## 七、待观察项\n\n1. **冷启动**——还没测。', 1, '正例：待观察章节无结论'],
+    ['这条等一周再写，现在还没数据。', 1, '正例：承诺句式'],
+    ['决定尚未决定，先留着。', 1, '正例：尚未决定'],
+    ['边缘节点尚未完全同步造成的，所以定位边界至少跑两轮。', 0, '反例：尚未是副词（df2fa4a2 真实误报）'],
+    ['脚本把这篇也扫进了 P3，因为正文里出现了"待观察 / 等一周"这类字样', 0, '反例：引用词（总纲真实误报）'],
+    ['## 七、待观察项的复核\n\n1. x——已定性：不碰。', 0, '反例：章节已逐条定性'],
+    ['**六项正常，五项待观察，零项需要处理。**（这是原判，后续定性见上。）', 0, '反例：结论句里的历史快照标注'],
+    ['`等一周再写` 是判据里的例句，不是本文待办。', 0, '反例：代码里的例句'],
+  ];
+  const fail = [];
+  for (const [body, want, why] of cases) {
+    const got = pendingItems(body).length;
+    const ok = want === 0 ? got === 0 : got > 0;
+    if (!ok) fail.push(`${why}：期望 ${want === 0 ? '不命中' : '命中'}，实际 ${got}`);
+  }
+  if (fail.length) {
+    console.error('[audit-posts] P3 判据自检失败 —— 先修判据');
+    fail.forEach((f) => console.error('  - ' + f));
+    process.exit(1);
+  }
+}
+
 selftest();
+pendingSelftest();
 
 function linkStats(posts) {
   const abbrs = new Set(posts.map((p) => p.abbr).filter(Boolean));
@@ -201,8 +268,8 @@ for (const p of posts) {
   const inb = inbound.get(p.abbr) || 0;
   if (out === 0 && inb === 0) P2.push({ abbr: p.abbr, title: p.title, detail: '出链 0 / 入链 0' });
 
-  const pending = (p.body.match(/待观察|等一周|尚未|待定|待验证/g) || []).length;
-  if (pending) P3.push({ abbr: p.abbr, title: p.title, detail: `未收口标记 ×${pending}` });
+  const pending = pendingItems(p.body);
+  if (pending.length) P3.push({ abbr: p.abbr, title: p.title, detail: pending.join('；') });
 }
 
 P1.sort((a, b) => b.detail.split('/').length - a.detail.split('/').length);
