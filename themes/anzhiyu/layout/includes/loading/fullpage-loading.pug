@@ -60,7 +60,12 @@ script.
     // 到点：先放行内容（不再死等 10 秒），再判断是否值得自动刷新一次
     timer = setTimeout(() => {
       timer = null;
-      const stuck = document.readyState !== 'complete';
+      // 只有连 DOM 都没解析完（readyState === 'loading'）才算真卡住。
+      // 用 !== 'complete' 会把「外部脚本慢」误判成「页面挂了」：首页有 6 个
+      // 同步加载的 cdn.cbd.int 脚本，实测最慢一个 3.2s，load 必然越过 3s 阈值，
+      // 于是每次首访都自动刷新一次。interactive 时正文已可见，reload 只会把
+      // 同一批脚本再下一次。
+      const stuck = document.readyState === 'loading';
       finish(true); // 已经等了 MAX_WAIT，不再加缓冲
       if (!stuck || interacted) return;
 
