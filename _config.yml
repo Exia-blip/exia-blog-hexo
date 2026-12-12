@@ -162,7 +162,9 @@ feed:
   type: atom
   path: atom.xml
   limit: 20
-  content: true
+  # content: true 会把每篇全文塞进 <content>，20 篇就是 260KB，其中九成是本站样式
+  # 类名和代码高亮表格。98 篇全都有手写 description，直接拿它当 <summary> 更准。
+  content: false
   hub:
   content_limit: 140
   content_limit_delim: ' '
