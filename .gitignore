@@ -34,3 +34,8 @@ data/
 tools/prune-local.sh
 tools/prune-local.cmd
 tools/install-prune-task.ps1
+
+# 本地环境变量：DATABASE_URL 等，绝不进仓库
+.env
+.env.local
+.dev.vars
