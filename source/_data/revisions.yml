@@ -110,3 +110,17 @@ entries:
       全站扫描「现在/当前/今天/最新」这几个词时查出来的。同类一次修掉 19 处，
       主要是早期文章把「当时 14 篇」写成了「本站现在 14 篇」。
     status: settled
+
+  - date: '2026-12-13'
+    post: blog-health-check-report-2
+    commit: 2f0a427
+    kind: 事实错误
+    claim: atom.xml 已定性保持全文
+    now: >-
+      12-13 改判：content: false，<content> 整块去掉，<summary> 取 front-matter
+      的 description，20 篇 260KB → 22KB。原判据（体积换阅读完整性不划算）没有
+      被推翻，是权衡的一侧换了。
+    cause: >-
+      体检二号的「保持全文」是 12-08 的快照结论，feed 配置改动后它变成过期结论；
+      同一份判断还写在 orphan-pages-are-not-unreachable 的对比表里。
+    status: settled
