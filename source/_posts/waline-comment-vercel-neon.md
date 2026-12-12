@@ -35,19 +35,53 @@ main_color: '#43a6c6'
 
 数据放 Neon 的免费层（0.5GB），Vercel 跑服务端函数，两家都有免费额度。**这两个选择决定了后面两个坑。**
 
-## 二、坑 1：serverURL 必须写 Vercel 域名，不能写 Pages 域名
+## 二、坑 1：serverURL 不能直连 Vercel 域名——境内解析已被污染
 
-主题的 waline 配置只有一行是必须的：
+最初按官方文档配的是直连（**下面这段现在不要照抄**）：
 
 ```yaml
-# _config.anzhiyu.yml
+# _config.anzhiyu.yml —— 2026-12-02 的写法
 waline:
   serverURL: https://exia-waline.vercel.app
   pageview: true
   imageUploader: true
 ```
 
-`serverURL` 指向 Vercel 项目域名，不是博客域名。前端只是个调 API 的壳，评论体、阅读量、管理端全在这台 Vercel 服务上。
+`serverURL` 指向 Vercel 项目域名，不是博客域名。前端只是个调 API 的壳，评论体、阅读量、管理端全在这台 Vercel 服务上。**这层判断没错，错的是让浏览器直接去连它。**
+
+2026-12-13 全站巡检时实测四家 DNS 对这个域名的应答：
+
+| DNS | 返回的 A 记录 | 归属 |
+|---|---|---|
+| 本地 10.10.10.248 | `31.13.94.41` | Facebook 段 |
+| 223.5.5.5 | `31.13.96.194` | Facebook 段 |
+| 119.29.29.29 | `174.36.228.136` | Twitter 段 |
+| 8.8.8.8 | `31.13.94.10` | Facebook 段 |
+| 1.1.1.1 | `128.242.240.253` | Twitter 段 |
+
+IPv6 全部落在 `2a03:2880:…:face:b00c::/96`——`face:b00c` 是 Facebook 的标志性段。`*.vercel.app` 在国内被整体污染，浏览器直连一律失败。
+
+这个故障的样子极隐蔽：不报错、不影响首屏，只有评论区静默空白。站点上线十天，直到这次巡检才发现。
+
+正解是让**服务端**去连，浏览器只连自己的域名。Cloudflare 的出口在境外，不受这条污染影响：
+
+```js
+// functions/api/waline/[[path]].js
+const UPSTREAM = 'https://exia-waline.vercel.app';
+const rest = url.pathname.replace(/^\/api\/waline/, '') || '/';
+const upstream = await fetch(UPSTREAM + rest + url.search, init);
+```
+
+`serverURL` 换成同域：
+
+```yaml
+waline:
+  serverURL: https://exia.dpdns.org/api/waline
+```
+
+前端请求 `{serverURL}/api/comment` 就变成 `/api/waline/api/comment`，函数剥掉 `/api/waline` 前缀转给上游。同域还省掉两件事：CSP 不用再放行外部域名，也不产生跨域预检。
+
+验证是 `curl 'https://exia.dpdns.org/api/waline/api/comment?path=%2F&page=1&pageSize=5'` 返回 `{"errno":0,...}`，响应头带 `Cache-Control: no-store` 和 `cf-cache-status: BYPASS`。
 
 这带来一个必须提前想清楚的后果：**博客本身在 Cloudflare Pages，评论却在 Vercel**。两边是两套独立的可用性。我在架构文里专门算过账：Vercel 免费层带宽 100GB/月，评论服务请求量小，不会被打穿；主站放 Pages 才是对的。
 
@@ -88,7 +122,8 @@ jobs:
 ```js
 const waline = Fn({
   el: '#waline-wrap',
-  serverURL: 'https://exia-waline.vercel.app',
+  // 同域反代，不要写 https://exia-waline.vercel.app（境内解析被污染）
+  serverURL: 'https://exia.dpdns.org/api/waline',
   pageview: true,
   dark: 'html[data-theme="dark"]',
   path: window.location.pathname,

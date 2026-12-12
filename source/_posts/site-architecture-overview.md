@@ -205,7 +205,7 @@ CF 边缘节点
 | 遗留 host | `exia-blog.pages.dev`（301 到正式域） |
 | CF 账号 | `df3b6232a4668484576cb81486c74660` |
 | 部署命令 | `npx wrangler pages deploy public --project-name=exia-blog --branch=main --commit-dirty=true` |
-| 评论服务 | `https://exia-waline.vercel.app` |
+| 评论服务 | `https://exia.dpdns.org/api/waline`，由 Pages Functions 反代到 `exia-waline.vercel.app`（`*.vercel.app` 境内 DNS 被污染，不能直连） |
 | 固定链接 | `posts/:abbrlink/`（`crc32 + hex`） |
 | 产物规模 | @@SITE_FILES@@ 文件 / @@SITE_SIZE_MB@@MB |
 | 图片（产物） | @@IMG_FILES@@ 文件 / @@IMG_SIZE_MB@@MB，占产物 @@IMG_SHARE_PCT@@% |

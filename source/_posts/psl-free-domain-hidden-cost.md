@@ -35,6 +35,8 @@ shturl.cc    80.9 KiB    1200 ms
 | `github.com` / `space.bilibili.com` / `weibo.com` | 社交链接 |
 | `okjk.co` / `hexo.io` | 友链与生成器 |
 
+> **口径锚点（2026-12-13）**：上表是 2026-12-12 抓首页得到的快照。此后评论服务改走同域反代 `/api/waline`，首页已不再引用 `exia-waline.vercel.app`；表格保留原样，是为了和当时的 PSL 报表逐行对齐。
+
 CSS 文件里搜 `shturl.cc`：**0 处**。产物目录、线上首页全文搜：**0 处**。
 
 但两个数字对得上：
