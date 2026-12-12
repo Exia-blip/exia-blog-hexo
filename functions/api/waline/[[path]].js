@@ -31,6 +31,15 @@
  */
 const UPSTREAM = 'https://exia-waline.vercel.app';
 
+/**
+ * 上游超时上限。
+ * 实测（境内 → CF 边缘 → Vercel）ttfb 稳定在 1.4–3.2s，冷启动偶尔拖到十几秒。
+ * 不设上限时浏览器那个请求会一直 pending，而 Waline 客户端对 GET 不做超时重试，
+ * 于是评论区永久转圈——页面看着像卡死，其实是一个永远不返回的 fetch。
+ * 到点主动断，回 504 + JSON，客户端至少能显示「加载失败」。
+ */
+const UPSTREAM_TIMEOUT_MS = 8000;
+
 // 这些头由 Cloudflare / 目标主机自己生成，透传会与运行时冲突
 const DROP_REQUEST_HEADERS = new Set([
   'host',
@@ -75,20 +84,21 @@ export async function onRequest(context) {
   const headers = new Headers(req.headers);
   for (const name of DROP_REQUEST_HEADERS) headers.delete(name);
 
-  const init = { method: req.method, headers, redirect: 'manual' };
+  const init = { method: req.method, headers, redirect: 'manual', signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS) };
   if (req.method !== 'GET' && req.method !== 'HEAD') init.body = req.body;
 
   let upstream;
   try {
     upstream = await fetch(target, init);
   } catch (err) {
-    return new Response(
-      JSON.stringify({ errno: 1, errmsg: `waline upstream unreachable: ${err && err.message ? err.message : 'fetch failed'}` }),
-      {
-        status: 502,
-        headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
-      }
-    );
+    const timeout = err && (err.name === 'TimeoutError' || err.name === 'AbortError');
+    const reason = timeout
+      ? `upstream timeout after ${UPSTREAM_TIMEOUT_MS}ms`
+      : `waline upstream unreachable: ${err && err.message ? err.message : 'fetch failed'}`;
+    return new Response(JSON.stringify({ errno: 1, errmsg: reason }), {
+      status: timeout ? 504 : 502,
+      headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
+    });
   }
 
   const out = new Headers();
