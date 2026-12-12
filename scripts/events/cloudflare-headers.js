@@ -65,7 +65,7 @@ const SECURITY_HEADERS = `/*
   X-Frame-Options: SAMEORIGIN
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: geolocation=(), camera=(), microphone=()
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.cbd.int https://busuanzi.ibruce.info https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://cdn.cbd.int; img-src 'self' data: blob: https:; font-src 'self' data: https://cdn.cbd.int; media-src 'self' blob: https:; connect-src 'self' https://exia-waline.vercel.app https://busuanzi.ibruce.info https://api.injahow.cn https://img2color-go.vercel.app https://unpkg.com https://cdn.cbd.int; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.cbd.int https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://cdn.cbd.int; img-src 'self' data: blob: https:; font-src 'self' data: https://cdn.cbd.int; media-src 'self' blob: https:; connect-src 'self' https://api.injahow.cn https://img2color-go.vercel.app https://unpkg.com https://cdn.cbd.int; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
 `;
 
 // HTML 页面：浏览器不缓存、边缘缓存 60 秒。

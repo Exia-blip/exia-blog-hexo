@@ -1412,7 +1412,9 @@ CDN:
     # pace_default_css:
     # countup_js:
     # gsap_js:
-    # busuanzi:
+    # 原不蒜子源站已下线（2026-12 实测三路 DNS 一致、源站 521），换 Vercount。
+    # 脚本自托管 + 接口走同域反代 /api/vercount，见 functions/api/vercount。
+    busuanzi: /js/vercount.js
     # rightmenu:
     # waterfall:
     # ali_iconfont_css:
