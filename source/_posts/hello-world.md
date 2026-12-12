@@ -63,7 +63,7 @@ console.log(`${site.generator} + ${site.theme} + ${site.host}`);
 开站时列的三件事——评论、统计、自定义域名——后来都接上了：
 
 - **评论**：Waline 3.8，后端跑在 Vercel + Neon（新加坡区），冷启动 3~5 秒
-- **统计**：不蒜子 UV/PV，页脚初始态用破折号占位，避免字体没加载时的空转圈
+- **统计**：UV/PV 走 Vercount，脚本自托管到 `/js/vercount.js`、接口走 `/api/vercount` 同域反代（原不蒜子的源站 2026-12 已彻底下线）；页脚初始态用破折号占位，避免字体没加载时的空转圈
 - **自定义域名**：`exia.dpdns.org`，2026-12-02 接入（canonical / sitemap / 友链同步切域），2026-12-03 补上 `pages.dev` → 新域的 301 中间件；按 host 的跳转就走它
 
 再往后又补了站内搜索、朋友圈、装备页、短链，以及两道 CI 闸门。截至 @@BUILD_DATE@@ 构建，站上现有 @@POST_COUNT@@ 篇文章、@@SITE_FILES@@ 个文件。这套东西的完整耦合点写在[站点架构总纲](/posts/a7c3e91b/)，本篇不再罗列。

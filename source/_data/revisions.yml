@@ -124,3 +124,17 @@ entries:
       体检二号的「保持全文」是 12-08 的快照结论，feed 配置改动后它变成过期结论；
       同一份判断还写在 orphan-pages-are-not-unreachable 的对比表里。
     status: settled
+
+  - date: '2026-12-13'
+    post: hello-world
+    commit: 8a37d15
+    kind: 机制误判
+    claim: 站点统计用不蒜子，波动属第三方固有属性、接受即可
+    now: >-
+      改为 Vercount：脚本自托管到 /js/vercount.js，接口经 /api/vercount 同域反代。
+      计数从 0 起，旧 PV/UV 留在已下线的源站上，拿不回来。
+    cause: >-
+      「波动」这个定性是 12-08 的快照，当时它还能回数，只是慢。12-13 实测三路
+      全不可达（本机直连 / 本机代理 / 境外代理 521），两路 DoH 应答一致排除污染，
+      ibruce.info 主站仍 200——是服务下线，不是波动。按旧文理解会一直等它恢复。
+    status: settled
