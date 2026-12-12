@@ -1,40 +1,42 @@
 /**
- * Waline 入口：读走 Neon 直连，写回落到 Vercel 那份 Waline 服务端。
+ * Waline 同域反代：/api/waline/* → https://exia-waline.vercel.app/*
  *
- * ## 为什么要这一层（历史）
- *   *.vercel.app 在境内被 DNS 污染。实测五家 DNS 对 exia-waline.vercel.app 的应答：
+ * 为什么需要这一层：
+ *   *.vercel.app 在境内被 DNS 污染。实测四家 DNS 对 exia-waline.vercel.app 的应答：
  *     本地 10.10.10.248 → 31.13.94.41        （Facebook 段）
  *     223.5.5.5        → 31.13.96.194        （Facebook 段）
  *     119.29.29.29     → 174.36.228.136      （Twitter 段）
  *     8.8.8.8          → 31.13.94.10         （Facebook 段）
  *     1.1.1.1          → 128.242.240.253     （Twitter 段）
- *   IPv6 全是 2a03:2880:...:face:b00c::/96 —— face:b00c 是 Facebook 的标志段。
- *   浏览器直连 serverURL 一律连不上，评论区静默空白，页面其他部分正常。
+ *   IPv6 全部是 2a03:2880:...:face:b00c::/96 —— face:b00c 是 Facebook 的标志性段。
+ *   结果：浏览器直连 serverURL 一律连不上，评论区静默空白，页面其他部分正常，
+ *   所以从表现上很难发现（不报错、不影响首屏）。
  *
- * ## 为什么又要直连 Neon（2026-12-13）
- *   反代能连，但慢：CF 边缘 → Vercel → Neon 这一趟实测 ttfb 1.4–3.2s，冷启动更久。
- *   评论区骨架要等两个接口（comment + article）串行，用户看到的就是几秒空白。
- *   Cloudflare 的出口离 Neon sin1 只有一跳，读接口直连能压到 50–150ms。
- *
- *   写不动：发表/编辑/删除/登录/上传依赖 Waline 的 Bearer 校验、user 关联、审核、
- *   邮件通知、Akismet。重写等于自制一个可能丢评论或绕过审核的后端。
- *
- * ## 兜底
- *   DATABASE_URL 没配、Neon 报错、SQL 超时 —— 一律回落到原来那条反代路径。
- *   直连只允许「更快」，不允许「更差」。
+ * 解法：
+ *   前端 serverURL 改成同域 https://exia.dpdns.org/api/waline，
+ *   由本函数转发到 Vercel。Cloudflare 的出口在境外，不受这条污染影响。
+ *   同域还顺带解决了两件事：CSP 不需要额外放行外部域名、不产生跨域预检。
  *
  * 路径约定（Waline 客户端请求 {serverURL}/api/<endpoint>）：
  *   浏览器  /api/waline/api/comment
  *   上游    https://exia-waline.vercel.app/api/comment
+ *   即：把 /api/waline 前缀整体剥掉，剩下的原样拼到上游 origin。
+ *
+ * 注意：
+ *   - 评论、阅读量都走这里，任何一条都不能被边缘缓存，统一 no-store。
+ *   - 上游可能返回 set-cookie（登录态），必须逐条 append，不能 set 覆盖。
+ *   - 上游 body 可能已 gzip；这里解成字节后交给 _middleware.js 的 shapeEncoding
+ *     统一重压，避免「头说 gzip、body 却是明文」这类双重编码问题。
+ *   - 上游不可达时返回 502 + 明确 JSON，前端才能显示「评论加载失败」而不是永久转圈。
  */
-import { createWalineReader } from '../../_shared/waline-neon.js';
-
 const UPSTREAM = 'https://exia-waline.vercel.app';
 
 /**
  * 上游超时上限。
- * 兜底路径不设上限时浏览器那个请求会一直 pending，而 Waline 客户端对 GET
- * 不做超时重试，评论区就永久转圈——看着像卡死，其实是一个永不返回的 fetch。
+ * 实测（境内 → CF 边缘 → Vercel）ttfb 稳定在 1.4–3.2s，冷启动偶尔拖到十几秒。
+ * 不设上限时浏览器那个请求会一直 pending，而 Waline 客户端对 GET 不做超时重试，
+ * 于是评论区永久转圈——页面看着像卡死，其实是一个永远不返回的 fetch。
+ * 到点主动断，回 504 + JSON，客户端至少能显示「加载失败」。
  */
 const UPSTREAM_TIMEOUT_MS = 8000;
 
@@ -60,29 +62,29 @@ const DROP_RESPONSE_HEADERS = new Set([
   'keep-alive',
 ]);
 
-function json(body, status = 200) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: {
-      'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': 'no-store',
-    },
-  });
-}
+export async function onRequest(context) {
+  const req = context.request;
+  const url = new URL(req.url);
 
-async function proxy(req, url) {
+  if (req.method === 'OPTIONS') {
+    return new Response(null, {
+      status: 204,
+      headers: {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+        'Access-Control-Allow-Headers': '*',
+        'Access-Control-Max-Age': '86400',
+      },
+    });
+  }
+
   const rest = url.pathname.replace(/^\/api\/waline/, '') || '/';
   const target = UPSTREAM + rest + url.search;
 
   const headers = new Headers(req.headers);
   for (const name of DROP_REQUEST_HEADERS) headers.delete(name);
 
-  const init = {
-    method: req.method,
-    headers,
-    redirect: 'manual',
-    signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
-  };
+  const init = { method: req.method, headers, redirect: 'manual', signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS) };
   if (req.method !== 'GET' && req.method !== 'HEAD') init.body = req.body;
 
   let upstream;
@@ -93,7 +95,10 @@ async function proxy(req, url) {
     const reason = timeout
       ? `upstream timeout after ${UPSTREAM_TIMEOUT_MS}ms`
       : `waline upstream unreachable: ${err && err.message ? err.message : 'fetch failed'}`;
-    return json({ errno: 1, errmsg: reason }, timeout ? 504 : 502);
+    return new Response(JSON.stringify({ errno: 1, errmsg: reason }), {
+      status: timeout ? 504 : 502,
+      headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
+    });
   }
 
   const out = new Headers();
@@ -114,75 +119,4 @@ async function proxy(req, url) {
     statusText: upstream.statusText,
     headers: out,
   });
-}
-
-/**
- * 判断这个请求能不能本地处理。只吃读，且只吃客户端真会发的形状。
- * 管理后台的 type=list 需要管理员 token，本地不认，直接回落。
- */
-function localHandler(req, url, env) {
-  if (!env || !env.DATABASE_URL) return null;
-  if (req.method !== 'GET' && req.method !== 'POST') return null;
-
-  const rest = url.pathname.replace(/^\/api\/waline/, '');
-  const reader = () => createWalineReader(env);
-
-  if (rest === '/api/comment' && req.method === 'GET') {
-    const type = url.searchParams.get('type');
-    if (type === 'count') return () => reader().countComments(url.searchParams);
-    if (type === 'recent') return () => reader().recentComments(url.searchParams);
-    if (type === 'list') return null;
-    return () => reader().listComments(url.searchParams);
-  }
-
-  if (rest === '/api/article' && req.method === 'GET') {
-    return () => reader().getCounter(url.searchParams);
-  }
-
-  if (rest === '/api/article' && req.method === 'POST') {
-    return async () => {
-      let payload = null;
-      try {
-        payload = await req.clone().json();
-      } catch {
-        return { errno: 1, errmsg: 'invalid JSON body' };
-      }
-      return reader().incCounter(payload);
-    };
-  }
-
-  return null;
-}
-
-export async function onRequest(context) {
-  const { request: req, env } = context;
-  const url = new URL(req.url);
-
-  if (req.method === 'OPTIONS') {
-    return new Response(null, {
-      status: 204,
-      headers: {
-        'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-        'Access-Control-Allow-Headers': '*',
-        'Access-Control-Max-Age': '86400',
-      },
-    });
-  }
-
-  const handler = localHandler(req, url, env);
-  if (handler) {
-    try {
-      const body = await handler();
-      // errno 非 0 说明参数错了，这种错没有再问上游的意义（上游会回一样的结果）
-      return json(body);
-    } catch (err) {
-      // 直连挂了不能让评论区跟着挂：记一行日志，退回原来那条路
-      console.log(
-        `[waline] neon direct failed (${url.pathname}${url.search}), falling back: ${err && err.message}`
-      );
-    }
-  }
-
-  return proxy(req, url);
 }
