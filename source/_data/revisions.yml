@@ -29,6 +29,23 @@
 
 entries:
   # ---------------------------------------------------------------- 机制误判
+  - date: '2026-12-13'
+    post: waline-comment-vercel-neon
+    commit: 64b4d51
+    kind: 机制误判
+    claim: 坑 1：serverURL 必须写 Vercel 域名，不能写 Pages 域名
+    now: >-
+      反过来。浏览器不能直连 *.vercel.app——境内解析被污染。serverURL 写同域
+      https://exia.dpdns.org/api/waline，由 Pages Functions 剥掉前缀转发到 Vercel。
+      服务端在境外出网不受影响，同域还省掉 CSP 白名单和跨域预检。
+    cause: >-
+      全站巡检时 curl 四个 DNS 对 exia-waline.vercel.app 全部返回 Facebook/Twitter
+      段：本地 31.13.94.41、223.5.5.5 给 31.13.96.194、119.29.29.29 给 174.36.228.136、
+      8.8.8.8 给 31.13.94.10、1.1.1.1 给 128.242.240.253；IPv6 一律
+      2a03:2880:...:face:b00c::/96。直连 fetch 全部 code=000。改成同域反代后
+      /api/waline/api/comment 返回 errno 0。
+    status: settled
+
   - date: '2026-12-08'
     post: deleted-page-still-200
     commit: 5b56033
