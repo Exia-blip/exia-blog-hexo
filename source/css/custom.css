@@ -423,72 +423,14 @@ figure.highlight {
   #album_detail .timeline ul li.album-item {
     width: 49%;
   }
-}@media (max-width: 768px) {
+}
+@media (max-width: 768px) {
   #album_detail .timeline ul li.album-item {
     width: 100%;
   }
   #album_detail .timeline {
     padding: 0 .5rem;
   }
-}
-
-/* ---------- 说说 / 即刻短文（/essay/） ----------
-   主题给 .bber-item 固定 32% 三列、图片只有 100px 高的横条，
-   单图卡片右边会空出一大片。卡片仍保持主题的三列（关掉侧栏后每张约 430px，
-   短文本按三列读着正合适），只把图片改成网格铺满，规则与相册详情页一致：
-   1 张通栏 4:3、2 张各半 1:1、3 张首图通栏 + 下两张、4 张 2x2。 */
-#bber .bber-container-img {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 6px;
-  width: 100%;
-  height: auto;
-  margin: .3rem 0 0;
-}
-/* 主题为凑列塞的空 div，不隐藏会占掉网格单元 */
-#bber .bber-container-img .bber-content-noimg {
-  display: none;
-}
-#bber .bber-content-img,
-#bber .bber-content-video {
-  grid-column: span 3;
-  width: auto;
-  height: auto;
-  max-height: none;
-  border-radius: 10px;
-  overflow: hidden;
-}
-/* bilibili 播放器是裸 div，通栏 */
-#bber .bber-container-img > div {
-  grid-column: span 6;
-}
-#bber .bber-container-img > a:only-of-type {
-  grid-column: span 6;
-}
-#bber .bber-container-img > a:nth-last-of-type(3):first-child {
-  grid-column: span 6;
-}
-#bber .bber-container-img > a:nth-last-of-type(4):first-child,
-#bber .bber-container-img > a:nth-last-of-type(4):first-child ~ a {
-  grid-column: span 3;
-}
-#bber .bber-content-img img {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: none;
-  margin: 0;
-  aspect-ratio: 1 / 1;
-  object-fit: cover;
-  border-radius: 0;
-  transition: transform .3s ease;
-}
-#bber .bber-container-img > a:only-of-type img,
-#bber .bber-container-img > a:nth-last-of-type(3):first-child img {
-  aspect-ratio: 4 / 3;
-}
-#bber .bber-content-img:hover img {
-  transform: scale(1.03);
 }
 
 /* ---------- 说说 / 即刻短文（/essay/） ----------
@@ -680,24 +622,6 @@ body[data-type="categories"] #tag #tag-page-tags a .tagsPageCount {
   color: var(--anzhiyu-fontcolor);
 }
 
-/* ---------- 文章标题旁的「编辑本文」按钮 ----------
-   主题的 .post-edit-link 没设 color，图标继承正文字色 #363636，
-   而文章标题压在深色 banner 上（白字），深灰铅笔几乎看不见。
-   统一改白 + 半透明，hover 提亮；没有 banner 的页面回落到正文字色。 */
-#post-info .post-title .post-edit-link {
-  color: #fff;
-  opacity: .62;
-  padding-left: .45em;
-  transition: opacity .2s ease;
-  vertical-align: baseline;
-}
-#post-info .post-title .post-edit-link:hover {
-  opacity: 1;
-}
-.not-top-img #post-info .post-title .post-edit-link,
-.not-top-img #post-info .post-title .post-edit-link:hover {
-  color: var(--anzhiyu-fontcolor);
-}
 /* ---------- 个人卡片：社交图标独占一行 ----------
    主题把图标塞在「名字 + 副标题」右侧那一行里。卡片宽 245px、名字块 88px，
    留给图标的只有 157px，4 个 40px 圆钮放不下 → 第 4 个掉到第二行，
@@ -792,25 +716,6 @@ body[data-type="categories"] #tag #tag-page-tags a .tagsPageCount {
   margin-left: 10px;
 }
 
-/* 侧边栏「目录」入口（移动端专用，见上一条）
-   主题只给 a.darkmode_switchbutton 写了卡片样式，同为 .menu-child 的自定义项
-   会是裸链接。这里补齐同一套外观，两个入口才对齐。 */
-#sidebar-menus .sidebar-menu-item a.toc-sidebar-entry {
-  display: flex;
-  align-items: center;
-  padding: 4px 8px;
-  margin: 6px 0 0;
-  font-size: 0.9rem;
-  color: var(--anzhiyu-fontcolor);
-  width: 100%;
-  background: var(--anzhiyu-card-bg);
-  border-radius: 8px;
-  cursor: pointer;
-}
-
-#sidebar-menus .sidebar-menu-item a.toc-sidebar-entry span {
-  margin-left: 10px;
-}
 
 /* 归档页首月集中说明：建站初期真实节奏，避免读者误以为归档漏项 */
 .archive-timeline-note {
@@ -822,4 +727,21 @@ body[data-type="categories"] #tag #tag-page-tags a .tagsPageCount {
   border-radius: 6px;
   font-size: 0.9rem;
   line-height: 1.6;
+}
+
+/* ---------- 正文宽表格：窄屏横向滚动 ----------
+   主题只在 .table-wrap 上写了 overflow-x:scroll，但 markdown-it 渲染出的
+   表格是裸 <table>（本站架构总览一篇就有 10 个），没有那层包裹。表格默认
+   width:100% 且不可滚动，列里一旦有长代码（如 <code>package.json</code>）
+   或长 URL，窄屏下就会撑破 #article-container。
+
+   这里让表格自身成为滚动容器；display:block 是让 overflow 生效的必要前提。
+   只在内容真的超出时才出现滚动条，宽屏下表格仍按 100% 铺满，外观不变。
+   代码块表格不用排除：主题的 #article-container figure.highlight table
+   特异性 (1,1,2) 高于本规则 (1,0,1)，它的 display:block + overflow:auto
+   会自然胜出，scrollbar-color 等配置也原样保留。 */
+#article-container table {
+  display: block;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
