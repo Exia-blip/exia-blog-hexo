@@ -39,6 +39,11 @@ jobs:
         if: steps.node_modules.outputs.cache-hit != 'true'
         run: npm ci
 
+      # 源码级闸门，不依赖产物：文章正文里的 /posts/<8位hex>/ 必须在已发布文章的
+      # abbrlink 库里。生成前就拦住占位符和凭空猜的链接，不用等构建完才发现。
+      - name: Verify source
+        run: node tools/verify-post-links.mjs
+
       # CI 每次全新 checkout，public/ 和 db.json 都不存在，clean 是空操作，直接省掉。
       - name: Build
         run: npx hexo generate
