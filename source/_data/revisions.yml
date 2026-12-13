@@ -138,3 +138,27 @@ entries:
       全不可达（本机直连 / 本机代理 / 境外代理 521），两路 DoH 应答一致排除污染，
       ibruce.info 主站仍 200——是服务下线，不是波动。按旧文理解会一直等它恢复。
     status: settled
+
+  # ---------------------------------------------------------------- 机制描述过期
+  - date: '2026-12-14'
+    post: gate-selftest
+    commit: pending
+    kind: 机制误判
+    claim: atom.xml 的 content:encoded 是全文
+    now: >-
+      12-13 feed 已改摘要（content: false，<content> 整块去掉）。两篇文章 12-14 改成
+      「当时是全文 + 12-13 起已改摘要」的历史快照写法，原 bug 事实保留。
+    cause: >-
+      P1 判据只查数字过期，P0/P2/P3 也不覆盖机制陈述，六道闸门全绿却漏掉两处
+      会让人做错事的旧描述。新增 P1b「机制描述过期」判据 + 变更表 + 自检用例。
+    status: settled
+
+  - date: '2026-12-14'
+    post: probe-source-attribution
+    commit: pending
+    kind: 机制误判
+    claim: atom.xml 的 content:encoded 是全文（订阅器可见 POST_COUNT）
+    now: >-
+      同上，加「当时」时间限定；search.xml 仍是全文，那句话保留。
+    cause: 同 gate-selftest，判据维度缺失而非正则写窄。
+    status: settled

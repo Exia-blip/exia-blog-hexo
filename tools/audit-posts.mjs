@@ -218,8 +218,74 @@ function pendingSelftest() {
   }
 }
 
+/**
+ * P1b 机制描述过期：正文用**现在时**陈述一个已经改掉的事实。
+ *
+ * 为什么单独加这一类：
+ *   2026-12-13 把 atom.xml 从全文改成摘要后，两篇老文章仍写着「content:encoded
+ *   是全文」。P1 数字判据查不到（没有数字），P0 分叉也查不到（主题不同），
+ *   六道闸门全绿，但读者照那两篇的描述去接 RSS 会做错。
+ *
+ * 窄判据：只认「已变更机制表」里登记过的模式，按句判断，且句内有时间限定
+ * （当时 / 已改 / 快照 / 具体日期）就豁免。不认泛化的「是全文」——那是
+ * search.xml 等仍然成立的机制。每次机制反转都要往表里加一条并写清日期。
+ */
+const MECHANISM_FACTS = [
+  {
+    id: 'atom-full-content',
+    since: '2026-12-13',
+    pattern: /atom\.xml|content:encoded/,
+    also: /全文/,
+    // 句中的时间限定 = 作者已标「历史快照」，不是拿旧机制当现状讲
+    safe: /当时|原先|原来|曾是|已改|改成|改摘要|2026-12-13|12-13|快照|旧版|以前|原本|曾经/,
+  },
+];
+
+function staleMechanism(body) {
+  // 剥代码块（里面的例句是判据讨论，不是本文陈述）；不剥行内代码——
+  // `atom.xml` / `content:encoded` 本来就该用反引号写，剥了反而抓不到真句。
+  const text = body
+    .replace(/```[\s\S]*?```/g, '')
+    .replace(/「[^」\n]{0,120}」/g, '')
+    .replace(/"[^"\n]{0,120}"/g, '');
+  const hits = [];
+  for (const sentence of text.split(/[。！？\n]/)) {
+    for (const fact of MECHANISM_FACTS) {
+      if (!fact.pattern.test(sentence) || !fact.also.test(sentence)) continue;
+      if (fact.safe.test(sentence)) continue;
+      hits.push(`${fact.id}（${fact.since} 起已变更）`);
+    }
+  }
+  return [...new Set(hits)];
+}
+
+function mechanismSelftest() {
+  const cases = [
+    ['但 `atom.xml` 的 `content:encoded` 是全文，`search.xml` 存全部文章的原始正文。', 1, '正例：gate-selftest 改前原句'],
+    ['`atom.xml` 的 `content:encoded` 是**全文**，订阅器里直接能看到。', 1, '正例：probe 改前原句'],
+    ['但当时 `atom.xml` 的 `content:encoded` 输出全文，2026-12-13 起 feed 已改摘要。', 0, '反例：已标时间与变更后状态'],
+    ['`atom.xml` 当时的 `content:encoded` 是**全文**（2026-12-13 起已改摘要）。', 0, '反例：probe 改后原句'],
+    ['`search.xml` 存的是全部文章的原始正文，订阅器里搜得到。', 0, '反例：search.xml 现在仍是全文'],
+    ['「`atom.xml` 的 content:encoded 是全文」这句话出现在老文章里。', 0, '反例：引号里是引用，不是本文陈述'],
+    ['```md\n`atom.xml` 的 content:encoded 是全文\n```', 0, '反例：代码块里的例句'],
+    ['原记「改摘要能降一个数量级」，当时决定不做——全文输出对 RSS 读者有用。', 0, '反例：健康报告已有快照标记'],
+  ];
+  const fail = [];
+  for (const [body, want, why] of cases) {
+    const got = staleMechanism(body).length;
+    const ok = want === 0 ? got === 0 : got > 0;
+    if (!ok) fail.push(`${why}：期望 ${want === 0 ? '不命中' : '命中'}，实际 ${got}`);
+  }
+  if (fail.length) {
+    console.error('[audit-posts] P1b 判据自检失败 —— 先修判据');
+    fail.forEach((f) => console.error('  - ' + f));
+    process.exit(1);
+  }
+}
+
 selftest();
 pendingSelftest();
+mechanismSelftest();
 
 function linkStats(posts) {
   const abbrs = new Set(posts.map((p) => p.abbr).filter(Boolean));
@@ -288,7 +354,10 @@ const REAL_POSTS = posts.length;
 
 for (const p of posts) {
   const nums = staleCount(p.body, REAL_POSTS);
-  if (nums.length) P1.push({ abbr: p.abbr, title: p.title, detail: nums.join(' / ') });
+  const mechanisms = staleMechanism(p.body);
+  if (nums.length || mechanisms.length) {
+    P1.push({ abbr: p.abbr, title: p.title, detail: [...nums, ...mechanisms].join(' / ') });
+  }
 
   const out = outbound.get(p.abbr)?.size || 0;
   const inb = inbound.get(p.abbr) || 0;
