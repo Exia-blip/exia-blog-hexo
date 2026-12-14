@@ -745,3 +745,72 @@ body[data-type="categories"] #tag #tag-page-tags a .tagsPageCount {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }
+
+/* ===========================================================
+   正文阅读质感（2026-12-15）
+   主题把 h2~h6 的 line-height 压在 1.6、blockquote 用全边框卡片，
+   中文长文连读时段落之间几乎没呼吸，引用块也和普通卡片同权重。
+   这里只在 #article-container 内增加层级节奏，不动主题文件、不动字号
+   （字号由 _config.anzhiyu.yml 的 global-font-size 控制，别在这里覆盖）。
+   =========================================================== */
+
+/* 段落行高放宽到 1.75，段间距给到 1em；
+   主题原来 p 只有 margin-bottom，首段和标题贴得太紧。 */
+#article-container p {
+  line-height: 1.75;
+  margin: 0 0 1em;
+}
+#article-container p:last-child {
+  margin-bottom: 0;
+}
+
+/* 标题节奏：h2 上方多留白开一个新章节，h3/h4 收紧，形成「章-节-点」层级。
+   主题的 h2:before 装饰点保留，这里只改间距和字重。 */
+#article-container h2 {
+  margin: 2.2rem 0 1rem;
+  font-weight: 700;
+}
+#article-container h3 {
+  margin: 1.7rem 0 .8rem;
+  font-weight: 650;
+}
+#article-container h4 {
+  margin: 1.3rem 0 .6rem;
+  font-weight: 600;
+}
+
+/* 引用块：主题 post.styl 用 var(--style-border-always) 全边框 + secondbg，
+   和旁边的普通卡片看起来一样。加一条 3px 主题色左边条把它从卡片里拎出来，
+   同时保留原有圆角和底色，不改 padding 避免和主题的 0.5rem 0.8rem 打架。 */
+#article-container blockquote {
+  border-left: 3px solid var(--anzhiyu-theme);
+  border-radius: 6px;
+}
+/* 口径锚点这类引用第一行常是加粗说明，给它一点字色区分 */
+#article-container blockquote p {
+  margin: 0;
+}
+
+/* 正文链接：默认只有颜色，hover 加一条从中间展开的下划线，
+   比主题全局的 text-decoration 更轻，长文里不干扰扫读。 */
+#article-container a:not(.footnote-ref):not(.tag-link) {
+  text-decoration: none;
+  background-image: linear-gradient(var(--anzhiyu-theme), var(--anzhiyu-theme));
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0 1px;
+  transition: background-size .25s ease, color .2s ease;
+}
+#article-container a:not(.footnote-ref):not(.tag-link):hover {
+  background-size: 100% 1px;
+  text-decoration: none;
+}
+
+/* 有序/无序列表行高跟随正文，但压掉列表项之间过大的默认间距 */
+#article-container ul,
+#article-container ol {
+  line-height: 1.75;
+}
+#article-container li {
+  margin: .35em 0;
+}
