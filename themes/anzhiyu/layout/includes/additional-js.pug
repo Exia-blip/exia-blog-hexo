@@ -129,5 +129,8 @@ div
   if theme.accesskey.enable
     script(charset="UTF-8" src=url_for(theme.asset.accesskey_js))
 
+  //- 单条评论举报入口：只在带评论区的页面生效，脚本内部自行判断 DOM
+  script(data-pjax src=url_for('/js/comment-feedback.js'))
+
   if is_current("/") && theme.greetingBox.enable
     #greetingBox
