@@ -21,6 +21,8 @@ const fs = require('fs');
 const path = require('path');
 
 const NON_PAGE = /\.(?:json|txt|xml|webmanifest)$/i;
+// 管理页不进 sitemap：它有 key 校验、不是给搜索引擎看的公开内容
+const PRIVATE_PATH = /^\/admin\//;
 
 /**
  * 生成器产出的页面（没有 front-matter，sitemap 生成器看不见）。
@@ -64,7 +66,7 @@ function prune(xml) {
     } catch {
       return block;
     }
-    if (!NON_PAGE.test(p)) return block;
+    if (!NON_PAGE.test(p) && !PRIVATE_PATH.test(p)) return block;
     removed++;
     return '';
   });

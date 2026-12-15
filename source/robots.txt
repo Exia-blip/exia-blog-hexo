@@ -1,7 +1,8 @@
 User-agent: *
 Allow: /
 
-# 只挡接口。页面、分页、标签、分类全部可抓。
+# 只挡接口和举报管理页。页面、分页、标签、分类全部可抓。
 Disallow: /api/
+Disallow: /admin/
 
 Sitemap: https://exia.dpdns.org/sitemap.xml

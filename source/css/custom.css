@@ -909,3 +909,56 @@ body[data-type="categories"] #tag #tag-page-tags a .tagsPageCount {
   background: var(--anzhiyu-theme);
   color: #fff;
 }
+
+/* 文章级反馈入口：挂在评论区标题行，样式做成低调的文字链 */
+.cf-report-article {
+  margin-left: 12px;
+  padding: 2px 8px;
+  border: 1px solid var(--anzhiyu-border);
+  border-radius: 12px;
+  color: var(--anzhiyu-secondtext);
+  font-size: 12px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color .2s ease, border-color .2s ease;
+}
+.cf-report-article:hover {
+  color: #e74c3c;
+  border-color: #e74c3c;
+  text-decoration: none;
+}
+
+/* 提交成功后的撤回区 */
+.cf-report-done {
+  margin-top: 4px;
+}
+.cf-report-done[hidden] {
+  display: none;
+}
+.cf-report-done-text {
+  margin: 0 0 14px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--anzhiyu-fontcolor);
+  word-break: break-all;
+}
+.cf-report-done .cf-report-actions button {
+  margin-right: 8px;
+}
+.cf-report-withdraw {
+  padding: 7px 16px;
+  border: 1px solid #e74c3c;
+  border-radius: 6px;
+  background: transparent;
+  color: #e74c3c;
+  font-size: 14px;
+  cursor: pointer;
+}
+.cf-report-withdraw:hover {
+  background: #e74c3c;
+  color: #fff;
+}
+.cf-report-withdraw:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
