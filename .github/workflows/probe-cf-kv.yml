@@ -1,0 +1,20 @@
+name: Probe CF KV capability
+
+# 一次性探测：CI 的 CF token 能否列出 KV namespace、能否读 Pages 项目。
+# 只读，不创建资源。跑完可在Actions日志里看 RESULT=READY/BLOCKED。
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+      - name: Probe
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/probe-cf-kv.mjs
