@@ -1,9 +1,14 @@
 /**
  * 一次性：建 REPORTS_KV namespace + 绑定到 Pages 项目 exia-blog。
  *
+ * 状态：已于 2026-12-16 通过 Cloudflare 控制台落地。
+ *   namespace `exia-reports` 已建，Pages 项目 `exia-blog` 的
+ *   production + preview 均已绑定变量 `REPORTS_KV`。
+ *   绑定变更后需重新部署一次才会进入 Functions 运行时。
+ *
  * 为什么 CI 做不了：CI 的 CLOUDFLARE_API_TOKEN 有 Pages 读写，但没有
- * Workers KV Storage 权限（实测 GET /storage/kv/namespaces 返回 401）。
- * 建 namespace 需要有 "Workers KV Storage:Edit" 的 token，本机不存在。
+ * Workers KV Storage 权限（实测 KV 401 / D1 401 / R2 403）。
+ * 本脚本保留作为换账号或重建时的可重复入口。
  *
  * 用法（在能拿到该 token 的机器上跑一次）：
  *   CLOUDFLARE_API_TOKEN=<有 KV Edit + Pages Edit 的 token> \
