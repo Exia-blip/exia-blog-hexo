@@ -84,15 +84,16 @@ jobs:
           echo "::notice title=CF token scope::ok"
 
       # 脚本内部按 30 个/批切分。清单优先用输入参数，留空读仓库快照。
+      # 来源那行由 cf-cache.mjs 自己打印，不在这里 echo：Actions 会把 echo 的命令行
+      # 也回显进日志，grep 时分不清「命令文本」和「实际输出」，2026-12-16 误判过一次。
       - name: Purge
         if: steps.tok.outputs.present == 'true'
         env:
           CF_API_TOKEN: ${{ secrets.CF_PURGE_TOKEN }}
-          CF_PURGE_URLS: ${{ github.event.inputs.urls }}
+          CF_PURGE_URLS: ${{ inputs.urls }}
         run: |
           if [ -z "$CF_PURGE_URLS" ]; then
             export CF_DEFAULT_URLS="$(cat tools/purge-targets.txt)"
-            echo "清单来源：tools/purge-targets.txt"
           fi
           node tools/cf-cache.mjs purge
 

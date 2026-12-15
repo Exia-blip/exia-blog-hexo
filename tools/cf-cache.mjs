@@ -97,19 +97,31 @@ async function check() {
 const PURGE_BATCH = 30; // purge_cache 单次 URL 上限
 
 async function purge(args) {
-  // 三个来源，按优先级：命令行参数 → CF_PURGE_URLS → CF_DEFAULT_URLS
-  // CI 里没有命令行参数，靠环境变量传清单（workflow_dispatch 的 urls 输入）。
-  let urls = args.map((a) => a.trim()).filter(Boolean);
-  if (!urls.length) {
-    const raw = process.env.CF_PURGE_URLS || process.env.CF_DEFAULT_URLS || '';
-    // 清单文件里允许 # 注释行，便于标注每个 URL 为什么要清
-    urls = raw
+  // 三个来源，按优先级：命令行参数 → CF_PURGE_URLS（dispatch 输入）→ CF_DEFAULT_URLS（仓库清单）。
+  // 清单来源必须由脚本打印，不能由 workflow 里的 echo 打印：Actions 会把 echo 的命令行本身
+  // 回显进日志，grep 时「命令文本」和「实际输出」长得一样（2026-12-16 因此误判过一次）。
+  const parse = (raw) =>
+    raw
       .split(/\r?\n/)
-      .map((l) => l.replace(/#.*$/, '').trim())
+      .map((l) => l.replace(/#.*$/, '').trim()) // 清单文件允许 # 注释行
       .filter((l) => /^https?:\/\//.test(l));
+
+  let urls = args.map((a) => a.trim()).filter(Boolean);
+  let source = '命令行参数';
+
+  if (!urls.length && process.env.CF_PURGE_URLS && process.env.CF_PURGE_URLS.trim()) {
+    urls = parse(process.env.CF_PURGE_URLS);
+    source = 'CF_PURGE_URLS（workflow_dispatch 输入）';
+    // 传了内容却没有合法 URL：宁可报错，也不能静默走默认清单让人以为传参生效了
+    if (!urls.length) throw new Error('CF_PURGE_URLS 有内容但没有合法 URL，拒绝静默降级到默认清单');
+  }
+  if (!urls.length && process.env.CF_DEFAULT_URLS) {
+    urls = parse(process.env.CF_DEFAULT_URLS);
+    source = 'CF_DEFAULT_URLS（tools/purge-targets.txt）';
   }
   if (!urls.length) throw new Error('没有任何 URL：传参、CF_PURGE_URLS 或 CF_DEFAULT_URLS 均可');
 
+  console.log(`清单来源：${source}，共 ${urls.length} 条`);
   const zid = await zoneId();
   for (let s = 0; s < urls.length; s += PURGE_BATCH) {
     const batch = urls.slice(s, s + PURGE_BATCH);
