@@ -17,7 +17,7 @@
  */
 const WALINE = '/api/waline/api/comment';
 const FALLBACK_PATH = '/feedback/';
-const ADMIN_KEY = 'exia-report-2026';
+const ADMIN_KEY = 'rpt_189caf515b55c5b26e4f947f0f5916f042d7a93336e268f4';
 const PREFIX = 'report:';
 
 function json(body, status = 200) {

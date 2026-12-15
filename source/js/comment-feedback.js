@@ -17,7 +17,6 @@
   var API = '/api/reports';
   var REASONS = ['垃圾广告', '人身攻击', '无关内容', '其他'];
   var FLAG = 'data-cf-report';
-  var ADMIN_KEY = 'exia-report-2026';
 
   var modal = null;
   var pending = null;

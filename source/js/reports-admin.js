@@ -51,7 +51,13 @@
     try { localStorage.setItem(KEY_STORAGE, key); } catch (e) {}
 
     fetch('/api/reports/list?key=' + encodeURIComponent(key), { cache: 'no-store' })
-      .then(function (res) { return res.json(); })
+      .then(function (res) {
+        if (res.status === 401) {
+          try { localStorage.removeItem(KEY_STORAGE); } catch (e) {}
+          throw new Error('管理 key 已失效，请重新输入');
+        }
+        return res.json();
+      })
       .then(function (data) {
         if (data && data.errno) throw new Error(data.errmsg || '加载失败');
         render(data.data || [], data.count || 0);
