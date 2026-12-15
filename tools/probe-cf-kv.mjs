@@ -31,6 +31,15 @@ const proj = await api(`/accounts/${account}/pages/projects/${project}`);
 console.log('PROJECT_HTTP=' + proj.status);
 console.log('PROJECT_OK=' + (proj.body && proj.body.success));
 if (proj.body && proj.body.errors) console.log('PROJECT_ERRORS=' + JSON.stringify(proj.body.errors.slice(0, 2)));
+// 项目里可能已有 KV binding —— 有 namespace_id 就能直接复用，不必新建
+const cfg = proj.body && proj.body.result && proj.body.result.deployment_configs;
+console.log('PROJECT_BINDINGS=' + JSON.stringify(cfg || {}));
+
+// 备用存储通道探测（D1 / R2）：若 KV 无权限但 D1/R2 有，可换存储实现
+const d1 = await api(`/accounts/${account}/d1/database`);
+console.log('D1_LIST_HTTP=' + d1.status);
+const r2 = await api(`/accounts/${account}/r2/buckets`);
+console.log('R2_LIST_HTTP=' + r2.status);
 
 const canCreate = kv.status === 200 && kv.body && kv.body.success === true;
 const canBind = proj.status === 200 && proj.body && proj.body.success === true;
