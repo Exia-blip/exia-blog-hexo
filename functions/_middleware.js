@@ -30,8 +30,11 @@
  *   这里按 body 的实际状态处理：Pages 静态服务有时给出的 body 已经是 gzip 但头被剥掉，
  *   所以先看魔数再决定补头 / 解压 / 压缩，不依赖任何一边的假设。
  */
-const LEGACY_HOST = 'exia-blog.pages.dev';
-const CANONICAL_ORIGIN = 'https://exia.dpdns.org';
+// 301 → 正式域的来源 host。旧自定义域必须留在这里：搜索引擎收录、友链、
+// 已经发出去的文章链接都还指向它，301 才能把权重和访客带过去。
+// 预览部署是 <hash>.exia-blog.pages.dev，不在集合里，照常放行。
+const LEGACY_HOSTS = new Set(['exia-blog.pages.dev', 'exia.dpdns.org']);
+const CANONICAL_ORIGIN = 'https://hexnote.cv';
 
 // /404 与 /404.html 是真实存在的静态文件，Pages 会按 200 返回（clean URL 把 .html 抹掉）。
 // 两个后果：
@@ -273,8 +276,8 @@ async function fetchStatic(context) {
 export async function onRequest(context) {
   const url = new URL(context.request.url);
 
-  // 新域名、预览部署、以及将来的其他 host 一律放行
-  if (url.hostname !== LEGACY_HOST) {
+  // 正式域（hexnote.cv）、预览部署、以及将来的其他 host 一律放行
+  if (!LEGACY_HOSTS.has(url.hostname)) {
     if (GONE_PATHS.has(url.pathname)) return gone();
     if (UNPUBLISHED_PATHS.has(url.pathname)) return unpublished();
 

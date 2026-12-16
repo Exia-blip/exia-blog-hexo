@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cloudflare Cache Rule 配置指引 · exia.dpdns.org</title>
+<title>Cloudflare Cache Rule 配置指引 · hexnote.cv</title>
 <style>
   :root{
     --bg:#f3f5f7;
@@ -307,7 +307,7 @@
     全程 4 步，纯控制台操作，不填代码、不留后遗症，随时可关。
   </p>
   <div class="facts">
-    <span class="fact">Zone <b>exia.dpdns.org</b></span>
+    <span class="fact">Zone <b>hexnote.cv</b></span>
     <span class="fact good">预期 TTFB <b>0.50s → 0.39s</b></span>
     <span class="fact warn">影响范围 <b>仅 HTML 页</b></span>
     <span class="fact">耗时 <b>约 2 分钟</b></span>
@@ -327,23 +327,23 @@
 
     <div class="direct">
       <span class="lbl">直达</span>
-      <span class="val" id="dlink">https://dash.cloudflare.com/df3b6232a4668484576cb81486c74660/exia.dpdns.org/caching/cache-rules</span>
+      <span class="val" id="dlink">https://dash.cloudflare.com/df3b6232a4668484576cb81486c74660/hexnote.cv/caching/cache-rules</span>
       <button class="copy" onclick="cp(this)">复制</button>
     </div>
 
     <ul class="do">
       <li>如果你的账号还没登录，会先跳登录页，登完自动回到这个地址。</li>
-      <li>手动找的路径：左侧栏点 <b>exia.dpdns.org</b> → <b>Caching</b> → <b>Cache Rules</b>。</li>
+      <li>手动找的路径：左侧栏点 <b>hexnote.cv</b> → <b>Caching</b> → <b>Cache Rules</b>。</li>
       <li>看到右上角 <b>Create rule</b> 按钮就对了（见图 ①）。</li>
     </ul>
 
     <div class="shot">
       <div class="chrome"><i></i><i></i><i></i>
-        <div class="url">dash.cloudflare.com/…/exia.dpdns.org/caching/cache-rules</div>
+        <div class="url">dash.cloudflare.com/…/hexnote.cv/caching/cache-rules</div>
       </div>
       <div class="app">
         <nav class="side">
-          <div class="zone">exia.dpdns.org <span class="badge">ACTIVE</span></div>
+          <div class="zone">hexnote.cv <span class="badge">ACTIVE</span></div>
           <div class="grp">Overview</div>
           <a class="dim">Overview</a>
           <div class="grp">Speed</div>
@@ -357,7 +357,7 @@
           <a class="dim">Redirect Rules</a>
         </nav>
         <div class="canvas">
-          <div class="crumb">exia.dpdns.org › Caching › Cache Rules</div>
+          <div class="crumb">hexnote.cv › Caching › Cache Rules</div>
           <div class="ptitle">
             <div>
               <h3>Cache Rules</h3>
@@ -414,7 +414,7 @@
       </div>
       <div class="app">
         <nav class="side">
-          <div class="zone">exia.dpdns.org <span class="badge">ACTIVE</span></div>
+          <div class="zone">hexnote.cv <span class="badge">ACTIVE</span></div>
           <div class="grp">Caching</div>
           <a class="on">Cache Rules</a>
           <a class="dim">Configuration</a>
@@ -486,7 +486,7 @@
       </div>
       <div class="app">
         <nav class="side">
-          <div class="zone">exia.dpdns.org <span class="badge">ACTIVE</span></div>
+          <div class="zone">hexnote.cv <span class="badge">ACTIVE</span></div>
           <div class="grp">Caching</div>
           <a class="on">Cache Rules</a>
           <a class="dim">Configuration</a>
@@ -565,17 +565,17 @@
 
     <div class="shot">
       <div class="chrome"><i></i><i></i><i></i>
-        <div class="url">dash.cloudflare.com/…/exia.dpdns.org/caching/cache-rules</div>
+        <div class="url">dash.cloudflare.com/…/hexnote.cv/caching/cache-rules</div>
       </div>
       <div class="app">
         <nav class="side">
-          <div class="zone">exia.dpdns.org <span class="badge">ACTIVE</span></div>
+          <div class="zone">hexnote.cv <span class="badge">ACTIVE</span></div>
           <div class="grp">Caching</div>
           <a class="on">Cache Rules</a>
           <a class="dim">Configuration</a>
         </nav>
         <div class="canvas">
-          <div class="crumb">exia.dpdns.org › Caching › Cache Rules</div>
+          <div class="crumb">hexnote.cv › Caching › Cache Rules</div>
           <div class="ptitle">
             <div><h3>Cache Rules</h3><p>1 rule</p></div>
             <button class="btn">Create rule</button>
@@ -616,12 +616,12 @@
     </p>
 
 <pre><span class="c"># 第一次（miss）</span>
-curl -sI https://exia.dpdns.org/ | grep -iE "cf-cache-status|cache-control"
+curl -sI https://hexnote.cv/ | grep -iE "cf-cache-status|cache-control"
 <span class="r">cf-cache-status: MISS</span>
 cache-control: public, max-age=0, s-maxage=60, stale-while-revalidate=600
 
 <span class="c"># 隔 1 秒再请求（hit）</span>
-curl -sI https://exia.dpdns.org/ | grep -iE "cf-cache-status|age"
+curl -sI https://hexnote.cv/ | grep -iE "cf-cache-status|age"
 <span class="g">cf-cache-status: HIT</span>
 <span class="g">age: 1</span></pre>
 

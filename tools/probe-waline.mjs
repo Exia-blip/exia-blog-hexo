@@ -38,7 +38,7 @@ import { existsSync, mkdirSync, readFileSync, appendFileSync, writeFileSync } fr
 import { dirname, resolve } from 'node:path';
 
 const WALINE = process.env.WALINE || 'https://exia-waline.vercel.app';
-const SITE = process.env.SITE || 'https://exia.dpdns.org';
+const SITE = process.env.SITE || 'https://hexnote.cv';
 const TIMEOUT_S = 30;
 // GitHub Actions 会把 github.event_name 传进来：workflow_dispatch / schedule / push。
 // 一条记录知道自己是谁触发的，一周后就能直接对比两条链路的到达率。
@@ -112,7 +112,7 @@ function probe(target, prevMs) {
     '-w', `\n__PROBE__${fmt}`,                // 用标记把 body 和指标隔开，避免 body 里出现数字被误切
   ];
   if (target.method === 'HEAD') args.push('-I'); else args.push('-X', 'GET');
-  args.push('-A', 'exia-probe/1.0 (+https://exia.dpdns.org/)', target.url);
+  args.push('-A', 'exia-probe/1.0 (+https://hexnote.cv/)', target.url);
 
   let raw = '';
   let err = '';

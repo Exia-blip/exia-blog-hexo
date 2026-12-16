@@ -169,7 +169,7 @@ export default {
         headers: {
           Location: target,
           'Cache-Control': 'no-store',
-          // 不加的话目标站能从 Referer 拿到 exia.dpdns.org，短链的意义少一半
+          // 不加的话目标站能从 Referer 拿到 hexnote.cv，短链的意义少一半
           'Referrer-Policy': 'no-referrer',
         },
       });

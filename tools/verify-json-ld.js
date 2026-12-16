@@ -32,7 +32,7 @@ const { selftest, scanAssert, seal } = require('./lib/gate');
 const GATE = 'verify-jsonld';
 const PUB = path.resolve(__dirname, '..', 'public');
 const POSTS = path.join(PUB, 'posts');
-const SITE_URL = 'https://exia.dpdns.org';
+const SITE_URL = 'https://hexnote.cv';
 const ABOUT_URL = SITE_URL + '/about/';
 
 if (!fs.existsSync(PUB) || !fs.existsSync(POSTS)) {

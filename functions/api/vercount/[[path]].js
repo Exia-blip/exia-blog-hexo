@@ -16,7 +16,7 @@
  * 替代：Vercount（DOM id 与不蒜子完全兼容：busuanzi_value_site_uv / site_pv / page_pv）。
  *   但它的接口域名 events.vercount.one 是第三方域名，浏览器直连等于又把命交给别人
  *   ——这个站刚因为 *.vercel.app 被污染吃过一次亏（见 api/waline 的注释）。
- *   所以脚本自托管到 /js/vercount.js，接口走同域反代；浏览器只碰 exia.dpdns.org。
+ *   所以脚本自托管到 /js/vercount.js，接口走同域反代；浏览器只碰 hexnote.cv。
  *
  * 路径约定：
  *   浏览器  /api/vercount/api/v2/log

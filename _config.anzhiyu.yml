@@ -373,7 +373,7 @@ waline:
   # 同域反代，不要改回 https://exia-waline.vercel.app：
   # *.vercel.app 在境内被 DNS 污染（实测解析到 Facebook/Twitter 段），
   # 直连会让评论区对国内读者静默失效。反代实现见 functions/api/waline/[[path]].js。
-  serverURL: https://exia.dpdns.org/api/waline # Waline 服务端（Vercel + Neon，经 Pages Functions 同域转发）
+  serverURL: https://hexnote.cv/api/waline # Waline 服务端（Vercel + Neon，经 Pages Functions 同域转发）
   bg: # Waline background
   pageview: true # 文章阅读量，走 Waline 的 counter
   meta_css: false # 是否引入 waline-meta.css ,以便显示 meta图标

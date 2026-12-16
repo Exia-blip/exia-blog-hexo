@@ -42,6 +42,8 @@ const TIMEOUT_MS = Number(argOf('--timeout', '15000'));
 
 // 自家域名不算外链。少列一个就会把站内跳转当外链打死。
 const SELF_HOSTS = new Set([
+  'hexnote.cv',
+  // 旧域保留：历史文章里还有指向它的绝对链接，301 后仍是自家地址
   'exia.dpdns.org',
   'exia.xyz.ci',
   'exia.kz.ci',

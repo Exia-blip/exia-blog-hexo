@@ -41,7 +41,7 @@ main_color: '#2f6b78'
 | 托管 | Cloudflare Pages | Direct Upload | `wrangler pages deploy`，非 Git 集成 |
 | 边缘函数 | Pages Functions | — | `functions/`，随站点一起上传 |
 | 评论 | Waline | 3.8.0 | Vercel + Neon，函数区域 sin1 |
-| 域名 | `exia.dpdns.org` | — | DigitalPlat 二级域，NS 委派给 Cloudflare |
+| 域名 | `hexnote.cv` | — | Cloudflare 托管；旧域 `exia.dpdns.org` 已 301 到此 |
 
 几个版本之间有硬绑定的：`_config.yml` 的 `url` 必须等于正式域名（canonical、sitemap、RSS 全从它派生）；Node 22 必须与 CI 一致，否则 `CompressionStream`、`structuredClone` 这类 API 的可用性会在两端错开。
 
@@ -200,12 +200,12 @@ CF 边缘节点
 
 | 项 | 值 |
 |---|---|
-| 正式域名 | `https://exia.dpdns.org` |
+| 正式域名 | `https://hexnote.cv` |
 | Pages 项目 | `exia-blog`（Direct Upload，production branch = main） |
 | 遗留 host | `exia-blog.pages.dev`（301 到正式域） |
 | CF 账号 | `df3b6232a4668484576cb81486c74660` |
 | 部署命令 | `npx wrangler pages deploy public --project-name=exia-blog --branch=main --commit-dirty=true` |
-| 评论服务 | `https://exia.dpdns.org/api/waline`，由 Pages Functions 反代到 `exia-waline.vercel.app`（`*.vercel.app` 境内 DNS 被污染，不能直连） |
+| 评论服务 | `https://hexnote.cv/api/waline`，由 Pages Functions 反代到 `exia-waline.vercel.app`（`*.vercel.app` 境内 DNS 被污染，不能直连） |
 | 固定链接 | `posts/:abbrlink/`（`crc32 + hex`） |
 | 产物规模 | @@SITE_FILES@@ 文件 / @@SITE_SIZE_MB@@MB |
 | 图片（产物） | @@IMG_FILES@@ 文件 / @@IMG_SIZE_MB@@MB，占产物 @@IMG_SHARE_PCT@@% |

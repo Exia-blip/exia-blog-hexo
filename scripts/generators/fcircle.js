@@ -137,7 +137,7 @@ async function tryFetch(url) {
       signal: ctl.signal,
       redirect: 'follow',
       headers: {
-        'User-Agent': 'Mozilla/5.0 (compatible; ExiaBlogFcircle/1.0; +https://exia.dpdns.org)',
+        'User-Agent': 'Mozilla/5.0 (compatible; ExiaBlogFcircle/1.0; +https://hexnote.cv)',
         Accept: 'application/atom+xml, application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.5',
       },
     });

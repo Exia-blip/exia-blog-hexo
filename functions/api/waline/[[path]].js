@@ -13,7 +13,7 @@
  *   所以从表现上很难发现（不报错、不影响首屏）。
  *
  * 解法：
- *   前端 serverURL 改成同域 https://exia.dpdns.org/api/waline，
+ *   前端 serverURL 改成同域 https://hexnote.cv/api/waline，
  *   由本函数转发到 Vercel。Cloudflare 的出口在境外，不受这条污染影响。
  *   同域还顺带解决了两件事：CSP 不需要额外放行外部域名、不产生跨域预检。
  *

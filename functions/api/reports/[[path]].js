@@ -59,7 +59,7 @@ async function writeWaline(record, request) {
         '举报编号：' + record.id
       ].join('\n'),
       nick: '举报反馈',
-      mail: 'report@exia.dpdns.org',
+      mail: 'report@hexnote.cv',
       link: '',
       path: FALLBACK_PATH
     })

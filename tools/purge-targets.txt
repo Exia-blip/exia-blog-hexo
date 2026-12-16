@@ -10,54 +10,54 @@
 # 注意：这是 2026-12-07 的快照。以后用 `node tools/edge-drift.mjs --json` 重新生成。
 
 # --- 已删除文件：中间件回 410，但边缘旧副本仍在返 200 ---
-https://exia.dpdns.org/js/pug.js
-https://exia.dpdns.org/js/pug.min.js
+https://hexnote.cv/js/pug.js
+https://hexnote.cv/js/pug.min.js
 
 # --- 已删除页面：源站 404、sitemap 0 条，边缘仍返 200 REVALIDATED ---
 # REVALIDATED 不是自愈：边缘每 60 秒回源拿一次 404，但不会用 404 覆盖已存在的
 # 200 条目，只是继续派发旧副本并重置 Age。实测空转两天（Age 97027）仍在返原文。
 # 注意末尾斜杠——不带斜杠的 /posts/ecb6de65 是 404/BYPASS，清它没意义。
-https://exia.dpdns.org/posts/ecb6de65/
+https://hexnote.cv/posts/ecb6de65/
 # 07f47cfb《读书与观影笔记：一个空槽位》：published: false，源与产物都没有，
 # 线上却 200 + HIT 返旧全文。middleware 跑在 zone 缓存之后，HIT 时整条函数不执行，
 # 所以必须先 purge 让请求打到源站，404 + no-store 才会落地并保持。
-https://exia.dpdns.org/posts/07f47cfb/
+https://hexnote.cv/posts/07f47cfb/
 
 # --- 列表页：每次部署后必清 ---
 # 首页是唯一「内容一变就该立刻变」又「路径永远固定」的页面，之前不在清单里，
 # 于是 12-09 那份响应带着 s-maxage=604800 进了边缘，Age 走到 86997（24 小时）
 # 仍在 HIT：文章全在、sitemap 全在、归档可见，只有首页一条新文章都不露出。
 # 源站现在给的是 s-maxage=60，但缓存对象里的旧头不会自己消失，必须显式清。
-https://exia.dpdns.org/
+https://hexnote.cv/
 
 # --- 裸路径旧副本：CSS/JS（当前构建与边缘差 128KB 的 index.css 在内） ---
-https://exia.dpdns.org/css/index.css
-https://exia.dpdns.org/css/custom.css
-https://exia.dpdns.org/css/APlayer.min.css
-https://exia.dpdns.org/css/third-party/swiper.min.css
-https://exia.dpdns.org/js/main.js
-https://exia.dpdns.org/js/utils.js
-https://exia.dpdns.org/js/search/local-search.js
-https://exia.dpdns.org/js/friends/index.js
+https://hexnote.cv/css/index.css
+https://hexnote.cv/css/custom.css
+https://hexnote.cv/css/APlayer.min.css
+https://hexnote.cv/css/third-party/swiper.min.css
+https://hexnote.cv/js/main.js
+https://hexnote.cv/js/utils.js
+https://hexnote.cv/js/search/local-search.js
+https://hexnote.cv/js/friends/index.js
 
 # --- 裸路径旧副本：SVG（差 10~17 字节，7 天 TTL，自然过期前顺手清掉） ---
-https://exia.dpdns.org/img/algolia.svg
-https://exia.dpdns.org/img/bangumi-cover.svg
-https://exia.dpdns.org/img/equipment/audio-realtek.svg
-https://exia.dpdns.org/img/equipment/board-x470.svg
-https://exia.dpdns.org/img/equipment/cpu-14700k.svg
-https://exia.dpdns.org/img/equipment/cpu-2700x.svg
-https://exia.dpdns.org/img/equipment/display-g27m2.svg
-https://exia.dpdns.org/img/equipment/display-rtk2560.svg
-https://exia.dpdns.org/img/equipment/gpu-2080ti.svg
-https://exia.dpdns.org/img/equipment/gpu-970.svg
-https://exia.dpdns.org/img/equipment/hdd-seagate.svg
-https://exia.dpdns.org/img/equipment/nic-2p5g.svg
-https://exia.dpdns.org/img/equipment/nic-gigabit.svg
-https://exia.dpdns.org/img/equipment/nic-usb.svg
-https://exia.dpdns.org/img/equipment/ram-ddr4.svg
-https://exia.dpdns.org/img/equipment/ram-ddr5-6800.svg
-https://exia.dpdns.org/img/equipment/ssd-intel.svg
-https://exia.dpdns.org/img/equipment/ssd-kioxia.svg
-https://exia.dpdns.org/img/equipment/ssd-samsung.svg
-https://exia.dpdns.org/img/equipment/ssd-ztszq.svg
+https://hexnote.cv/img/algolia.svg
+https://hexnote.cv/img/bangumi-cover.svg
+https://hexnote.cv/img/equipment/audio-realtek.svg
+https://hexnote.cv/img/equipment/board-x470.svg
+https://hexnote.cv/img/equipment/cpu-14700k.svg
+https://hexnote.cv/img/equipment/cpu-2700x.svg
+https://hexnote.cv/img/equipment/display-g27m2.svg
+https://hexnote.cv/img/equipment/display-rtk2560.svg
+https://hexnote.cv/img/equipment/gpu-2080ti.svg
+https://hexnote.cv/img/equipment/gpu-970.svg
+https://hexnote.cv/img/equipment/hdd-seagate.svg
+https://hexnote.cv/img/equipment/nic-2p5g.svg
+https://hexnote.cv/img/equipment/nic-gigabit.svg
+https://hexnote.cv/img/equipment/nic-usb.svg
+https://hexnote.cv/img/equipment/ram-ddr4.svg
+https://hexnote.cv/img/equipment/ram-ddr5-6800.svg
+https://hexnote.cv/img/equipment/ssd-intel.svg
+https://hexnote.cv/img/equipment/ssd-kioxia.svg
+https://hexnote.cv/img/equipment/ssd-samsung.svg
+https://hexnote.cv/img/equipment/ssd-ztszq.svg

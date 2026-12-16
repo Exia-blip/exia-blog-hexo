@@ -21,7 +21,7 @@
  *
  * 环境变量：
  *   CF_API_TOKEN / CF_PURGE_TOKEN   purge 用；缺省时只检测不修复
- *   SITE_URL                        默认 https://exia.dpdns.org
+ *   SITE_URL                        默认 https://hexnote.cv
  *   CF_ZONE_NAME                    默认取 SITE_URL 的 hostname
  *   CF_ZONE_ID                      给了就不查 zone
  *   GUARD_MAX_SMAXAGE               边缘 s-maxage 上限（秒），默认 300
@@ -30,7 +30,7 @@
  * 退出码：0 干净或已自愈；1 仍陈旧（需人工）；2 需要修复但没有 token。
  */
 const API = 'https://api.cloudflare.com/client/v4';
-const SITE = (process.env.SITE_URL || 'https://exia.dpdns.org').replace(/\/+$/, '');
+const SITE = (process.env.SITE_URL || 'https://hexnote.cv').replace(/\/+$/, '');
 const HOME = `${SITE}/`;
 
 const MAX_SMAXAGE = intEnv('GUARD_MAX_SMAXAGE', 300);
@@ -53,7 +53,7 @@ function safeHost(u) {
   try {
     return new URL(u).hostname;
   } catch {
-    return 'exia.dpdns.org';
+    return 'hexnote.cv';
   }
 }
 

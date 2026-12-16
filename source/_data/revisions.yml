@@ -36,7 +36,7 @@ entries:
     claim: 坑 1：serverURL 必须写 Vercel 域名，不能写 Pages 域名
     now: >-
       反过来。浏览器不能直连 *.vercel.app——境内解析被污染。serverURL 写同域
-      https://exia.dpdns.org/api/waline，由 Pages Functions 剥掉前缀转发到 Vercel。
+      https://hexnote.cv/api/waline，由 Pages Functions 剥掉前缀转发到 Vercel。
       服务端在境外出网不受影响，同域还省掉 CSP 白名单和跨域预检。
     cause: >-
       全站巡检时 curl 四个 DNS 对 exia-waline.vercel.app 全部返回 Facebook/Twitter

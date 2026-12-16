@@ -36,7 +36,7 @@
         color: "#357ef5"
       - desc: 2026.12,评论系统 · Waline + Neon
         color: "#43a6c6"
-      - desc: 2026.12,独立域名 · exia.dpdns.org
+      - desc: 2026.12,独立域名 · hexnote.cv
         color: "#c69043"
   map:
     title: 我现在在

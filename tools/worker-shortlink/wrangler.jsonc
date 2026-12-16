@@ -7,8 +7,8 @@
   "main": "src/worker.js",
   "compatibility_date": "2026-11-01",
   "routes": [
-    { "pattern": "exia.dpdns.org/s/*", "zone_name": "exia.dpdns.org" },
-    { "pattern": "exia.dpdns.org/api/link*", "zone_name": "exia.dpdns.org" }
+    { "pattern": "hexnote.cv/s/*", "zone_name": "hexnote.cv" },
+    { "pattern": "hexnote.cv/api/link*", "zone_name": "hexnote.cv" }
   ],
   "vars": {
     "CODE_LEN": "6"

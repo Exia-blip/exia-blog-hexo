@@ -25,9 +25,9 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PUB = path.resolve(HERE, '..', 'public');
-const ORIGIN = 'https://exia.dpdns.org';
+const ORIGIN = 'https://hexnote.cv';
 const API = 'https://api.cloudflare.com/client/v4';
-const ZONE_NAME = process.env.CF_ZONE_NAME || 'exia.dpdns.org';
+const ZONE_NAME = process.env.CF_ZONE_NAME || 'hexnote.cv';
 const CONC = 6;
 // svg 是文本：Windows checkout 会转 CRLF，CI(Linux) 部署的是 LF。
 // 当二进制比字节会把纯换行差异误报成漂移，所以和 css/js 一样归一化换行后比。
@@ -148,7 +148,7 @@ if (!targets.length) {
   }
   console.log(`\n准备清理 ${targets.length} 个 URL（含已删文件 ${GONE.length} 个）`);
   await purgeAll(targets);
-  console.log('完成。复验：curl -sS -o /dev/null -D - https://exia.dpdns.org/js/pug.js');
+  console.log('完成。复验：curl -sS -o /dev/null -D - https://hexnote.cv/js/pug.js');
 } else {
   console.log(`\n共 ${targets.length} 个 URL 需要清理。加 --json 看 payload，或 CF_API_TOKEN=xxx 加 --purge 直接清。`);
 }
