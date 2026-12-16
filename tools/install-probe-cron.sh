@@ -11,7 +11,7 @@
 #   git clone https://github.com/Exia-blip/exia-blog-hexo.git /opt/exia-blog
 #   cd /opt/exia-blog && bash tools/install-probe-cron.sh
 #   # 提示出现后，把 token 粘进 /etc/exia-probe.env
-#   bash tools/install-probe-cron.sh --verify   # 手动跑一次完整命令，确认真的 204
+#   bash tools/install-probe-cron.sh --verify   # 手动跑一次完整命令，判据是本次退出码 0 + 本轮新增日志含 204
 #
 # 选项：
 #   --print     只打印要写的文件内容，不动系统
@@ -120,22 +120,45 @@ verify() {
   # 磁盘满，都只在重定向处失败，而前台那次照样 204。这就是"手动过、cron 挂"的分叉。
   # 注意别用 `cron_lines | head -1`：head 提前关管道会让 cron_lines 吃 SIGPIPE，
   # 在 set -o pipefail 下整个脚本 141 退出。整串取回来再切第一行。
-  local all cmd rc
+  local all cmd rc before added
   all="$(cron_lines)"
   cmd="${all%%$'\n'*}"
   cmd="$(printf '%s' "$cmd" | sed 's/^[^ ]* [^ ]* [^ ]* [^ ]* [^ ]* //')"
   echo "--- 原样执行 crontab 第 1 行："
   echo "\$ $cmd"
+
+  # 日志是 >> 追加的。记录本轮开始前的字节数，后面只验新增部分。
+  # 绝不能 tail -20 | grep 'HTTP 204'：上次成功的 204 会一直躺在尾部，
+  # 本轮 token 过期/网络失败时照样命中，于是把断掉的链路报成「通过」——
+  # 和 2026-12-16 把 echo 命令行回显当执行结果是同一类误判。
+  before=0
+  if [[ -f "$LOG_FILE" ]]; then
+    before=$(wc -c < "$LOG_FILE" | tr -d '[:space:]')
+  fi
+
   sh -c "$cmd" && rc=0 || rc=$?
   echo "--- 退出码 $rc"
 
   echo "--- $LOG_FILE 最后 5 行："
   tail -5 "$LOG_FILE" 2>/dev/null || echo "(日志文件不存在)"
 
-  if tail -20 "$LOG_FILE" 2>/dev/null | grep -q 'HTTP 204'; then
-    echo "--- 通过：cron 链路可执行，204 已落进日志"
+  # 主判据是本次执行的退出码，不是日志里搜到的字符串。
+  # rc 非 0 说明 dispatch-probe 自己判失败并 exit 1（非 204 就走 fail）。
+  if [[ "$rc" -ne 0 ]]; then
+    echo "--- 失败：本次 crontab 命令退出码 $rc（非 0），cron 链路没跑通" >&2
+    exit 1
+  fi
+
+  # rc=0 只说明命令走到最后一行；再确认本轮新增日志里有服务端回的 204。
+  # 只读 before 之后的字节，旧记录不算数。
+  added=''
+  if [[ -f "$LOG_FILE" ]]; then
+    added=$(tail -c "+$((before + 1))" "$LOG_FILE" 2>/dev/null || true)
+  fi
+  if printf '%s' "$added" | grep -q 'HTTP 204'; then
+    echo "--- 通过：本次退出码 0，且本轮新增日志含 HTTP 204"
   else
-    echo "--- 失败：日志里没有 HTTP 204，看看上面哪一步没走通" >&2
+    echo "--- 失败：退出码 0，但本轮新增日志里没有 HTTP 204" >&2
     exit 1
   fi
 
@@ -296,5 +319,5 @@ crontab -l 2>/dev/null | grep -F "$CRON_TAG" || echo "$NEW_LINES"
 echo ""
 echo "下一步："
 echo "  1. 把 token 粘进 $ENV_FILE（chmod 600 已设好）"
-echo "  2. bash tools/install-probe-cron.sh --verify   # 看是否 HTTP 204"
+echo "  2. bash tools/install-probe-cron.sh --verify   # 退出码 0 + 本轮新增日志含 204，旧日志不算"
 echo "  3. node tools/dispatch-probe.mjs --watchdog    # 验证心跳判活"
