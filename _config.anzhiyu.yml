@@ -175,16 +175,18 @@ cover:
   # left/right/both
   position: left
   # When cover is not set, the default cover is displayed (当没有设置cover时，默认的封面显示)
-  # 7 张栏目封面（cover-5..11，见 scripts/filters/category-cover.js 的分类映射与
-  # tools/gen-category-covers.mjs）。旧的 cover-1..4 仅留给历史 front-matter 与首页 banner。
+  # 栏目封面 cover-14..22（统一暗色霓虹矢量风，见 scripts/filters/category-cover.js 的分类
+  # 映射与 tools/gen-category-covers.mjs）。旧的 cover-1..4 仅留给历史 front-matter 与首页 banner。
   default_cover:
-    - /img/cover-5.jpg
-    - /img/cover-6.jpg
-    - /img/cover-7.jpg
-    - /img/cover-8.jpg
-    - /img/cover-9.jpg
-    - /img/cover-10.jpg
-    - /img/cover-11.jpg
+    - /img/cover-14.jpg
+    - /img/cover-15.jpg
+    - /img/cover-16.jpg
+    - /img/cover-17.jpg
+    - /img/cover-18.jpg
+    - /img/cover-19.jpg
+    - /img/cover-20.jpg
+    - /img/cover-21.jpg
+    - /img/cover-22.jpg
 
 # Replace Broken Images (替换无法显示的图片)
 error_img:
