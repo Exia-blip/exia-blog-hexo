@@ -26,6 +26,7 @@ const SERIES = {
     'headers-cache-control-override',
     'deleted-page-200-cache',
     'deleted-page-still-200',
+    'cover-redesign-three-rounds',
   ],
   'Cloudflare 部署': [
     'hexo-anzhiyu-cloudflare',
