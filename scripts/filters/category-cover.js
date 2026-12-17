@@ -1,13 +1,13 @@
 /**
- * 按主分类分配默认封面（2026-12-18，第三版：统一霓虹矢量风 cover-14..22）。
+ * 按主分类分配默认封面（2026-12-18，第四版：暗色霓虹矢量 · 图形放大满幅版 cover-23..31）。
  *
  * 107 篇老文的 front-matter 全是 `cover: /img/cover-[1-4].jpg`（4 张轮换）。
  * 按主分类映射到栏目封面（图见 tools/gen-category-covers.mjs）：
- *   技术 → 14（终端）/ 21（节点）/ 22（代码符）按文章键哈希分流
- *   折腾 → 15  硬件 → 16  站点 → 17  观点 → 18  记录/随笔 → 19  踩坑 → 20
+ *   技术 → 23（终端）/ 30（节点）/ 31（代码符）按文章键哈希分流
+ *   折腾 → 24  硬件 → 25  站点 → 26  观点 → 27  记录/随笔 → 28  踩坑 → 29
  *
- * 为什么从 14 起编号：cover-5..13 曾上过 CDN（/img/* 一年 immutable，og:image
- * 是裸路径），同路径换图不会刷新，重做必须换文件名。
+ * 为什么编号一路往后：/img/* 一年 immutable，og:image 是裸路径，同路径换图
+ * 不会刷新。cover-5..13（写实版）、cover-14..22（矢量 v1）都已进过 CDN，勿复用。
  * 技术类 68 篇如果全给同一张，首页 15 张卡片会像复制粘贴；三张同主题不同构图，
  * 按 abbrlink（无则 title/source）哈希，同一篇文章结果稳定。
  *
@@ -17,17 +17,17 @@
 const LEGACY_DEFAULT = /^\/img\/cover-[1-4]\.jpg$/i;
 
 const BY_CATEGORY = {
-  技术: ['/img/cover-14.jpg', '/img/cover-21.jpg', '/img/cover-22.jpg'],
-  折腾: ['/img/cover-15.jpg'],
-  硬件: ['/img/cover-16.jpg'],
-  站点: ['/img/cover-17.jpg'],
-  观点: ['/img/cover-18.jpg'],
-  记录: ['/img/cover-19.jpg'],
-  随笔: ['/img/cover-19.jpg'],
-  踩坑: ['/img/cover-20.jpg'],
+  技术: ['/img/cover-23.jpg', '/img/cover-30.jpg', '/img/cover-31.jpg'],
+  折腾: ['/img/cover-24.jpg'],
+  硬件: ['/img/cover-25.jpg'],
+  站点: ['/img/cover-26.jpg'],
+  观点: ['/img/cover-27.jpg'],
+  记录: ['/img/cover-28.jpg'],
+  随笔: ['/img/cover-28.jpg'],
+  踩坑: ['/img/cover-29.jpg'],
 };
 
-const FALLBACK = ['/img/cover-14.jpg', '/img/cover-21.jpg', '/img/cover-22.jpg'];
+const FALLBACK = ['/img/cover-23.jpg', '/img/cover-30.jpg', '/img/cover-31.jpg'];
 
 function nameOf(c) {
   if (!c) return '';
