@@ -142,7 +142,7 @@ entries:
   # ---------------------------------------------------------------- 机制描述过期
   - date: '2026-12-14'
     post: gate-selftest
-    commit: pending
+    commit: deaff5c
     kind: 机制误判
     claim: atom.xml 的 content:encoded 是全文
     now: >-
@@ -155,7 +155,7 @@ entries:
 
   - date: '2026-12-14'
     post: probe-source-attribution
-    commit: pending
+    commit: deaff5c
     kind: 机制误判
     claim: atom.xml 的 content:encoded 是全文（订阅器可见 POST_COUNT）
     now: >-

@@ -71,7 +71,8 @@ hexo.extend.helper.register('jsonLd', function (isPost) {
 
   if (!isPost) return '';
 
-  let cover = page.cover || '/img/og-default.jpg';
+  // 与 Open_Graph.pug 的 defaultCard 保持一致；旧 og-default.jpg 含旧域名，勿回退。
+  let cover = page.cover || '/img/og-default-v2.jpg';
   const ratioMatch = String(cover).match(/^\/img\/(cover-[1-4])\.jpg$/i);
   let images;
   if (ratioMatch) {

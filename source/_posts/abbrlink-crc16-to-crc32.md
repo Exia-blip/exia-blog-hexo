@@ -9,6 +9,7 @@ tags:
   - Hexo
   - 部署
   - 踩坑
+series: URL 与链接
 abbrlink: d2e8b5f4
 date: 2026-12-04 23:05:00
 main_color: '#8a5a9c'

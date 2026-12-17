@@ -95,6 +95,8 @@ SMBIOS 里两个字段很说明问题：`Speed = 2133`、`ConfiguredClockSpeed =
 
 > 我在这里只能给到"SMBIOS 报的是 DIMM 1"这个证据，因为软件读不到物理槽位标号。打开侧板看一眼比信我靠谱。
 
+<a id="faq-fixes"></a>
+
 ## 三、三种修法，成本从 0 到 1300
 
 | 修法 | 成本 | 能做到 | 主要风险 |
@@ -104,6 +106,8 @@ SMBIOS 里两个字段很说明问题：`Speed = 2133`、`ConfiguredClockSpeed =
 | 换 CPU 顺带换 IMC | 1200+ | 3200+ | 对 X3D 收益反而更小 |
 
 先把免费的那条走完，再决定要不要花钱。下面按这个顺序拆。
+
+<a id="faq-free-fix"></a>
 
 ## 四、修法一：三个免费动作
 

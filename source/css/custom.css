@@ -962,3 +962,139 @@ body[data-type="categories"] #tag #tag-page-tags a .tagsPageCount {
   opacity: .6;
   cursor: not-allowed;
 }
+
+/* ===========================================================
+   系列导航（front-matter series + seriesNav helper）
+   放在标题下方，做成低调的一行文字链：读完能顺着上/下篇继续，
+   又不像目录那样抢正文的注意力。深浅色全走主题变量。
+   =========================================================== */
+#article-container .post-series {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  margin: .7rem 0 1.4rem;
+  padding: .55rem .9rem;
+  font-size: .86rem;
+  line-height: 1.6;
+  color: var(--anzhiyu-secondtext);
+  background: var(--anzhiyu-card-bg);
+  border: var(--style-border-always);
+  border-left: 3px solid var(--anzhiyu-theme);
+  border-radius: 8px;
+}
+#article-container .post-series-links {
+  display: inline-flex;
+  gap: 14px;
+}
+#article-container .post-series a {
+  color: var(--anzhiyu-theme);
+  font-weight: 600;
+  text-decoration: none;
+  background-image: none;
+}
+#article-container .post-series a:hover {
+  text-decoration: underline;
+}
+@media (max-width: 600px) {
+  #article-container .post-series {
+    flex-direction: column;
+    gap: 2px;
+    padding: .5rem .7rem;
+  }
+}
+
+/* ---------- 正文行高微调到 1.8 ----------
+   2026-12-15 那版定的是 1.75；8000 字长文连读还是偏紧，
+   这里放到 1.8（仍在 1.75~1.8 的建议区间上沿）。标题、列表同步，
+   字号仍由主题 global-font-size 控制，不在这里覆盖。 */
+#article-container p,
+#article-container ul,
+#article-container ol {
+  line-height: 1.8;
+}
+
+/* ---------- 移动端 TOC 不占屏 ----------
+   主题的卡片目录在窄屏下会撑开一大块，正文还没开始就被目录顶走一屏。
+   目录内容本身有价值，所以不隐藏，只收成单行横向滚动的紧凑条。 */
+@media screen and (max-width: 768px) {
+  #article-container .toc,
+  #article-container .post-toc,
+  #card-toc .toc-content {
+    max-height: 3.4em;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+  #card-toc .toc-content > ol,
+  #card-toc .toc-content > ul {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 12px;
+    white-space: nowrap;
+  }
+}
+
+/* ===========================================================
+   打印样式：技术长文存 PDF 时只留正文
+   打印场景下导航、侧栏、悬浮按钮、评论、举报弹窗都没意义，
+   还会把正文挤窄或截在页边。十来行规则，只作用 @media print。
+   =========================================================== */
+@media print {
+  #nav,
+  #aside-content,
+  #rightside,
+  #sidebar-menus,
+  #page-header,
+  #footer-bar,
+  #console,
+  #comments,
+  #post-comment,
+  .ads-wrap,
+  .post-reward,
+  .cf-report-modal,
+  .cf-report-article,
+  .cf-report-btn,
+  .post-copyright,
+  .post-share,
+  .related-post,
+  .post-pagination,
+  .post-series-links,
+  .post-revision-badge {
+    display: none !important;
+  }
+  #article-container,
+  #post {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    color: #000 !important;
+    background: #fff !important;
+  }
+  #article-container a {
+    color: #000 !important;
+    text-decoration: underline !important;
+    background-image: none !important;
+  }
+  #article-container a[href^='http']::after {
+    content: ' (' attr(href) ')';
+    font-size: .8em;
+    color: #555;
+  }
+  #article-container pre,
+  #article-container figure.highlight {
+    white-space: pre-wrap !important;
+    word-break: break-word;
+    border: 1px solid #ccc;
+  }
+  #article-container img {
+    max-width: 100% !important;
+    break-inside: avoid;
+  }
+  #article-container h2,
+  #article-container h3 {
+    break-after: avoid;
+  }
+}

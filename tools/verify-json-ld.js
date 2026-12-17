@@ -146,9 +146,32 @@ function checkAbout(blocks, rel) {
   return out;
 }
 
+/**
+ * 默认分享卡的域名是烧进像素的，meta 里的 URL 却看不出问题——2026-12-17 换
+ * hexnote.cv 时发现 og-default.jpg 上仍印着 exia.dpdns.org，分享卡片继续发旧址。
+ * 旧图已由 og-default-v2.jpg 取代（换文件名绕开 /img/* 的一年 immutable）。
+ * 这里对所有 HTML（不只文章页）断言 meta 图既不指旧文件名、也不含旧域名。
+ */
+function checkShareImage(html, rel) {
+  const out = [];
+  const tags = [...html.matchAll(/<meta (?:property="og:image"|name="twitter:image") content="([^"]*)"/g)];
+  for (const m of tags) {
+    const url = m[1];
+    if (/\/img\/og-default\.jpg(?:\?|$)/.test(url)) {
+      out.push(`${rel}: 分享图仍是旧文件 og-default.jpg（上面烧着旧域名），应换 og-default-v2.jpg`);
+    }
+    if (/exia\.dpdns\.org/i.test(url)) {
+      out.push(`${rel}: 分享图 URL 含旧域名 exia.dpdns.org`);
+    }
+  }
+  return out;
+}
+
 function checkPage(file, rel, pageKind) {
+  const html = fs.readFileSync(file, 'utf8');
   // 展开符是契约的一部分：返回值必须是数组。改回数字这里立刻抛 TypeError。
-  fail.push(...checkHtml(fs.readFileSync(file, 'utf8'), rel, pageKind));
+  fail.push(...checkHtml(html, rel, pageKind));
+  fail.push(...checkShareImage(html, rel));
 }
 
 const posts = fs.readdirSync(POSTS, { withFileTypes: true }).filter((e) => e.isDirectory());
@@ -203,6 +226,26 @@ if (posts.length) {
         if (mutated === sample) throw new Error('样本里没有 og:image，基座失效');
         return checkHtml(mutated, 'sample', 'post').some((m) => m.includes('与 og:image 不一致'));
       },
+    ],
+    [
+      '分享图指回旧 og-default.jpg 必须报',
+      () => {
+        const mutated = sample.replace(/(<meta property="og:image" content=")[^"]*/, '$1https://hexnote.cv/img/og-default.jpg');
+        if (mutated === sample) throw new Error('样本里没有 og:image，基座失效');
+        return checkShareImage(mutated, 'sample').some((m) => m.includes('og-default.jpg'));
+      },
+    ],
+    [
+      '分享图含旧域名必须报',
+      () => {
+        const mutated = sample.replace(/(<meta property="og:image" content=")[^"]*/, '$1https://exia.dpdns.org/img/x.jpg');
+        if (mutated === sample) throw new Error('样本里没有 og:image，基座失效');
+        return checkShareImage(mutated, 'sample').some((m) => m.includes('旧域名'));
+      },
+    ],
+    [
+      '完好样本分享图 0 问题（判据不是恒真）',
+      () => checkShareImage(sample, 'sample').length === 0,
     ],
     [
       '同一页跑两次，问题数组逐字相同（无隐藏状态）',

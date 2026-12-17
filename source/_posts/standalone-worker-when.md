@@ -8,6 +8,7 @@ categories:
 tags:
   - Cloudflare
   - 部署
+series: Cloudflare 部署
 abbrlink: c8f2a70d
 date: 2026-12-05 01:10:00
 updated: 2026-12-05 01:10:00

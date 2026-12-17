@@ -52,12 +52,14 @@ jobs:
       # 架构总览页的数字由构建期注入，断言没残留占位符且与产物实际一致；
       # JSON-LD 由 helper 注入，断言每篇文章都有 BlogPosting + BreadcrumbList 且与 og/canonical 一致；
       # autolink 闸门断言产物里没有 markdown-it 自动补出的 http:// 链（AGESA 1.2.0.Ca 那种）。
+      # verify-revisions 断言台账字段合法、commit 是真实 SHA、文章页「修订 N 次」与台账一致。
       - name: Verify
         run: |
           node tools/verify-asset-version.js
           node tools/verify-overview-stats.js
           node tools/verify-json-ld.js
           node tools/verify-autolink.js
+          node tools/verify-revisions.js
           node tools/audit-links.mjs
 
       - name: Publish

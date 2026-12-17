@@ -9,6 +9,7 @@ tags:
   - Hexo
   - Cloudflare
   - 性能
+series: 缓存与删除
 abbrlink: a3d7f2e1
 date: 2026-12-04 22:50:00
 main_color: '#2f6f8f'

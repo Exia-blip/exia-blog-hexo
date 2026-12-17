@@ -2,7 +2,9 @@ if theme.Open_Graph_meta
   - let contentType = is_post() ? 'article' : 'website'
   //- 默认卡片必须是 1200×630 的横版。原来回落到 avatar（512×512 方图）会被
   //- 微信 / X / Telegram 裁成方形或留出白边，等于没有分享卡。
-  - let defaultCard = '/img/og-default.jpg'
+  //- v2：旧图 og-default.jpg 上烧着 exia.dpdns.org，换域名后必须换文件名
+  //- （/img/* 一年 immutable，同路径改内容不会刷新）。改图时同步改 json-ld.js。
+  - let defaultCard = '/img/og-default-v2.jpg'
   - let metaImage = full_url_for(page.cover || defaultCard)
 
   meta(property="og:type", content=contentType)

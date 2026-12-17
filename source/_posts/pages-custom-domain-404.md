@@ -8,6 +8,7 @@ categories:
 tags:
   - Cloudflare
   - 部署
+series: Cloudflare 部署
 abbrlink: 522dc513
 date: 2026-12-09 22:40:00
 main_color: '#3a4a5a'

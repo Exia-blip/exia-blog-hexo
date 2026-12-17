@@ -19,6 +19,21 @@ block content
           each item, index in page.tags.data
             a(href=url_for(item.path) tabindex="-1" itemprop="url")=item.name
         h1#CrawlerTitle(itemprop="name headline")= page.title || _p('no_title')
+        //- 系列导航：只对 front-matter 标了 series、且顺序表里有这篇的文章渲染。
+        //- helper 返回 null 时整块不输出，不影响非系列文章。
+        - let seriesInfo = seriesNav()
+        if seriesInfo
+          nav.post-series(data-pagefind-ignore)
+            span.post-series-label 本文属于「#{seriesInfo.name}」系列 · 第 #{seriesInfo.index} / #{seriesInfo.total} 篇
+            span.post-series-links
+              if seriesInfo.prev
+                a(href=seriesInfo.prev.url title=seriesInfo.prev.title) ← 上篇
+              if seriesInfo.next
+                a(href=seriesInfo.next.url title=seriesInfo.next.title) 下篇 →
+        //- 台账可见标记：只有 revisions.yml 里记过的文章才出现，没修订过的不显示。
+        - let revisionTimes = revisionCount()
+        if revisionTimes > 0
+          span.post-revision-badge(data-pagefind-ignore title='本文结论有变更，见站内变更台账') 本文修订 #{revisionTimes} 次
         - let author = page.copyright_author || config.author
         span(itemprop="author" itemscope itemtype="http://schema.org/Person")=author
         if (theme.post_meta.post.date_type)
