@@ -147,18 +147,20 @@ function checkAbout(blocks, rel) {
 }
 
 /**
- * 默认分享卡的域名是烧进像素的，meta 里的 URL 却看不出问题——2026-12-17 换
- * hexnote.cv 时发现 og-default.jpg 上仍印着 exia.dpdns.org，分享卡片继续发旧址。
- * 旧图已由 og-default-v2.jpg 取代（换文件名绕开 /img/* 的一年 immutable）。
- * 这里对所有 HTML（不只文章页）断言 meta 图既不指旧文件名、也不含旧域名。
+ * 默认分享卡的历史版本：og-default.jpg 烧着 exia.dpdns.org；og-default-v2.jpg 是
+ * 换域后的过渡文字图；2026-12-18 起统一为 og-default-v3.jpg（Unsplash 免费实拍图，
+ * 无字无域名）。旧文件已从仓库删除，这里对所有 HTML 断言 meta 图不指旧文件名、
+ * 也不含旧域名。
  */
+const RETIRED_SHARE_IMAGES = /\/img\/og-default(?:-v2)?\.jpg(?:\?|$)/;
+
 function checkShareImage(html, rel) {
   const out = [];
   const tags = [...html.matchAll(/<meta (?:property="og:image"|name="twitter:image") content="([^"]*)"/g)];
   for (const m of tags) {
     const url = m[1];
-    if (/\/img\/og-default\.jpg(?:\?|$)/.test(url)) {
-      out.push(`${rel}: 分享图仍是旧文件 og-default.jpg（上面烧着旧域名），应换 og-default-v2.jpg`);
+    if (RETIRED_SHARE_IMAGES.test(url)) {
+      out.push(`${rel}: 分享图仍是已退役文件（og-default.jpg / og-default-v2.jpg），应换 og-default-v3.jpg`);
     }
     if (/exia\.dpdns\.org/i.test(url)) {
       out.push(`${rel}: 分享图 URL 含旧域名 exia.dpdns.org`);
@@ -228,11 +230,32 @@ if (posts.length) {
       },
     ],
     [
-      '分享图指回旧 og-default.jpg 必须报',
+      '分享图指回旧 og-default.jpg / og-default-v2.jpg 必须报',
       () => {
-        const mutated = sample.replace(/(<meta property="og:image" content=")[^"]*/, '$1https://hexnote.cv/img/og-default.jpg');
+        const mut1 = sample.replace(
+          /(<meta property="og:image" content=")[^"]*/,
+          '$1https://hexnote.cv/img/og-default.jpg'
+        );
+        const mut2 = sample.replace(
+          /(<meta property="og:image" content=")[^"]*/,
+          '$1https://hexnote.cv/img/og-default-v2.jpg'
+        );
+        if (mut1 === sample || mut2 === sample) throw new Error('样本里没有 og:image，基座失效');
+        return (
+          checkShareImage(mut1, 'sample').some((m) => m.includes('已退役文件')) &&
+          checkShareImage(mut2, 'sample').some((m) => m.includes('已退役文件'))
+        );
+      },
+    ],
+    [
+      '分享图指当前版本 og-default-v3.jpg 不报（判据只拦旧版）',
+      () => {
+        const mutated = sample.replace(
+          /(<meta property="og:image" content=")[^"]*/,
+          '$1https://hexnote.cv/img/og-default-v3.jpg'
+        );
         if (mutated === sample) throw new Error('样本里没有 og:image，基座失效');
-        return checkShareImage(mutated, 'sample').some((m) => m.includes('og-default.jpg'));
+        return checkShareImage(mutated, 'sample').length === 0;
       },
     ],
     [
