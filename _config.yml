@@ -161,9 +161,10 @@ search:
 feed:
   type: atom
   path: atom.xml
-  limit: 20
-  # content: true 会把每篇全文塞进 <content>，20 篇就是 260KB，其中九成是本站样式
-  # 类名和代码高亮表格。98 篇全都有手写 description，直接拿它当 <summary> 更准。
+  # 0 = 不截断，全量输出（105 篇）。原来 20 条：订阅者拿不到旧文，邮件订阅实验也受影响。
+  limit: 0
+  # content: true 会把每篇全文塞进 <content>；98 篇全都有手写 description，
+  # 直接拿它当 <summary> 更准。全量 105 条只含摘要时约 110KB。
   content: false
   hub:
   content_limit: 140

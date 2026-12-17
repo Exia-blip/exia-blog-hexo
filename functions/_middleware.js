@@ -32,8 +32,9 @@
  */
 // 301 → 正式域的来源 host。旧自定义域必须留在这里：搜索引擎收录、友链、
 // 已经发出去的文章链接都还指向它，301 才能把权重和访客带过去。
+// www 子域同样挂在本项目上，不拦会 200 出一份重复站点（搜索引擎视为重复内容）。
 // 预览部署是 <hash>.exia-blog.pages.dev，不在集合里，照常放行。
-const LEGACY_HOSTS = new Set(['exia-blog.pages.dev', 'exia.dpdns.org']);
+const LEGACY_HOSTS = new Set(['exia-blog.pages.dev', 'exia.dpdns.org', 'www.hexnote.cv']);
 const CANONICAL_ORIGIN = 'https://hexnote.cv';
 
 // /404 与 /404.html 是真实存在的静态文件，Pages 会按 200 返回（clean URL 把 .html 抹掉）。

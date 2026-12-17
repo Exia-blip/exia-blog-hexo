@@ -60,6 +60,7 @@ jobs:
           node tools/verify-json-ld.js
           node tools/verify-autolink.js
           node tools/verify-revisions.js
+          node tools/verify-search-index.js
           node tools/audit-links.mjs
 
       - name: Publish

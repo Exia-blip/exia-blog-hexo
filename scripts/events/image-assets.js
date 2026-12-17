@@ -195,11 +195,11 @@ function imageVersion() {
   hexo.log.info(`[image-version] ${version.size} 张图片，改写 ${pages} 个页面 / ${refs} 处引用`);
 }
 
-// 分享卡必须是 1200×630：4 张封面原图是 1200×800，社交平台按 1.91:1 裁剪时
-// 会切掉上下各 86px（约 21% 高度），封面压字会被切到。source/img/cover-N.og.jpg
+// 分享卡必须是 1200×630：封面原图是 1200×800，社交平台按 1.91:1 裁剪时
+// 会切掉上下各 86px（约 21% 高度）。source/img/cover-N.og.jpg（N=1..11）
 // 是构建前用 sharp 中心裁剪好的 1200×630 版本；这里只改 og:image / twitter:image，
 // 页面 <img> 仍用原图（og:image 不收 webp，也不能带 ?v=）。
-const OG_RE = /(<meta (?:property="og:image"|name="twitter:image") content="[^"]*?)(\/img\/cover-[1-4])\.jpg(")/g;
+const OG_RE = /(<meta (?:property="og:image"|name="twitter:image") content="[^"]*?)(\/img\/cover-\d+)\.jpg(")/g;
 
 function ogSwap() {
   let pages = 0;

@@ -20,8 +20,8 @@ main_color: '#4b3b2a'
 动手前先全文搜了一遍旧 key。命中三处：
 
 ```text
-functions/api/reports/[[path]].js:20   const ADMIN_KEY = 'exia-report-2026';
-source/js/comment-feedback.js:20       var ADMIN_KEY = 'exia-report-2026';
+functions/api/reports/[[path]].js:20   const ADMIN_KEY = '<已轮换>';
+source/js/comment-feedback.js:20       var ADMIN_KEY = '<已轮换>';
 source/js/reports-admin.js             —— 没有命中
 ```
 
