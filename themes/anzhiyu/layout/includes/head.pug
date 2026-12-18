@@ -48,6 +48,13 @@ include ./head/Open_Graph.pug
 !=favicon_tag(theme.favicon || config.favicon)
 link(rel="canonical" href=urlNoIndex())
 
+//- 多语言 page：输出互相对应的 hreflang（仅 i18n.pages 列出的页面）
+- const i18nAlts = i18n_alternates()
+if i18nAlts.length > 1
+  each alt in i18nAlts
+    link(rel="alternate", hreflang=alt.lang, href=full_url_for(alt.url))
+  link(rel="alternate", hreflang="x-default", href=full_url_for(i18nAlts[0].url))
+
 //- 預解析
 !=partial('includes/head/preconnect', {}, {cache: true})
 

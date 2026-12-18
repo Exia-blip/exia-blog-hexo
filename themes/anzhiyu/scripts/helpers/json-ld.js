@@ -44,7 +44,9 @@ hexo.extend.helper.register('jsonLd', function (isPost) {
   const orgId = home + '#organization';
 
   // /about/ 是实体定义的唯一来源：Person 闭合 author.url，Organization 供所有文章 @id 引用。
-  if (!isPost && page.type === 'about') {
+  // 只给默认语言（无路径前缀）的 /about/ 输出：/en/about/ 的 @id 仍指向主域 /about/，
+  // 在镜像页再输出一份等于重复定义同一实体；verify-json-ld 也要求非主 about 页 0 块。
+  if (!isPost && page.type === 'about' && page.lang === config.language) {
     const blocks = [
       {
         '@context': 'https://schema.org',

@@ -27,6 +27,11 @@ nav#nav
     #menus
       !=partial('includes/header/menu_item', {}, {cache: true})
     #nav-right
+      - const langSwitch = i18n_switch()
+      if langSwitch
+        .nav-button#lang-switch-button
+          a.site-page.lang-switch(href=langSwitch.url title=langSwitch.title aria-label=langSwitch.title data-no-pjax data-pjax-state='external')
+            span= langSwitch.label
       if theme.nav.travelling
         .nav-button.only-home#travellings_button(title=_p('nav.travelling'))
           a.site-page(onclick='anzhiyu.totraveling()', title=_p('nav.travelling'), href='javascript:void(0);', rel='external nofollow', data-pjax-state='external')

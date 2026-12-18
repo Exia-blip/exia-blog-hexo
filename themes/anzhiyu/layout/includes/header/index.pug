@@ -22,7 +22,8 @@ else
   - var top_img = false
   - var isHomeClass = 'not-top-img'
 header#page-header(class=`${isHomeClass}` style=home_index_img_bg)
-  !=partial('includes/header/nav', {}, {cache: true})
+  //- 不能 cache：nav 里的语言切换按钮按当前页面语言渲染，缓存会把首页结果套给所有页
+  !=partial('includes/header/nav', {}, {cache: false})
   if top_img !== false
     if is_post()
       if page.bilibili_bg

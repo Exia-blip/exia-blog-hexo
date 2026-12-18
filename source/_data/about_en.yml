@@ -1,0 +1,101 @@
+- class_name: 关于页
+  subtitle: Notes · Thoughts · Sharing
+  avatarImg: /img/avatar.jpg
+  avatarSkills:
+    left:
+      - 🤖️ Hardware tinkerer
+      - 🔍 Takes things apart to see how they run
+      - 🖥️ Builds own desktop machines
+      - ☕ Cold brew is fine too
+    right:
+      - 📝 If I can't explain it, I haven't learned it
+      - 🔁 Reinstalls and tunes, over and over
+      - 🧠 Memory overclocking in practice
+      - 🏃 Long-termist
+  name: Exia
+  description: Technical notes, hardware tinkering, and the occasional note on life
+  aboutsiteTips:
+    tips: About
+    title1: Born from
+    title2: curiosity to tinker
+    word:
+      - Notes
+      - Hardware
+      - Tinkering
+      - Life
+  helloAbout: Hello there!
+  skillsTips:
+    tips: Skills
+    title: Tinkering list
+  careers:
+    tips: Timeline
+    title: The road here
+    img: /img/about/careers-band.webp
+    list:
+      - desc: 2026.12 · Site launch · Hexo 8 + AnZhiYu
+        color: "#357ef5"
+      - desc: 2026.12 · Comments · Waline + Neon
+        color: "#43a6c6"
+      - desc: 2026.12 · Own domain · hexnote.cv
+        color: "#c69043"
+  map:
+    title: Based in
+    StrengthenTitle: China
+    background: /img/about/map.webp
+    backgroundDark: /img/cover-1.jpg
+  selfInfo:
+    selfInfoTips1: Platform
+    selfInfoContentYear: i7-14700K
+    selfInfoTips2: Memory
+    selfInfoContent2: DDR5-6800 32GB
+    selfInfoTips3: Built with
+    selfInfoContent3: Hexo + AnZhiYu
+  personalities:
+    author_name: Exia
+    personality_type: INTP-A
+    personality_type_color: "#ac899c"
+    photo_url: /img/avatar.jpg
+    personality_img: /img/about/mbti.svg
+    name_url: https://www.16personalities.com/
+  maxim:
+    maxim_tips: Motto
+    maxim_top: "If you can explain it clearly,"
+    maxim_bottom: "you've actually learned it."
+  buff:
+    buff_tips: Strength
+    buff_top: Patience to take apart
+    buff_bottom: complex systems
+  game:
+    game_tips: Long-term project
+    game_title: This machine
+    game_uid: "i7-14700K · Z790 · DDR5-6800"
+    game_bg: /img/about/cpu-dark.webp
+  comic:
+    comic_tips: Anime
+    comic_title: Watching
+    comic_list:
+      - name: A Certain Scientific Railgun
+        href: https://www.bilibili.com/bangumi/media/md425/
+        cover: /img/about/bgm-425.webp
+      - name: "Demon Slayer: Hashira Training Arc"
+        href: https://www.bilibili.com/bangumi/media/md21226899/
+        cover: /img/about/bgm-21226899.webp
+      - name: SPY×FAMILY Season 3
+        href: https://www.bilibili.com/bangumi/media/md27709925/
+        cover: /img/about/bgm-27709925.webp
+      - name: "Jujutsu Kaisen 0"
+        href: https://www.bilibili.com/bangumi/media/md22006270/
+        cover: /img/about/bgm-22006270.webp
+      - name: Detective Conan
+        href: https://www.bilibili.com/bangumi/media/md28228775/
+        cover: /img/about/bgm-28228775.webp
+  like:
+    like_tips: Focus
+    like_title: Digital & gadgets
+    like_bg: /img/equipment/photo/motherboard.webp
+    like_bottom: Hardware, systems and performance tuning
+  music:
+    music_tips: Side quest
+    music_title: Anime, half the night away
+    music_bg: /img/cover-1.jpg
+    music_link: /bangumis/

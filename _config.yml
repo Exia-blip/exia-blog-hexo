@@ -16,6 +16,16 @@ author: Exia
 language: zh-CN
 timezone: 'Asia/Shanghai'
 
+# 多语言（第 1 步：只做 page 级；post / archive / 搜索仍在后续阶段）
+i18n:
+  enable: true
+  languages: [zh-CN, en] # 第一个必须与上面的 language 一致，作为默认语言（无路径前缀）
+  type: [page] # 本期只处理 page；post、archive 尚未接入
+  pages: [about, link, privacy] # 参与多语言的页面（source/<name>/ 目录）
+  labels:
+    zh-CN: 中文
+    en: EN
+
 # URL
 ## 部署到 Cloudflare Pages 后，把这里换成你的正式域名（含 https://，结尾不加 /）
 ## 如果你把 Pages 项目名改成别的，这里也要一起改

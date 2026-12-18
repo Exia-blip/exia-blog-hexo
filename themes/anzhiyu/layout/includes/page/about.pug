@@ -1,5 +1,5 @@
-if site.data.about
-  - let aboutData = site.data.about
+- let aboutData = (page.lang === 'en' && site.data.about_en) ? site.data.about_en : site.data.about
+if aboutData
   each item in aboutData
     - let subtitle = item.subtitle || config.subtitle
     - let avatarImg = item.avatarImg || theme.avatar.img
