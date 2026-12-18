@@ -25,8 +25,7 @@ hexo.extend.generator.register('tag', function (locals) {
     for (const tag of tags) {
       const arr = cfg.enabled ? postsOfLang(tag.posts, lang, cfg) : tag.posts.toArray();
       if (!arr.length) continue;
-      const posts = new Query(arr);
-      posts.sort(orderBy);
+      const posts = new Query(arr).sort(orderBy);
       results.push(
         ...pagination(prefix + tag.path, posts, {
           perPage,

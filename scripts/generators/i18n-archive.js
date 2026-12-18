@@ -29,8 +29,7 @@ hexo.extend.generator.register('archive', function (locals) {
     const arr = cfg.enabled ? postsOfLang(locals.posts, lang, cfg) : locals.posts.toArray();
     if (!arr.length) continue;
 
-    const allPosts = new Query(arr);
-    allPosts.sort(orderBy);
+    const allPosts = new Query(arr).sort(orderBy);
     const prefix = prefixOf(lang, cfg);
     const langData = lang === cfg.defaultLang ? {} : { lang };
 

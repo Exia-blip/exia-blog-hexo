@@ -22,8 +22,7 @@ hexo.extend.generator.register('index', function (locals) {
   for (const lang of langs) {
     const arr = cfg.enabled ? postsOfLang(locals.posts, lang, cfg) : locals.posts.toArray();
     if (!arr.length) continue;
-    const posts = new Query(arr);
-    posts.sort(orderBy);
+    const posts = new Query(arr).sort(orderBy);
     if (Array.isArray(posts.data)) {
       posts.data.sort((a, b) => (b.sticky || 0) - (a.sticky || 0));
     }

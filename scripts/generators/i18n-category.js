@@ -26,8 +26,7 @@ hexo.extend.generator.register('category', function (locals) {
     for (const category of cats) {
       const arr = cfg.enabled ? postsOfLang(category.posts, lang, cfg) : category.posts.toArray();
       if (!arr.length) continue;
-      const posts = new Query(arr);
-      posts.sort(orderBy);
+      const posts = new Query(arr).sort(orderBy);
       results.push(
         ...pagination(prefix + category.path, posts, {
           perPage,
