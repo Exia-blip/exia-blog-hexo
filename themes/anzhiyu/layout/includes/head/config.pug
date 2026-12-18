@@ -110,7 +110,7 @@
   let authorStatus = 'undefined'
   if (theme.author_status && theme.author_status.enable) {
     authorStatus = JSON.stringify({
-      skills: theme.author_status.skills
+      skills: i18n_obj(theme.author_status.skills)
     })
   }
 
@@ -128,7 +128,7 @@
 
   let greetingBox = 'undefined'
   if (theme.greetingBox && theme.greetingBox.enable) {
-    greetingBox = JSON.stringify(theme.greetingBox)
+    greetingBox = JSON.stringify(i18n_obj(theme.greetingBox))
   }
 
   let LA51 = 'undefined'
@@ -143,7 +143,7 @@
 
   let diytitle = 'undefined'
   if (theme.diytitle && theme.diytitle.enable) {
-    diytitle = JSON.stringify(theme.diytitle)
+    diytitle = JSON.stringify(i18n_obj(theme.diytitle))
   }
 
   let postHeadAiDescription = 'undefined'
@@ -153,7 +153,7 @@
 
   let linkPageTop = 'undefined'
   if (theme.linkPageTop && theme.linkPageTop.enable) {
-    linkPageTop = JSON.stringify(theme.linkPageTop)
+    linkPageTop = JSON.stringify(i18n_obj(theme.linkPageTop))
   }
 
   let peoplecanvas = 'undefined'

@@ -280,6 +280,19 @@ hexo.extend.helper.register('i18n_text', function (s) {
 });
 
 /** 数据源按语言取：其它语言优先 site.data.<name>_en，缺失则回落到默认语言 */
+/** 递归英译对象/数组里的字符串（按 i18n.text[lang] 查表），用于 GLOBAL_CONFIG 注入 */
+hexo.extend.helper.register('i18n_obj', function (value) {
+  const self = this;
+  if (typeof value === 'string') return self.i18n_text(value);
+  if (Array.isArray(value)) return value.map(v => self.i18n_obj(v));
+  if (value && typeof value === 'object') {
+    const out = {};
+    Object.keys(value).forEach(k => { out[k] = self.i18n_obj(value[k]); });
+    return out;
+  }
+  return value;
+});
+
 hexo.extend.helper.register('i18n_data', function (name, lang) {
   const cfg = getI18nConfig(this.config);
   const current = lang || currentLangOf(this, cfg);
