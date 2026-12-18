@@ -3,7 +3,8 @@
 /**
  * /en/bangumis/ 的元数据显示的是 B 站快照里的中文字段（类型/地区/集数/播放量单位），
  * 追番插件的 en 语言包只翻了栏目名。这里只替换元数据和模板里的固定文案；
- * 番剧标题与简介属于外部快照内容，按原名保留。
+ * 简介已在生成阶段换成 source/en/bangumis.json 的英译版（首屏 + 客户端分页）。
+ * 番剧标题是外部作品专名，保留原名。
  */
 const TOKENS = {
   '番剧': 'Anime',
@@ -33,9 +34,5 @@ hexo.extend.filter.register('after_render:html', function (str) {
   out = out.replace(/(\d+(?:\.\d+)?)\s*亿/g, (_, n) => compact(Number(n) * 1e8));
   out = out.replace(/(\d+(?:\.\d+)?)\s*万/g, (_, n) => compact(Number(n) * 1e4));
   out = out.replace(/全(\d+)话/g, '$1 episodes');
-  // 简介是 B 站中文快照里的大段文字，没有对应译文；英文版改成指回原站的说明，
-  // 避免一整页英文里夹着 421 条中文简介。静态首屏和客户端分页模板都要处理。
-  out = out.replace(/Summary：[^<]{1,600}/g, 'Synopsis on Bilibili (Chinese source) →');
-  out = out.replace(/#\{\('Summary'\)\}：#\{item\.des \|\| \('No Summary'\)\}/g, 'Synopsis on Bilibili (Chinese source) →');
   return out;
 }, 25);

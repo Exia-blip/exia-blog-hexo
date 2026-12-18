@@ -61,6 +61,7 @@ jobs:
           node tools/verify-autolink.js
           node tools/verify-revisions.js
           node tools/verify-search-index.js
+          node tools/verify-bangumi-i18n.js
           node tools/audit-links.mjs
 
       - name: Publish

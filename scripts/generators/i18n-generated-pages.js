@@ -7,6 +7,8 @@
  *   title / quote / path 换成英文版；用 Object.create 造一个上下文副本，不动全局 config。
  * - 留言板：用插件的 pug 模板重新渲染英文文案。
  */
+const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const pug = require('pug');
 
@@ -26,9 +28,19 @@ hexo.extend.generator.register('i18n-generated-pages', async function (locals) {
 
   // ---- /en/bangumis/ ----
   if (this.config.bangumi && this.config.bangumi.enable) {
+    let tmpRoot;
     try {
       const gen = require('hexo-bilibili-bangumi/lib/bangumi-generator');
+      // 插件从 source_dir/_data/bangumis.json 读数据。用临时 source_dir 喂英译版，
+      // 首屏 12 张卡片和分页模板都拿到英文简介；source/en/bangumis.json 供客户端翻页。
+      tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'i18n-bangumi-'));
+      fs.mkdirSync(path.join(tmpRoot, '_data'));
+      fs.copyFileSync(
+        path.join(this.source_dir, 'en', 'bangumis.json'),
+        path.join(tmpRoot, '_data', 'bangumis.json'),
+      );
       const ctx = Object.create(this);
+      ctx.source_dir = tmpRoot;
       ctx.config = {
         ...this.config,
         language: lang,
@@ -48,6 +60,8 @@ hexo.extend.generator.register('i18n-generated-pages', async function (locals) {
       }
     } catch (e) {
       hexo.log.warn('[i18n] bangumis 英文页生成失败：%s', e.message);
+    } finally {
+      if (tmpRoot) fs.rmSync(tmpRoot, { recursive: true, force: true });
     }
   }
 
