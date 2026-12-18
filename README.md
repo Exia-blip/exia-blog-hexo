@@ -172,6 +172,8 @@ source/css/custom.css    自定义样式（覆盖主题：图标云、脚注、�
 
 ## 部署
 
+> 完整链路、闸门清单、发布 SOP、验收命令与排障对照见 **[DEPLOY.md](DEPLOY.md)**（2026-12-18 整理，照它做）。
+
 ### 方式 A：push 自动部署（现在用的就是这个）
 
 推到 `main` 就跑：`.github/workflows/deploy.yml` → `npm ci` → `npx hexo generate` → `wrangler pages deploy public`，直接更新现有的 `exia-blog` 项目。
