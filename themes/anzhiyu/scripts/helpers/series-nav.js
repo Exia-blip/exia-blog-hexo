@@ -36,6 +36,7 @@ const SERIES = {
     'pages-functions-static-site-api',
     'worker-route-vs-pages-functions',
     'standalone-worker-when',
+    'hexo-deploy-github-cloudflare-pages',
   ],
 };
 
