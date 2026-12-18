@@ -61,7 +61,7 @@ hexo.extend.helper.register('jsonLd', function (isPost) {
         '@context': 'https://schema.org',
         '@type': 'Organization',
         '@id': orgId,
-        name: config.title || '',
+        name: (typeof this.i18n_site_title === 'function' ? this.i18n_site_title() : config.title) || '',
         url: home,
         logo: { '@type': 'ImageObject', url: this.full_url_for('/img/siteicon/any-512-v2.png') },
       },

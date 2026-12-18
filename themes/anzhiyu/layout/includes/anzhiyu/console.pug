@@ -4,11 +4,11 @@
       each item in theme.reward.QR_code
         li.reward-item
           a(href=url_for(item.link || item.img), target='_blank')
-            img.post-qr-code-img(alt=item.text, src=url_for(item.img))
-          .post-qr-code-desc=item.text
+            img.post-qr-code-img(alt=i18n_text(item.text), src=url_for(item.img))
+          .post-qr-code-desc= i18n_text(item.text)
   .console-card-group
     .console-card-group-left
-      !=partial('includes/widget/card_newest_comment', {}, {cache: true})
+      !=partial('includes/widget/card_newest_comment', {}, {cache: false})
     .console-card-group-right
       .console-card.tags
         .card-content
@@ -18,12 +18,12 @@
           else 
             .author-content-item-tips=_p('console.interests')
             span.author-content-item-title=_p('console.interests_desc')
-            !=partial('includes/widget/card_console_tags', {}, {cache: true})
+            !=partial('includes/widget/card_console_tags', {}, {cache: false})
       .console-card.history
         .item-headline
           i.anzhiyufont.anzhiyu-icon-box-archiv
           span=_p('console.articles')
-        !=partial('includes/widget/card_console_archives', {}, {cache: true})
+        !=partial('includes/widget/card_console_archives', {}, {cache: false})
   .button-group
     if theme.darkmode.enable
       .console-btn-item

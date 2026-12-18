@@ -12,71 +12,71 @@
 	.rightMenu-group.rightMenu-line.rightMenuPlugin
 		.rightMenu-item#menu-copytext
 			i.anzhiyufont.anzhiyu-icon-copy
-			span 复制选中文本
+			span= i18n_t('复制选中文本', 'Copy selection')
 		.rightMenu-item#menu-pastetext
 			i.anzhiyufont.anzhiyu-icon-paste
-			span 粘贴文本
+			span= i18n_t('粘贴文本', 'Paste')
 		a.rightMenu-item#menu-commenttext
 			i.anzhiyufont.anzhiyu-icon-comment-medical
-			span 引用到评论
+			span= i18n_t('引用到评论', 'Quote in comment')
 		.rightMenu-item#menu-newwindow
 			i.anzhiyufont.anzhiyu-icon-window-restore
-			span 新窗口打开
+			span= i18n_t('新窗口打开', 'Open in new tab')
 		.rightMenu-item#menu-copylink
 			i.anzhiyufont.anzhiyu-icon-link
-			span 复制链接地址
+			span= i18n_t('复制链接地址', 'Copy link address')
 		.rightMenu-item#menu-copyimg
 			i.anzhiyufont.anzhiyu-icon-images
-			span 复制此图片
+			span= i18n_t('复制此图片', 'Copy image')
 		.rightMenu-item#menu-downloadimg
 			i.anzhiyufont.anzhiyu-icon-download
-			span 下载此图片
+			span= i18n_t('下载此图片', 'Download image')
 		.rightMenu-item#menu-newwindowimg
 			i.anzhiyufont.anzhiyu-icon-window-restore
-			span 新窗口打开图片
+			span= i18n_t('新窗口打开图片', 'Open image in new tab')
 		.rightMenu-item#menu-search
 			i.anzhiyufont.anzhiyu-icon-magnifying-glass
-			span 站内搜索
+			span= i18n_t('站内搜索', 'Search this site')
 		.rightMenu-item#menu-searchBaidu
 			i.anzhiyufont.anzhiyu-icon-magnifying-glass
-			span 百度搜索
+			span= i18n_t('百度搜索', 'Search on Baidu')
 		.rightMenu-item#menu-music-toggle
 			i.anzhiyufont.anzhiyu-icon-play
-			span 播放音乐
+			span= i18n_t('播放音乐', 'Play music')
 		.rightMenu-item#menu-music-back
 			i.anzhiyufont.anzhiyu-icon-backward
-			span 切换到上一首
+			span= i18n_t('切换到上一首', 'Previous track')
 		.rightMenu-item#menu-music-forward
 			i.anzhiyufont.anzhiyu-icon-forward
-			span 切换到下一首
+			span= i18n_t('切换到下一首', 'Next track')
 		- const nav_music_all_playlist = theme.nav_music.all_playlist
 		.rightMenu-item#menu-music-playlist(onclick=`window.open("${nav_music_all_playlist}", "_blank");`, style='display: none;')
 			i.anzhiyufont.anzhiyu-icon-radio
-			span 查看所有歌曲
+			span= i18n_t('查看所有歌曲', 'View playlist')
 		.rightMenu-item#menu-music-copyMusicName
 			i.anzhiyufont.anzhiyu-icon-copy
-			span 复制歌名
+			span= i18n_t('复制歌名', 'Copy track name')
 	.rightMenu-group.rightMenu-line.rightMenuOther
 		a.rightMenu-item.menu-link#menu-randomPost
 			i.anzhiyufont.anzhiyu-icon-shuffle
-			span 随便逛逛
-		a.rightMenu-item.menu-link(href='/categories/')
+			span= i18n_t('随便逛逛', 'Random post')
+		a.rightMenu-item.menu-link(href=i18n_url('/categories/'))
 			i.anzhiyufont.anzhiyu-icon-cube
-			span 博客分类
-		a.rightMenu-item.menu-link(href='/tags/')
+			span= i18n_t('博客分类', 'Categories')
+		a.rightMenu-item.menu-link(href=i18n_url('/tags/'))
 			i.anzhiyufont.anzhiyu-icon-tags
-			span 文章标签
+			span= i18n_t('文章标签', 'Tags')
 	.rightMenu-group.rightMenu-line.rightMenuOther
 		a.rightMenu-item#menu-copy(href='javascript:void(0);')
 			i.anzhiyufont.anzhiyu-icon-copy
-			span 复制地址
+			span= i18n_t('复制地址', 'Copy URL')
 		a.rightMenu-item#menu-commentBarrage(href='javascript:void(0);')
 			i.anzhiyufont.anzhiyu-icon-message
-			span.menu-commentBarrage-text 关闭热评
+			span.menu-commentBarrage-text(data-on=i18n_t('关闭热评', 'Hide barrage') data-off=i18n_t('显示热评', 'Show barrage'))= i18n_t('关闭热评', 'Hide barrage')
 		a.rightMenu-item#menu-darkmode(href='javascript:void(0);')
 			i.anzhiyufont.anzhiyu-icon-circle-half-stroke
-			span.menu-darkmode-text 深色模式
+			span.menu-darkmode-text(data-light=i18n_t('深色模式', 'Dark mode') data-dark=i18n_t('浅色模式', 'Light mode'))= i18n_t('深色模式', 'Dark mode')
 		a.rightMenu-item#menu-translate(href='javascript:void(0);')
 			i.anzhiyufont.anzhiyu-icon-language
-			span=translate.rightMenuMsgDefault
+			span= i18n_text(translate.rightMenuMsgDefault)
 #rightmenu-mask

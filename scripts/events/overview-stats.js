@@ -89,9 +89,19 @@ function buildStats() {
     }
   }
 
-  const posts = fs.existsSync(path.join(pub, 'posts'))
-    ? fs.readdirSync(path.join(pub, 'posts'), { withFileTypes: true }).filter((e) => e.isDirectory()).length
-    : 0;
+  // 文章目录：默认语言 public/posts + 其它语言 public/<lang>/posts
+  const countPostDirs = (dir) =>
+    fs.existsSync(dir)
+      ? fs.readdirSync(dir, { withFileTypes: true }).filter((e) => e.isDirectory()).length
+      : 0;
+  let posts = countPostDirs(path.join(pub, 'posts'));
+  if (fs.existsSync(pub)) {
+    for (const e of fs.readdirSync(pub, { withFileTypes: true })) {
+      if (!e.isDirectory() || e.name === 'posts') continue;
+      const d = path.join(pub, e.name, 'posts');
+      if (fs.existsSync(d) && fs.statSync(d).isDirectory()) posts += countPostDirs(d);
+    }
+  }
 
   const pkg = readJSON(path.join(root, 'package.json'));
   const deps = pkg.dependencies || {};

@@ -1,5 +1,5 @@
 - const { effect,loop,source,sub,startDelay,typeSpeed,backSpeed } = theme.subtitle
-- let subContent = sub || new Array()
+- let subContent = (page.lang && page.lang !== config.language) ? [i18n_site_subtitle()] : (sub || new Array())
 
 case source
   when 1

@@ -5,7 +5,7 @@
 - preloader_reload_cooldown = theme.preloader.reload_cooldown || 20000
 #loading-box(onclick='document.getElementById("loading-box").classList.add("loaded")')
   .loading-bg
-    img.loading-img(alt="加载头像" class='nolazyload' src=url_for(loading_img))
+    img.loading-img(alt=i18n_t("加载头像", "Loading avatar") class='nolazyload' src=url_for(loading_img))
     .loading-image-dot
 script.
   (() => {

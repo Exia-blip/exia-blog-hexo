@@ -11,7 +11,7 @@ html(lang=(page.lang || config.language) data-theme=theme.display_mode class=htm
     #web_bg
     #an_music_bg
     if theme.preloader.enable
-      !=partial('includes/loading/index', {}, {cache: true})
+      !=partial('includes/loading/index', {}, {cache: false})
     if (theme.mourn.enable && is_home_first_page())
       include ./mourn.pug
     if page.type !== '404'
@@ -58,7 +58,7 @@ html(lang=(page.lang || config.language) data-theme=theme.display_mode class=htm
           - var footer_bg = ''
 
         footer#footer(style=footer_bg)
-          !=partial('includes/footer', {}, {cache: true})
+          !=partial('includes/footer', {}, {cache: false})
         
         if (theme.agreementPopup && theme.agreementPopup.enable && is_home_first_page())
           - let agreementPopupUrl = theme.agreementPopup.url
@@ -78,14 +78,14 @@ html(lang=(page.lang || config.language) data-theme=theme.display_mode class=htm
     !=partial('includes/sidebar')
 
     if theme.shortcutKey.enable
-      !=partial('includes/shortcutKey', {}, {cache: true})
+      !=partial('includes/shortcutKey', {}, {cache: false})
     include ./rightside.pug
 
     if (theme.nav_music.enable || theme.nav_music.console_widescreen_music)
       include ./music.pug
-    !=partial('includes/third-party/search/index', {}, {cache: true})
-    !=partial('includes/anzhiyu/rightmenu', {}, {cache:true})
+    !=partial('includes/third-party/search/index', {}, {cache: false})
+    !=partial('includes/anzhiyu/rightmenu', {}, {cache:false})
     include ./additional-js.pug
 
     //- 弹窗通知
-    !=partial('includes/popup/index', {}, {cache: true})
+    !=partial('includes/popup/index', {}, {cache: false})

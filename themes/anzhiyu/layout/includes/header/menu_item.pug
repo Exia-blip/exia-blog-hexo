@@ -1,9 +1,10 @@
-if theme.menu
+- const i18nMenu = i18n_theme_menu()
+if i18nMenu
   //- for mobile sidebar
   - let sidebarChildHide = theme.hide_sidebar_menu_child ? 'hide' : ''
 
   .menus_items
-    each value, label in theme.menu
+    each value, label in i18nMenu
       if typeof value !== 'object'
         .menus_item
           a.site-page.faa-parent.animated-hover(href=url_for(trim(value.split('||')[0])))

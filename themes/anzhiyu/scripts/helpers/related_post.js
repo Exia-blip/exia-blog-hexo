@@ -7,6 +7,14 @@
 "use strict";
 
 hexo.extend.helper.register("related_posts", function (currentPost, allPosts) {
+  // 相关文章只从同语言文章里挑（英文文章不推荐中文文章，反之亦然）
+  const path = require("path");
+  const i18nLib = require(path.join(hexo.base_dir, "scripts/lib/i18n"));
+  const i18nCfg = i18nLib.getI18nConfig(this.config || hexo.config);
+  if (i18nCfg.enabled && i18nCfg.postEnabled) {
+    const curLang = i18nLib.langOf(currentPost, i18nCfg);
+    allPosts = i18nLib.postsOfLang(allPosts, curLang, i18nCfg);
+  }
   let relatedPosts = [];
   currentPost.tags.forEach(function (tag) {
     allPosts.forEach(function (post) {

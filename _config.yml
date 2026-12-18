@@ -16,15 +16,91 @@ author: Exia
 language: zh-CN
 timezone: 'Asia/Shanghai'
 
-# 多语言（第 1 步：只做 page 级；post / archive / 搜索仍在后续阶段）
+# 多语言（第 1–2 步：page + post；归档 / 首页 / 搜索按语言拆分）
 i18n:
   enable: true
   languages: [zh-CN, en] # 第一个必须与上面的 language 一致，作为默认语言（无路径前缀）
-  type: [page] # 本期只处理 page；post、archive 尚未接入
-  pages: [about, link, privacy] # 参与多语言的页面（source/<name>/ 目录）
+  type: [page, post] # page：页面克隆/译文；post：按 lang 分语言生成与归档
+  pages: [about, link, privacy, categories, tags] # 参与多语言的页面（source/<name>/ 目录）
   labels:
     zh-CN: 中文
     en: EN
+  # 站点名 / 副标题按语言的显示值（默认语言直接用上面的 title / subtitle）
+  titles:
+    en: "Exia's Blog"
+  subtitles:
+    en: "Tech, tinkering & life"
+  descriptions:
+    en: "Self-hosted with Hexo, deployed on Cloudflare, with hardware configs and postmortem notes — everything here has actually been run."
+  # 主题 _config.anzhiyu.yml 里的展示文案按原文精确匹配替换（页脚/徽标/社交名/状态）
+  text:
+    en:
+      "上班 · 搬砖中，勿扰": "Working · do not disturb"
+      "下班 · 收工，明天见": "Off duty · see you tomorrow"
+      "博客框架为Hexo_v8.1.2": "Built with Hexo v8.1.2"
+      "本站使用AnZhiYu主题_v1.7.1": "Theme: AnZhiYu v1.7.1"
+      "主题": "Theme"
+      "邮箱": "Email"
+      "微博": "Weibo"
+      "即刻": "Jike"
+      "通知": "Notice"
+      "你好呀": "Hello"
+      "微信": "WeChat"
+      "支付宝": "Alipay"
+      "转为繁体": "Traditional Chinese"
+      "转为简体": "Simplified Chinese"
+      "轉為繁體": "Traditional Chinese"
+      "轉為簡體": "Simplified Chinese"
+      "繁": "Trad."
+      "简": "Simp."
+      "写完都是": "Every post here is"
+      "自己动手跑过的。": "actually run first-hand."
+      "跑过 · 验过 · 对过账": "Built · Tested · Verified"
+      "随便逛逛": "Surprise me"
+      "从这里开始": "Start here"
+      "本站的技术栈与架构总览": "Tech stack and architecture overview"
+      "点开看看，也许有你需要的东西。": "Take a look — you might find what you need."
+      "详情": "Read more"
+      "荐": "Featured"
+      "更多推荐": "More picks"
+      "常逛": "Regular reads"
+      "一些长期在看的站点": "Sites I keep coming back to"
+  keywords:
+    en: "blog, Hexo, AnZhiYu, frontend, tech, hardware, homelab"
+  # 导航菜单文案：key = _config.anzhiyu.yml 里的原文案，仅其它语言按此替换
+  menu:
+    en:
+      文章: Posts
+      栏目: Sections
+      关于: About
+      本站: Site
+      订阅: Subscribe
+      归档: Archives
+      分类: Categories
+      标签: Tags
+      闲言碎语: Notes
+      音乐馆: Music
+      我的装备: Gear
+      追番: Anime
+      友人帐: Links
+      朋友圈: Moments
+      留言板: Guestbook
+      关于本人: About
+      随便逛逛: Random
+      友链: Links
+      相册: Album
+  # 分类 / 标签在其它语言下的显示名（URL 路径仍按原名 slug，不迁移）
+  taxonomy:
+    en:
+      技术: Tech
+      折腾: Tinkering
+      硬件: Hardware
+      站点: Site
+      观点: Opinion
+      记录: Notes
+      踩坑: Pitfalls
+      部署: Deployment
+      技术决策: Tech Decisions
 
 # URL
 ## 部署到 Cloudflare Pages 后，把这里换成你的正式域名（含 https://，结尾不加 /）

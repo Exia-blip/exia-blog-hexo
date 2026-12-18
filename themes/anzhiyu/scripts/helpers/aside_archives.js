@@ -5,9 +5,16 @@
 
 "use strict";
 
+const path = require('path')
+
 hexo.extend.helper.register("aside_archives", function (options = {}) {
   const { config } = this;
-  const archiveDir = config.archive_dir;
+  const i18nLib = require(path.join(hexo.base_dir, 'scripts/lib/i18n'));
+  const i18nCfg = i18nLib.getI18nConfig(config);
+  const langCode = typeof this.i18n_lang === 'function' ? this.i18n_lang() : i18nCfg.defaultLang;
+  const isOther = i18nLib.isOtherLang(langCode, i18nCfg);
+  const archiveDir = String(config.archive_dir || 'archives').replace(/^\/+|\/+$/g, '');
+  const archiveRoot = (isOther ? langCode + '/' : '') + archiveDir;
   const { timezone } = config;
   const lang = toMomentLocale(this.page.lang || this.page.language || config.language);
   let { format } = options;
@@ -26,7 +33,9 @@ hexo.extend.helper.register("aside_archives", function (options = {}) {
     format = type === "monthly" ? "MMMM YYYY" : "YYYY";
   }
 
-  const posts = this.site.posts.sort("date", order);
+  const posts = i18nCfg.enabled && i18nCfg.postEnabled
+    ? i18nLib.postsOfLang(this.site.posts, langCode, i18nCfg).sort((a, b) => (order < 0 ? b.date - a.date : a.date - b.date))
+    : this.site.posts.sort("date", order);
   if (!posts.length) return result;
 
   const data = [];
@@ -57,7 +66,7 @@ hexo.extend.helper.register("aside_archives", function (options = {}) {
   });
 
   const link = item => {
-    let url = `${archiveDir}/${item.year}/`;
+    let url = `${archiveRoot}/${item.year}/`;
 
     if (type === "monthly") {
       if (item.month < 10) url += "0";
@@ -75,7 +84,7 @@ hexo.extend.helper.register("aside_archives", function (options = {}) {
   )}</span>`;
 
   if (len > Judge) {
-    result += `<a class="card-more-btn" href="${this.url_for(archiveDir)}/" title="${this._p("aside.more_button")}">
+    result += `<a class="card-more-btn" href="${this.url_for(archiveRoot + '/')}" title="${this._p("aside.more_button")}">
     <i class="anzhiyufont anzhiyu-icon-angle-right"></i></a>`;
   }
 
@@ -92,7 +101,8 @@ hexo.extend.helper.register("aside_archives", function (options = {}) {
     result += "</span>";
 
     if (showCount) {
-      result += `<div class="card-archive-list-count-group"><span class="card-archive-list-count">${item.count}</span><span>篇</span></div>`;
+      const suffix = langCode === i18nCfg.defaultLang ? '篇' : ' posts';
+      result += `<div class="card-archive-list-count-group"><span class="card-archive-list-count">${item.count}</span><span>${suffix}</span></div>`;
     }
     result += "</a>";
     result += "</li>";

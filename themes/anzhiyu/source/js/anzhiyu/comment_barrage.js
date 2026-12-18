@@ -165,12 +165,15 @@ if (document.querySelector(".comment-barrage")) {
 
   initCommentBarrage();
 
+  var cbTextEl = document.querySelector(".menu-commentBarrage-text");
+  var cbOnText = (cbTextEl && cbTextEl.getAttribute("data-on")) || "关闭热评";
+  var cbOffText = (cbTextEl && cbTextEl.getAttribute("data-off")) || "显示热评";
   if (localStorage.getItem("commentBarrageSwitch") !== "false") {
     document.querySelector(".comment-barrage").style.display = "flex";
-    document.querySelector(".menu-commentBarrage-text").textContent = "关闭热评";
+    if (cbTextEl) cbTextEl.textContent = cbOnText;
   } else {
     document.querySelector(".comment-barrage").style.display = "none";
-    document.querySelector(".menu-commentBarrage-text").textContent = "显示热评";
+    if (cbTextEl) cbTextEl.textContent = cbOffText;
   }
 
   document.addEventListener("pjax:send", function () {

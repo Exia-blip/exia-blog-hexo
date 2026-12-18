@@ -8,7 +8,7 @@ mixin rightsideItem(array)
             i.anzhiyufont.anzhiyu-icon-book-open
       when 'translate'
         if translate.enable
-          button#translateLink(type="button" title=_p('rightside.translate_title'))= translate.default
+          button#translateLink(type="button" title=_p('rightside.translate_title'))= i18n_text(translate.default)
       when 'darkmode'
         if darkmode.enable && darkmode.button
           button#darkmode(type="button" title=_p('rightside.night_mode_title'))

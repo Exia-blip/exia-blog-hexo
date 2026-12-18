@@ -4,17 +4,17 @@
     if theme.sidebar && theme.sidebar.site_data
       .sidebar-site-data.site-data.is-center
         if theme.sidebar.site_data.archive
-          a(href=url_for(config.archive_dir) + '/', title='archive')
+          a(href=i18n_url('/' + config.archive_dir + '/') title='archive')
             .headline= _p('aside.articles') 
-            .length-num= site.posts.length
+            .length-num= i18n_count('posts')
         if theme.sidebar.site_data.tag
-          a(href=url_for(config.tag_dir) + '/', title='tag' )
+          a(href=i18n_url('/' + config.tag_dir + '/') title='tag' )
             .headline= _p('aside.tags')
-            .length-num= site.tags.length
+            .length-num= i18n_count('tags')
         if theme.sidebar.site_data.category
-          a(href=url_for(config.category_dir) + '/', title='category')
+          a(href=i18n_url('/' + config.category_dir + '/') title='category')
             .headline= _p('aside.categories') 
-            .length-num= site.categories.length
+            .length-num= i18n_count('categories')
     if theme.sidebar && theme.sidebar.display_mode
       span.sidebar-menu-item-title=_p("aside.function")
       .sidebar-menu-item
@@ -27,12 +27,12 @@
         //- 文章页拿到的 page 其实是首页分页对象（layout 为空）→ 条件恒 false。
         //- layout.pug 里已去掉该 cache，这里才能按页面类型判断。
         if is_post() && page.toc !== false
-          a.menu-child.toc-sidebar-entry(href='javascript:void(0);' title='目录' onclick="var m=document.getElementById('menu-mask'); m && m.click(); setTimeout(function(){var t=document.getElementById('card-toc'); t && t.classList.add('open');}, 320);")
+          a.menu-child.toc-sidebar-entry(href='javascript:void(0);' title=i18n_t('目录','Contents') onclick="var m=document.getElementById('menu-mask'); m && m.click(); setTimeout(function(){var t=document.getElementById('card-toc'); t && t.classList.add('open');}, 320);")
             i.anzhiyufont.anzhiyu-icon-list-ul
-            span 目录
+            span= i18n_t('目录','Contents')
     if theme.sidebar && theme.sidebar.nav_menu_project
       .back-menu-list-groups
-        each group in theme.nav.menu
+        each group in i18n_nav_menu()
           .back-menu-list-group
             .back-menu-list-title= group.title
             .back-menu-list
@@ -42,18 +42,18 @@
                   span.back-menu-item-text= item.name
 
     if theme.sidebar && theme.sidebar.menus_items
-      !=partial('includes/header/menu_item', {}, {cache: true})
+      !=partial('includes/header/menu_item', {}, {cache: false})
   
     if theme.sidebar && theme.sidebar.tags_cloud
-      span.sidebar-menu-item-title 标签
+      span.sidebar-menu-item-title= i18n_t('标签','Tags')
       if theme.aside.card_tags.enable
         if site.tags.length
           .card-tags
             .item-headline
             - let tagLimit = theme.aside.card_tags.limit === 0 ? 0 : theme.aside.card_tags.limit || 40
             if theme.aside.card_tags.color
-              .card-tag-cloud!= cloudTags({source: site.tags, minfontsize: 0.875, maxfontsize: 0.875, limit: tagLimit, unit: 'rem', color: true, highlightTags: theme.aside.card_tags.highlightTags})
+              .card-tag-cloud!= i18n_tag_cloud({minfontsize: 0.875, maxfontsize: 0.875, limit: tagLimit, unit: 'rem', color: true, highlightTags: theme.aside.card_tags.highlightTags})
             else
-              .card-tag-cloud!= cloudTags({source: site.tags, minfontsize: 0.875, maxfontsize: 0.875, limit: tagLimit, unit: 'rem', color: false, highlightTags: theme.aside.card_tags.highlightTags})
+              .card-tag-cloud!= i18n_tag_cloud({minfontsize: 0.875, maxfontsize: 0.875, limit: tagLimit, unit: 'rem', color: false, highlightTags: theme.aside.card_tags.highlightTags})
           hr
 

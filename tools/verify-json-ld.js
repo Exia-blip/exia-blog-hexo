@@ -176,7 +176,16 @@ function checkPage(file, rel, pageKind) {
   fail.push(...checkShareImage(html, rel));
 }
 
-const posts = fs.readdirSync(POSTS, { withFileTypes: true }).filter((e) => e.isDirectory());
+// 文章目录：默认语言 public/posts + 其它语言 public/<lang>/posts（多语言第 2 步）
+const postDirs = [POSTS];
+for (const e of fs.readdirSync(PUB, { withFileTypes: true })) {
+  if (!e.isDirectory()) continue;
+  const d = path.join(PUB, e.name, 'posts');
+  if (e.name !== 'posts' && fs.existsSync(d) && fs.statSync(d).isDirectory()) postDirs.push(d);
+}
+const posts = postDirs.flatMap((d) =>
+  fs.readdirSync(d, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => ({ dir: d, name: e.name }))
+);
 
 // ---- 判据自检：用真实产物页做基座，做定向变异 ----
 // 顺序很重要：先确认产物存在，再拿产物当样本。
@@ -301,9 +310,9 @@ if (posts.length) {
 // ---- 主扫描 ----
 let htmlScanned = 0;
 for (const dir of posts) {
-  const file = path.join(POSTS, dir.name, 'index.html');
+  const file = path.join(dir.dir, dir.name, 'index.html');
   if (!fs.existsSync(file)) {
-    fail.push(`posts/${dir.name}/: 缺 index.html`);
+    fail.push(`${path.relative(PUB, path.join(dir.dir, dir.name)).replace(/\\/g, '/')}/: 缺 index.html`);
     continue;
   }
   checkPage(file, path.relative(PUB, file).replace(/\\/g, '/'), 'post');
@@ -314,7 +323,7 @@ for (const dir of posts) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, e.name);
     if (e.isDirectory()) {
-      if (full === POSTS) continue;
+      if (postDirs.includes(full)) continue;
       walk(full);
     } else if (e.name.endsWith('.html')) {
       const rel = path.relative(PUB, full).replace(/\\/g, '/');
@@ -325,7 +334,7 @@ for (const dir of posts) {
 })(PUB);
 
 if (!posts.length) {
-  console.error(`[${GATE}] public/posts/ 下没有文章目录，先跑 hexo generate`);
+  console.error(`[${GATE}] public/posts/（及各语言 posts/）下没有文章目录，先跑 hexo generate`);
   process.exit(1);
 }
 

@@ -18,12 +18,12 @@ block content
         i.anzhiyufont.anzhiyu-icon-shapes
         #catalog-list
           .catalog-list-item(data-pin='1')
-            a(href="/") 首页
+            a(href=i18n_home_url())= i18n_t('首页','Home')
           !=catalog_list("categories")
         .category-bar-next#category-bar-next(onclick="anzhiyu.scrollCategoryBarToRight()")
           i.anzhiyufont.anzhiyu-icon-angle-double-right
-        a.catalog-more(href="/categories/")!= '更多'
+        a.catalog-more(href=i18n_url('/categories/'))!= i18n_t('更多','More')
       include includes/tag-sort-bar.pug
-      .article-sort-title= _p('page.category') + ' - ' + page.category
+      .article-sort-title= _p('page.category') + ' - ' + i18n_taxonomy_name(page.category)
       +articleSort(page.posts, page.current)
       include includes/pagination.pug

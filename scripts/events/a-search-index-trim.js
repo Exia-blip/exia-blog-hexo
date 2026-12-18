@@ -29,20 +29,31 @@ function toText(html) {
 }
 
 hexo.on('exit', function () {
-  const file = path.join(hexo.public_dir, 'search.xml');
-  if (!fs.existsSync(file)) return;
-  const raw = fs.readFileSync(file, 'utf8');
-  let n = 0;
-  const out = raw.replace(/<content><!\[CDATA\[([\s\S]*?)\]\]><\/content>/g, function (_, body) {
-    n++;
-    let text = toText(body);
-    if (text.length > MAX_CHARS) text = text.slice(0, MAX_CHARS) + '…';
-    // CDATA 里不能出现 ]]>，保险起见打断
-    text = text.replace(/\]\]>/g, ']] >');
-    return `<content><![CDATA[${text}]]></content>`;
-  });
-  fs.writeFileSync(file, out);
-  const before = (Buffer.byteLength(raw) / 1024 / 1024).toFixed(2);
-  const after = (Buffer.byteLength(out) / 1024).toFixed(0);
-  hexo.log.info(`[search-trim] ${n} 篇 content 截到 ${MAX_CHARS} 字：${before}MB → ${after}KB`);
+  // 默认语言 /search.xml + 其它语言 /<lang>/search.xml（i18n-search.js 生成）
+  const rawLangs = (hexo.config.i18n && hexo.config.i18n.languages) || [];
+  const langs = Array.isArray(rawLangs) && rawLangs.length > 1 ? rawLangs.slice(1) : [];
+  const files = [path.join(hexo.public_dir, 'search.xml')].concat(
+    langs.map((l) => path.join(hexo.public_dir, String(l), 'search.xml'))
+  );
+  let total = 0;
+  const beforeAll = [];
+  for (const file of files) {
+    if (!fs.existsSync(file)) continue;
+    const raw = fs.readFileSync(file, 'utf8');
+    let n = 0;
+    const out = raw.replace(/<content><!\[CDATA\[([\s\S]*?)\]\]><\/content>/g, function (_, body) {
+      n++;
+      let text = toText(body);
+      if (text.length > MAX_CHARS) text = text.slice(0, MAX_CHARS) + '…';
+      // CDATA 里不能出现 ]]>，保险起见打断
+      text = text.replace(/\]\]>/g, ']] >');
+      return `<content><![CDATA[${text}]]></content>`;
+    });
+    fs.writeFileSync(file, out);
+    total += n;
+    beforeAll.push(
+      `${path.relative(hexo.public_dir, file)} ${(Buffer.byteLength(raw) / 1024 / 1024).toFixed(2)}MB→${(Buffer.byteLength(out) / 1024).toFixed(0)}KB`
+    );
+  }
+  if (total) hexo.log.info(`[search-trim] ${total} 篇 content 截到 ${MAX_CHARS} 字：${beforeAll.join('，')}`);
 });

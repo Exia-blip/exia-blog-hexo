@@ -29,18 +29,18 @@ script.
           h1.error_title= '404'
           .error_subtitle= theme.error_404.subtitle
           .error-actions
-            a.button--animated(href=config.root)
+            a.button--animated(href=i18n_home_url())
               i.anzhiyufont.anzhiyu-icon-rocket
-              = _p('回到主页')
+              = i18n_t('回到主页', 'Back to Home')
             a.button--animated.error-search(href='javascript:void(0);' onclick="var s=document.querySelector('#search-button > .search'); if(s) s.click();")
               i.anzhiyufont.anzhiyu-icon-magnifying-glass
-              = '站内搜索'
+              = i18n_t('站内搜索', 'Search this site')
 
     .aside-list
       .aside-list-group
-          - let postLimit = theme.aside.card_recent_post.limit === 0 ? site.posts.length : theme.related_post.limit || 6
+          - let postLimit = theme.aside.card_recent_post.limit === 0 ? i18n_count('posts') : theme.related_post.limit || 6
           - let sort = theme.aside.card_recent_post.sort === 'updated' ? 'updated' : 'date'
-          - site.posts.sort(sort, -1).limit(postLimit).each(function(article){
+          each article in i18n_posts(postLimit, sort)
             - let link = article.link || article.path
             - let title = article.title || _p('no_title')
             - let no_cover = article.cover === false || !theme.cover.aside_enable ? 'no-cover' : ''
@@ -55,4 +55,3 @@ script.
                   time(datetime=date_xml(article.updated) title=_p('post.updated') + ' ' + full_date(article.updated)) #[=date(article.updated, config.date_format)]
                 else
                   time(datetime=date_xml(article.date) title=_p('post.created') + ' ' + full_date(article.date)) #[=date(article.date, config.date_format)]
-          - })

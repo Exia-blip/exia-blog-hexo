@@ -189,7 +189,7 @@ function anzhiyuPageInit() {
     $rightMenu = document.getElementById("rightMenu");
     const mode = document.documentElement.getAttribute('data-theme');
     const menuDarkmodeText = $rightMenu.querySelector(".menu-darkmode-text");
-    menuDarkmodeText.textContent = mode === "light" ? "深色模式" : "浅色模式";
+    menuDarkmodeText.textContent = mode === "light" ? (menuDarkmodeText.getAttribute("data-light") || "深色模式") : (menuDarkmodeText.getAttribute("data-dark") || "浅色模式");
   }
   
   // 初始化header
@@ -802,7 +802,7 @@ function anzhiyuPageInit() {
 
     const menuDarkmodeText = $rightMenu.querySelector(".menu-darkmode-text");
     if (mode === "light") {
-      menuDarkmodeText.textContent = "深色模式";
+      menuDarkmodeText.textContent = menuDarkmodeText.getAttribute("data-light") || "深色模式";
     } else {
       menuDarkmodeText.textContent = "浅色模式";
     }

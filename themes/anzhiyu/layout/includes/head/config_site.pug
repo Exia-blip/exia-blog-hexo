@@ -1,7 +1,7 @@
 -
   const escapeQuote = (str) => str ? String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '\\"') : ''
   const titleVal = escapeQuote(pageTitle)
-  const configTitleVal = escapeQuote(config.title)
+  const configTitleVal = escapeQuote(typeof i18n_site_title === 'function' ? i18n_site_title() : config.title)
   const postAIVal = escapeQuote(page.ai)
   const pageFillDescriptionVal = escapeQuote(get_page_fill_description())
 

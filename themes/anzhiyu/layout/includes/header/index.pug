@@ -13,7 +13,7 @@ if !theme.disable_top_img && page.top_img !== false
     - var imgSource = top_img && top_img.indexOf('/') !== -1 ? url_for(top_img) : top_img
     - var bg_img = top_img ? imgSource : ''
     - var home_index_img_bg = home_index_img ? home_index_img : ''
-    - var site_title = page.title || page.tag || page.category || config.title
+    - var site_title = page.title || (page.tag ? i18n_taxonomy_name(page.tag) : '') || (page.category ? i18n_taxonomy_name(page.category) : '') || (is_home() ? i18n_site_title() : config.title)
     - var isHomeClass = is_home() ? 'full_page' : 'not-home-page'
     - is_post() ? isHomeClass = 'post-bg' : isHomeClass
   else
@@ -52,7 +52,7 @@ header#page-header(class=`${isHomeClass}` style=home_index_img_bg)
             span#subtitle
         if(theme.social)
           #site_social_icons
-            !=fragment_cache('social', function(){return partial('includes/header/social')})
+            !=partial('includes/header/social')
       #scroll-down
         i.anzhiyufont.anzhiyu-icon-angle-down.scroll-down-effects
     else

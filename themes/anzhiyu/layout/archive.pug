@@ -7,6 +7,6 @@ block content
     //- 建站初期文章集中在同一月份，是真实的发布节奏，不摊开日期伪造时间线。
     //- 用一句话说明，比让读者以为归档页坏了更好。
     if !page.year && !page.month
-      .archive-timeline-note 本站 2026-12 开站，早期文章集中在首月；这是实际发布节奏，不是归档漏项。
+      .archive-timeline-note= i18n_t('本站 2026-12 开站，早期文章集中在首月；这是实际发布节奏，不是归档漏项。', 'The site launched in December 2026, so early posts cluster in the first month — that is the real publishing cadence, not a missing archive.')
     +articleSort(page.posts, page.current)
     include includes/pagination.pug

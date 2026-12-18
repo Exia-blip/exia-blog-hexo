@@ -1,4 +1,5 @@
 - const { darkmode } = theme
+- const i18nNavMenu = i18n_nav_menu()
 nav#nav
   #nav-group
     span#blog_name
@@ -6,7 +7,7 @@ nav#nav
         .back-home-button
           i.anzhiyufont.anzhiyu-icon-grip-vertical
           .back-menu-list-groups
-            each group in theme.nav.menu
+            each group in i18nNavMenu
               .back-menu-list-group
                 .back-menu-list-title= group.title
                 .back-menu-list
@@ -14,8 +15,8 @@ nav#nav
                     a.back-menu-item(href=url_for(item.link), title=item.name)
                       img.back-menu-item-icon(src=item.icon alt=item.name)
                       span.back-menu-item-text= item.name
-      a#site-name(href=url_for('/') accesskey="h")
-        .title #[=config.title]
+      a#site-name(href=i18n_home_url() accesskey="h")
+        .title #[=i18n_site_title()]
         i.anzhiyufont.anzhiyu-icon-house-chimney
       if (theme.nav.clock)
         !=partial('includes/anzhiyu/clock', {}, {cache: true})
@@ -25,7 +26,8 @@ nav#nav
         a#page-name(href="javascript:anzhiyu.scrollToDest(0, 500)") PAGE_NAME
 
     #menus
-      !=partial('includes/header/menu_item', {}, {cache: true})
+      //- 菜单文案与链接按当前页面语言渲染，不能 cache
+      !=partial('includes/header/menu_item', {}, {cache: false})
     #nav-right
       - const langSwitch = i18n_switch()
       if langSwitch
@@ -52,7 +54,7 @@ nav#nav
           i.widget.center
           i.widget.right
 
-      !=partial('includes/anzhiyu/console', {}, {cache:true})
+      !=partial('includes/anzhiyu/console', {}, {cache:false})
 
       div.nav-button#nav-totop
         a.totopbtn(href='javascript:void(0);')

@@ -7,29 +7,29 @@
       .sticky_layout
         include ./card_post_toc.pug
     else
-      !=partial('includes/widget/card_author', {}, {cache: true})
-      !=partial('includes/widget/card_announcement', {}, {cache: true})
+      !=partial('includes/widget/card_author', {}, {cache: false})
+      !=partial('includes/widget/card_announcement', {}, {cache: false})
       !=partial('includes/widget/card_weixin', {}, {cache: true})
       !=partial('includes/widget/card_top_self', {}, {cache: true})
       .sticky_layout
         if showToc
           include ./card_post_toc.pug
-        !=partial('includes/widget/card_recent_post', {}, {cache: true})
+        !=partial('includes/widget/card_recent_post', {}, {cache: false})
         !=partial('includes/widget/card_ad', {}, {cache: true})
   else
     //- page
-    !=partial('includes/widget/card_author', {}, {cache: true})
-    !=partial('includes/widget/card_announcement', {}, {cache: true})
+    !=partial('includes/widget/card_author', {}, {cache: false})
+    !=partial('includes/widget/card_announcement', {}, {cache: false})
     !=partial('includes/widget/card_weixin', {}, {cache: true})
     !=partial('includes/widget/card_top_self', {}, {cache: true})
-    !=partial('includes/widget/card_categories', {}, {cache: true})  
+    !=partial('includes/widget/card_categories', {}, {cache: false})  
 
     .sticky_layout
       if showToc
         include ./card_post_toc.pug
       .card-widget
         !=partial('includes/widget/card_ad', {}, {cache: true})
-        !=partial('includes/widget/card_tags', {}, {cache: true})
-        !=partial('includes/widget/card_archives', {}, {cache: true})
-        !=partial('includes/widget/card_webinfo', {}, {cache: true})
+        !=partial('includes/widget/card_tags', {}, {cache: false})
+        !=partial('includes/widget/card_archives', {}, {cache: false})
+        !=partial('includes/widget/card_webinfo', {}, {cache: false})
       !=partial('includes/widget/card_bottom_self', {}, {cache: true})

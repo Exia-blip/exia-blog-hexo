@@ -4,9 +4,9 @@ if theme.aside.card_recent_post.enable
       i.anzhiyufont.anzhiyu-icon-history
       span= _p('aside.card_recent_post')
     .aside-list
-      - let postLimit = theme.aside.card_recent_post.limit === 0 ? site.posts.length : theme.aside.card_recent_post.limit || 5
+      - let postLimit = theme.aside.card_recent_post.limit === 0 ? i18n_count('posts') : theme.aside.card_recent_post.limit || 5
       - let sort = theme.aside.card_recent_post.sort === 'updated' ? 'updated' : 'date'
-      - site.posts.sort(sort, -1).limit(postLimit).each(function(article){
+      each article in i18n_posts(postLimit, sort)
         - let link = article.link || article.path
         - let title = article.title || _p('no_title')
         - let no_cover = article.cover === false || !theme.cover.aside_enable ? 'no-cover' : ''
@@ -21,4 +21,3 @@ if theme.aside.card_recent_post.enable
               time(datetime=date_xml(article.updated) title=_p('post.updated') + ' ' + full_date(article.updated)) #[=date(article.updated, config.date_format)]
             else
               time(datetime=date_xml(article.date) title=_p('post.created') + ' ' + full_date(article.date)) #[=date(article.date, config.date_format)]
-      - })

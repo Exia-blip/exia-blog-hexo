@@ -51,9 +51,9 @@
     if site.data.link
       each i in site.data.link
         if i.class_name
-          h2!= i.class_name + "(" + i.link_list.length + ")"
+          h2!= i18n_text(i.class_name) + "(" + i.link_list.length + ")"
         if i.class_desc
-          .flink-desc!=i.class_desc
+          .flink-desc!= i18n_text(i.class_desc)
         if i.flink_style === 'anzhiyu'
           div(class=i.lost_contact ? 'anzhiyu-flink-list cf-friends-lost-contact' : 'anzhiyu-flink-list')
             if i.link_list

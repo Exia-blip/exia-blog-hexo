@@ -12,27 +12,27 @@ if !theme.disable_top_img && page.top_img !== false
   if top_img !== false
     - var imgSource = top_img && top_img.indexOf('/') !== -1 ? url_for(top_img) : top_img
     - var bg_img = top_img ? imgSource : ''
-    - var site_title = page.title || page.tag || page.category || config.title
+    - var site_title = page.title || page.tag || page.category || (typeof i18n_site_title === 'function' ? i18n_site_title() : config.title)
 #post-tools.post-tools
   .post-tools-left
     div.rewardLeftButton
       if theme.reward.enable && theme.reward.QR_code
-          !=partial('includes/post/reward', {}, {cache: true})
+          !=partial('includes/post/reward', {}, {cache: false})
       if theme.ptool.mode
         .reward-link.mode
           a.reward-link-button(href=url_for(theme.ptool.mode))
             i.anzhiyufont.anzhiyu-icon-plant-fill
-            | 运营模式与责任
+            = i18n_t('运营模式与责任', 'How this site runs')
     div.shareRight
       if theme.ptool.share_mobile
         .share-link.mobile
           .share-qrcode
-            .share-button(title='使用手机访问这篇文章')
+            .share-button(title=i18n_t('使用手机访问这篇文章', 'Open this post on your phone'))
               i.anzhiyufont.anzhiyu-icon-qrcode
             .share-main
               .share-main-all
                 #qrcode(title=url)
-                .reward-dec 使用手机访问这篇文章
+                .reward-dec= i18n_t('使用手机访问这篇文章', 'Open this post on your phone')
       if theme.ptool.share_weibo
         .share-link.weibo
           a.share-button(target='_blank' href=`https://service.weibo.com/share/share.php?title=${site_title}&url=${url}&pic=${bg_img}` rel='external nofollow noreferrer noopener')
@@ -50,5 +50,5 @@ if !theme.disable_top_img && page.top_img !== false
             document.body.removeChild(input);
           }
         .share-link.copyurl
-          #post-share-url.share-button(title='复制链接' onclick='copyCurrentPageUrl()')
+          #post-share-url.share-button(title=i18n_t('复制链接', 'Copy link') onclick='copyCurrentPageUrl()')
             i.anzhiyufont.anzhiyu-icon-link

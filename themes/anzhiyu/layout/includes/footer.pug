@@ -32,7 +32,7 @@
       .copyright!= `&copy;${nowYear} By ${config.author}`
 
   - let work_img = theme.footer.runtime.work_img
-  - let work_description = theme.footer.runtime.work_description
+  - let work_description = i18n_text(theme.footer.runtime.work_description)
   if theme.footer.runtime.enable
     #workboard
       if work_img != null
@@ -61,8 +61,8 @@
   if theme.footer.bdageitem.enable
     p#ghbdages
       each item in theme.footer.bdageitem.list
-        a.github-badge(target='_blank' href=item.link style='margin-inline:5px' data-title=item.message title=item.message)
-          img(src=item.shields alt=item.message)
+        a.github-badge(target='_blank' href=item.link style='margin-inline:5px' data-title=i18n_text(item.message) title=i18n_text(item.message))
+          img(src=item.shields alt=i18n_text(item.message))
 
 if theme.footer.footerBar && theme.footer.footerBar.enable
   #footer-bar
@@ -84,7 +84,7 @@ if theme.footer.footerBar && theme.footer.footerBar.enable
             include ./third-party/footerBarSubtitle.pug
       .footer-bar-right
         each item in theme.footer.footerBar.linkList
-          a.footer-bar-link(href=url_for(item.link) title=item.text)=item.text
+          a.footer-bar-link(href=url_for(item.link) title=i18n_text(item.text))=i18n_text(item.text)
         if theme.footer.footerBar.cc.enable
           a.footer-bar-link.cc(href=url_for(theme.footer.footerBar.cc.link) title=_p('footer.cc_license'))
             i.anzhiyufont.anzhiyu-icon-copyright-line

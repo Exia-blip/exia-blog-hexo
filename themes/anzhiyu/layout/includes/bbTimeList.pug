@@ -5,15 +5,15 @@ if site.data.essay
       - let href_value = theme.pjax.enable ? 'javascript:void(0);' : `/essay/`;
       - let maxItems = Math.min(group.limit || 10, 10)
       #bbTimeList.bbTimeList.container
-          i.anzhiyufont.anzhiyu-icon-jike.bber-logo.fontbold(onclick=onclick_value, title="即刻短文", href=href_value, aria-hidden="true")
+          i.anzhiyufont.anzhiyu-icon-jike.bber-logo.fontbold(onclick=onclick_value, title=i18n_t("即刻短文", "Notes"), href=href_value, aria-hidden="true")
           #bbtalk.swiper-container.swiper-no-swiping.essay_bar_swiper_container(tabindex="-1")
             #bber-talk.swiper-wrapper(onclick=onclick_value)
               //- 只遍历当前这组的 essay_list。原来这里又套了一层 each i in site.data.essay，
               //- 有第二组（或多个 home_essay 组）时会把所有组的说说重复渲染一遍。
               each item, index in group.essay_list
                 if index < maxItems
-                  - var contentText = item.image ? item.content + ' [图片]' : (item.video ? item.content + ' [视频]' : item.content)
+                  - var contentText = item.image ? item.content + i18n_t(' [图片]', ' [image]') : (item.video ? item.content + i18n_t(' [视频]', ' [video]') : item.content)
                   a.li-style.swiper-slide(href=href_value)= contentText
-          a.bber-gotobb.anzhiyufont.anzhiyu-icon-circle-arrow-right( onclick=onclick_value, href=href_value, title="查看全文")
+          a.bber-gotobb.anzhiyufont.anzhiyu-icon-circle-arrow-right( onclick=onclick_value, href=href_value, title=i18n_t("查看全文", "Read more"))
 
       script(src=url_for(theme.home_top.swiper.swiper_js))

@@ -139,9 +139,16 @@ if (!m) {
 }
 
 // 4) 文章数：页面数字 ← 产物目录 ← 源文件，三方互相钳制
-const posts = fs.existsSync(path.join(PUB, 'posts'))
-  ? fs.readdirSync(path.join(PUB, 'posts'), { withFileTypes: true }).filter((d) => d.isDirectory()).length
-  : 0;
+const countPostDirs = (dir) =>
+  fs.existsSync(dir)
+    ? fs.readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory()).length
+    : 0;
+let posts = countPostDirs(path.join(PUB, 'posts'));
+for (const e of fs.existsSync(PUB) ? fs.readdirSync(PUB, { withFileTypes: true }) : []) {
+  if (!e.isDirectory() || e.name === 'posts') continue;
+  const d = path.join(PUB, e.name, 'posts');
+  if (fs.existsSync(d) && fs.statSync(d).isDirectory()) posts += countPostDirs(d);
+}
 const srcPosts = countSourcePosts();
 if (srcPosts < 0) {
   fail('source/_posts 不存在，无法做独立口径校验');

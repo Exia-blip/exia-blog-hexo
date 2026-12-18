@@ -9,7 +9,7 @@ if theme.aside.card_author.enable
           .author-status
             img(src=url_for(theme.author_status.statusImg) class='g-status' alt="status")
 
-      .author-info__description!= theme.aside.card_author.description || config.description
+      .author-info__description!= theme.aside.card_author.description || i18n_site_description()
 
       if(theme.social)
         .author-info__bottom-group
@@ -17,6 +17,6 @@ if theme.aside.card_author.enable
             //- 用 div 不用 h1：作者卡每页都有，h1 会和页面主标题抢语义，
             //- 文章页因此出现 3 个 h1。/css 里只有 .author-info__name 类选择器，改标签不影响样式。
             div.author-info__name=config.author
-            .author-info__desc=config.subtitle
+            .author-info__desc=i18n_site_subtitle()
           .card-info-social-icons.is-center
-            !=fragment_cache('social', function(){return partial('includes/header/social')}) 
+            !=partial('includes/header/social') 

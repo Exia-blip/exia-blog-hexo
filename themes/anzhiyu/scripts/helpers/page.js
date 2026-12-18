@@ -25,7 +25,21 @@ hexo.extend.helper.register('page_description', function () {
   // 列表页（首页分页 / 归档 / 标签 / 分类）带 paginator 字段但没有 description，
   // 主题原本回落到 config.description → 几十个页面在搜索结果里是同一句。
   if (page.current && page.total) {
+    const pageLang = typeof this.i18n_lang === 'function' ? this.i18n_lang() : config.language
+    const isOther = pageLang !== config.language
+    const taxName = (n) => (typeof this.i18n_taxonomy_name === 'function' ? this.i18n_taxonomy_name(n) : n)
     let scope
+    if (isOther) {
+      if (page.tag) scope = `Tag "${taxName(page.tag)}"`
+      else if (page.category) scope = `Category "${taxName(page.category)}"`
+      else if (page.month) scope = `Archive ${page.year}-${String(page.month).padStart(2, '0')}`
+      else if (page.year) scope = `Archive ${page.year}`
+      else if (this.is_home && this.is_home()) scope = 'Home'
+      else scope = 'All posts'
+      const where = page.total > 1 ? `page ${page.current} of ${page.total}` : 'all posts'
+      const siteName = typeof this.i18n_site_title === 'function' ? this.i18n_site_title() : config.title
+      return `${siteName} · ${scope}, ${where}: tech notes, tinkering logs and postmortems.`
+    }
     if (page.tag) scope = `标签「${page.tag}」`
     else if (page.category) scope = `分类「${page.category}」`
     else if (page.month) scope = `${page.year} 年 ${page.month} 月归档`
@@ -55,6 +69,12 @@ hexo.extend.helper.register('page_description', function () {
 
 hexo.extend.helper.register("get_page_fill_description", function () {
   const { config, page } = this;
+  // 非默认语言页：原文没有中文标题可拼，直接取描述纯文本（否则全被汉字过滤洗成空串）
+  const pageLang = typeof this.i18n_lang === 'function' ? this.i18n_lang() : config.language;
+  if (pageLang && pageLang !== config.language) {
+    const src = page.description || page.content || config.description || '';
+    return stripHTML(String(src).replace(/<(style|script)[\s\S]*?<\/\1>/gi, ' ')).replace(/\s+/g, ' ').trim().slice(0, 150);
+  }
   let description = page.content || page.description || page.title || config.description;
 
   if (description) {

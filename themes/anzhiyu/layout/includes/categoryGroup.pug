@@ -2,9 +2,9 @@
   #category-bar.category-bar
       #catalog-bar
         #catalog-list
-          .catalog-list-item(id='首页')
-            a(href="/") 首页
+          .catalog-list-item(id=i18n_t('首页', 'home'))
+            a(href=i18n_home_url())= i18n_t('首页','Home')
           !=catalog_list("categories")
         .category-bar-next#category-bar-next(onclick="anzhiyu.scrollCategoryBarToRight()")
           i.anzhiyufont.anzhiyu-icon-angle-double-right
-        a.catalog-more(href="/categories/")!= '更多'
+        a.catalog-more(href=i18n_url('/categories/'))!= i18n_t('更多','More')

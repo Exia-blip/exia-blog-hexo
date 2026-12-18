@@ -11,7 +11,7 @@ lang: en
 
 | Field | Value |
 | --- | --- |
-| Name | Exia 的博客 |
+| Name | Exia's Blog |
 | URL | https://hexnote.cv |
 | Avatar | https://hexnote.cv/img/avatar.jpg |
 | Description | A place for tech notes, tinkering and life |

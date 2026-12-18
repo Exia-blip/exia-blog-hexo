@@ -8,15 +8,21 @@
   var _target = typeof sortTarget !== 'undefined' ? sortTarget : 'tag-page-tags';
   var _item = typeof sortItem !== 'undefined' ? sortItem : 'a';
   var sortDefault = (page.orderby || 'length') + ':' + (page.order === undefined ? '-1' : page.order);
-.tag-sort-bar#tag-sort-bar(data-default=sortDefault data-key=_sortKey data-target=_target data-item=_item)
+  var tsCountLabel = i18n_t('文章数', 'Posts');
+  var tsNameLabel = i18n_t('名称', 'Name');
+  var tsFilterLabel = i18n_t('筛选', 'Filter');
+  var tsFilterTitle = i18n_t('按文章数筛选', 'Filter by post count');
+  var tsMinSuffix = i18n_t(' 篇', ' posts');
+  var tsLocale = i18n_t('zh-CN', 'en');
+.tag-sort-bar#tag-sort-bar(data-default=sortDefault data-key=_sortKey data-target=_target data-item=_item data-filter-label=tsFilterLabel data-min-suffix=tsMinSuffix data-locale=tsLocale)
   button.tag-sort-btn(type='button' data-sort='count' aria-pressed='true')
-    | 文章数
+    = tsCountLabel
     span.tag-sort-arrow ⇅
   button.tag-sort-btn(type='button' data-sort='name' aria-pressed='false')
-    | 名称
+    = tsNameLabel
     span.tag-sort-arrow ⇅
-  button.tag-sort-btn.tag-filter-btn(type='button' data-filter='all' aria-pressed='false' title='按文章数筛选' hidden)
-    | 筛选
+  button.tag-sort-btn.tag-filter-btn(type='button' data-filter='all' aria-pressed='false' title=tsFilterTitle hidden)
+    = tsFilterLabel
 script.
   // 本文件被 include 在排序目标之前，脚本执行时容器还不存在，统一等 DOM 就绪后初始化
   (function () {
@@ -28,6 +34,9 @@ script.
 
       var itemSel = bar.getAttribute('data-item') || 'a';
       var KEY = bar.getAttribute('data-key') || 'anzhiyu-tag-sort';
+      var LOCALE = bar.getAttribute('data-locale') || 'zh-CN';
+      var FILTER_LABEL = bar.getAttribute('data-filter-label') || '筛选';
+      var MIN_SUFFIX = bar.getAttribute('data-min-suffix') || ' 篇';
 
       var nodes = [].slice.call(target.children).filter(function (n) {
         try { return n.matches(itemSel); } catch (e) { return false; }
@@ -80,11 +89,11 @@ script.
       function apply(state) {
         var sorted = items.slice().sort(function (a, b) {
           var r = state.key === 'name'
-            ? a.name.localeCompare(b.name, 'zh-CN')
+            ? a.name.localeCompare(b.name, LOCALE)
             : a.count - b.count;
           if (state.desc) r = -r;
           // 名称兜底，和构建期的排序规则保持一致
-          return r || a.name.localeCompare(b.name, 'zh-CN');
+          return r || a.name.localeCompare(b.name, LOCALE);
         });
         var frag = document.createDocumentFragment();
         pinned.concat(sorted).forEach(function (it) { frag.appendChild(it.el); });
@@ -111,13 +120,13 @@ script.
         if (filterBtn) {
           if (filterMin > 1) {
             filterBtn.hidden = false;
-            filterBtn.textContent = '≥' + filterMin + ' 篇';
+            filterBtn.textContent = '≥' + filterMin + MIN_SUFFIX;
             filterBtn.classList.add('is-active');
             filterBtn.setAttribute('aria-pressed', 'true');
           } else {
             // 阈值可用但未启用时，按钮也要露出来，否则没法开启
             filterBtn.hidden = thresholds.length === 0;
-            filterBtn.textContent = '筛选';
+            filterBtn.textContent = FILTER_LABEL;
             filterBtn.classList.remove('is-active');
             filterBtn.setAttribute('aria-pressed', 'false');
           }

@@ -13,9 +13,9 @@ if theme.Open_Graph_meta
   //- 与 canonical 用同一个值。原来写的是 `url`，在首页展开成 .../index.html，
   //- 而 canonical 是 .../，两处不一致，社交平台抓的是带 index.html 的那个。
   meta(property="og:url", content=urlNoIndex())
-  meta(property="og:site_name", content=config.title)
+  meta(property="og:site_name", content=i18n_site_title())
   meta(property="og:description", content=page_description())
-  meta(property="og:locale", content=config.language)
+  meta(property="og:locale", content=page.lang || config.language)
   meta(property="og:image", content=metaImage)
   if !page.cover
     meta(property="og:image:width", content="1200")
@@ -24,7 +24,7 @@ if theme.Open_Graph_meta
     - let postTags = page.tags ? (page.tags.toArray ? page.tags.toArray() : page.tags) : []
     meta(property="article:author" content=config.author)
     each tag in postTags
-      meta(property="article:tag" content=tag.name)
+      meta(property="article:tag" content=i18n_taxonomy_name(tag.name))
   meta(name="twitter:card", content="summary_large_image")
   meta(name="twitter:image", content=metaImage)
 

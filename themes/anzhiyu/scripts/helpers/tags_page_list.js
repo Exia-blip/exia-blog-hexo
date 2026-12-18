@@ -1,7 +1,24 @@
+const path = require('path');
+
 hexo.extend.helper.register('tags_page_list', function (type) {
-  const list = hexo.locals.get(type);
-  const items = list && typeof list.toArray === 'function' ? list.toArray() : Array.from(list || []);
+  const i18nLib = require(path.join(hexo.base_dir, 'scripts/lib/i18n'));
+  const cfg = i18nLib.getI18nConfig(this.config);
   const page = this.page || {};
+
+  let items;
+  if (cfg.enabled && cfg.postEnabled && typeof this.i18n_category_items === 'function') {
+    items = type === 'categories' ? this.i18n_category_items() : this.i18n_tag_items();
+  } else {
+    const list = hexo.locals.get(type);
+    items = (list && typeof list.toArray === 'function' ? list.toArray() : Array.from(list || [])).map((item) => ({
+      name: item.name,
+      path: String(item.path || '').replace(/^\/+/, ''),
+      length: item.length,
+    }));
+  }
+
+  const lang = cfg.enabled && typeof this.i18n_lang === 'function' ? this.i18n_lang() : cfg.defaultLang;
+  const locale = lang === cfg.defaultLang ? 'zh-CN' : 'en';
 
   // 文档里的 orderby / order 原本在主题里被写死成「按文章数倒序」，这里补上实际支持：
   //   orderby: name | length | random    order: 1/asc 升序，-1/desc 降序
@@ -22,7 +39,7 @@ hexo.extend.helper.register('tags_page_list', function (type) {
   } else if (orderby === 'name') {
     sorted = indexed
       .sort((x, y) => {
-        const r = String(x.item.name).localeCompare(String(y.item.name), 'zh-CN');
+        const r = String(x.item.name).localeCompare(String(y.item.name), locale);
         return (desc ? -r : r) || x.i - y.i;
       })
       .map((v) => v.item);
@@ -33,7 +50,7 @@ hexo.extend.helper.register('tags_page_list', function (type) {
     sorted = indexed
       .sort((x, y) => {
         const r = x.item.length - y.item.length;
-        return (desc ? -r : r) || String(x.item.name).localeCompare(String(y.item.name), 'zh-CN');
+        return (desc ? -r : r) || String(x.item.name).localeCompare(String(y.item.name), locale);
       })
       .map((v) => v.item);
   }
