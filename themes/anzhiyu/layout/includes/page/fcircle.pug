@@ -5,9 +5,9 @@ if theme.friends_vue.enable
         .author-content-item-tips=_p('flink.friend_links')
         span.author-content-item-title=_p('flink.latest_articles')
         .content-bottom
-          .tips=theme.friends_vue.top_tips
+          .tips=i18n_text(theme.friends_vue.top_tips)
         .banner-button-group
-          a.banner-button(onclick='pjax.loadUrl("/about")')
+          a.banner-button(onclick=`pjax.loadUrl("${i18n_url('/about/')}")`)
             i.anzhiyufont.anzhiyu-icon-arrow-circle-right(style='font-size: 22px; margin-right: 0.25rem')
             span.banner-button-text=_p('flink.about_me')
     .title-h2-a
@@ -16,7 +16,7 @@ if theme.friends_vue.enable
         a.random-post-start(href='javascript:fetchRandomPost();')
           i.anzhiyufont.anzhiyu-icon-arrow-rotate-right
       .title-h2-a-right
-        a.random-post-all(href='/link/')=_p('flink.all_links')
+        a.random-post-all(href=i18n_url('/link/'))=_p('flink.all_links')
     #random-post
     #hexo-circle-of-friends-root
 

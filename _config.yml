@@ -21,7 +21,7 @@ i18n:
   enable: true
   languages: [zh-CN, en] # 第一个必须与上面的 language 一致，作为默认语言（无路径前缀）
   type: [page, post] # page：页面克隆/译文；post：按 lang 分语言生成与归档
-  pages: [about, link, privacy, categories, tags] # 参与多语言的页面（source/<name>/ 目录）
+  pages: [about, link, privacy, categories, tags, essay, music, equipment, fcircle, album, bangumis, comments] # 参与多语言的页面（source/<name>/ 目录）
   labels:
     zh-CN: 中文
     en: EN
@@ -65,6 +65,7 @@ i18n:
       "更多推荐": "More picks"
       "常逛": "Regular reads"
       "一些长期在看的站点": "Sites I keep coming back to"
+      "订阅友链的最新文章": "Latest posts from friends"
   keywords:
     en: "blog, Hexo, AnZhiYu, frontend, tech, hardware, homelab"
   # 导航菜单文案：key = _config.anzhiyu.yml 里的原文案，仅其它语言按此替换

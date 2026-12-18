@@ -1,0 +1,103 @@
+# generated from album.yml — edit the source and regenerate
+- class_name: Daily life
+  path_name: /en/album/daily/
+  cover: /img/album/daily/001-desk-night.webp
+  description: Desk lamp, coffee and another late night
+  top_background: /img/banner.webp
+  type: 1
+  album_list:
+    - content: "Working until eleven: just three things on the desk — lamp, plant, and the coffee keeping me going."
+      date: "2026-12-01 23:10:00"
+      address: Study
+      from: Exia
+      image:
+        - /img/album/daily/001-desk-night.webp
+        - /img/album/daily/002-desk-lamp.webp
+        - /img/album/daily/003-desk-coffee.webp
+    - content: That little progress bar on screen is more stimulating than coffee.
+      date: "2026-11-29 22:40:00"
+      address: Study
+      from: Exia
+      image:
+        - /img/album/daily/005-code-screen.webp
+    - content: Switched to a blue-violet wave wallpaper; easier on the eyes after long stretches.
+      date: "2026-11-27 20:05:00"
+      address: Living room
+      from: Exia
+      image:
+        - /img/album/daily/004-wallpaper.webp
+- class_name: Tinkering
+  path_name: /en/album/tech/
+  cover: /img/album/tech/001-case-rgb.webp
+  description: Building, cable management, and the moment the RGB comes alive
+  top_background: /img/banner.webp
+  type: 1
+  album_list:
+    - content: Close the side panel and everything lights up — that is the payoff for a whole evening of work.
+      date: "2026-11-26 21:30:00"
+      address: Workbench
+      from: Exia
+      image:
+        - /img/album/tech/001-case-rgb.webp
+        - /img/album/tech/002-case-fans.webp
+    - content: Screwdrivers spread across the desk; the slowest part of a build is finding the right screws.
+      date: "2026-11-26 20:10:00"
+      address: Workbench
+      from: Exia
+      image:
+        - /img/album/tech/003-bench-tools.webp
+    - content: Looked out the window when I finished — the sky had turned like this.
+      date: "2026-11-26 23:50:00"
+      address: Workbench
+      from: Exia
+      image:
+        - /img/album/tech/004-case-window.webp
+- class_name: Hardware
+  path_name: /en/album/hardware/
+  cover: /img/album/hardware/002-motherboard.webp
+  description: The boards inside the case, photographed one by one during the build
+  top_background: /img/banner.webp
+  type: 2
+  rowHeight: 300
+  limit: 8
+  lazyload: true
+  btnLazyload: false
+  top_link: /en/album/
+  top_btn_text: Back to albums
+  album_list:
+    - content: CPU
+      date: "2026-08-12 20:00:00"
+      address: Workbench
+      from: Exia
+      image:
+        - /img/album/hardware/001-cpu.webp
+    - content: Motherboard
+      date: "2026-08-12 20:10:00"
+      address: Workbench
+      from: Exia
+      image:
+        - /img/album/hardware/002-motherboard.webp
+    - content: Memory
+      date: "2026-08-12 20:20:00"
+      address: Workbench
+      from: Exia
+      image:
+        - /img/album/hardware/003-ram.webp
+    - content: SSD
+      date: "2026-08-12 20:30:00"
+      address: Workbench
+      from: Exia
+      image:
+        - /img/album/hardware/004-ssd.webp
+    - content: LGA1700 socket
+      date: "2026-08-12 20:40:00"
+      address: Workbench
+      from: Exia
+      image:
+        - /img/album/hardware/005-socket.webp
+    - content: Memory heatsink
+      date: "2026-08-12 20:50:00"
+      address: Workbench
+      from: Exia
+      image:
+        - /img/album/hardware/006-ram-detail.webp

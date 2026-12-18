@@ -279,6 +279,18 @@ hexo.extend.helper.register('i18n_text', function (s) {
   return s;
 });
 
+/** 数据源按语言取：其它语言优先 site.data.<name>_en，缺失则回落到默认语言 */
+hexo.extend.helper.register('i18n_data', function (name, lang) {
+  const cfg = getI18nConfig(this.config);
+  const current = lang || currentLangOf(this, cfg);
+  const data = (this.site && this.site.data) || {};
+  if (isOtherLang(current, cfg)) {
+    const localized = data[String(name) + '_' + current];
+    if (localized) return localized;
+  }
+  return data[name];
+});
+
 hexo.extend.helper.register('i18n_keywords', function () {
   const cfg = getI18nConfig(this.config);
   const lang = currentLangOf(this, cfg);

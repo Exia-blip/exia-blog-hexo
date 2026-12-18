@@ -1,0 +1,165 @@
+# generated from equipment.yml — edit the source and regenerate
+- class_name: Main rig · Z790MPOWER
+  description: MS-7E01, the everyday workhorse
+  tip: Every spec was checked against hardware-detection screenshots
+  top_background: /img/banner.webp
+  good_things:
+    - title: Whole system
+      description: One machine, one job
+      equipment_list:
+        - name: Desktop PC (MS-7E01)
+          specification: i7-14700K / Z790MPOWER / DDR5-6800 32GB
+          description: "Micro-Star MS-7E01 desktop, Windows 10 Pro for Workstations 22H2 64-bit. The main machine: builds and daily work both run here."
+          image: /img/equipment/photo/pc-case.webp
+          link: /posts/93cada3b/
+    - title: Core components
+      description: CPU, motherboard, memory and GPU
+      equipment_list:
+        - name: Intel Core i7-14700K
+          specification: 8P + 12E / 20 cores, 28 threads
+          description: "Raptor Lake Refresh with 20 cores and 28 threads: eight performance cores handle foreground work, twelve efficient cores take background builds and VMs."
+          image: /img/equipment/photo/cpu-14700k.webp
+          link: https://www.intel.cn/content/www/cn/zh/products/sku/236787/intel-core-i7-14700k-processor-33m-cache-up-to-56-ghz/
+        - name: MSI Z790MPOWER
+          specification: LGA1700 / Z790 / two DIMM slots / MS-7E01
+          description: Only two memory slots, deliberately, for high-frequency stability at 1DPC. The EZ Dashboard is wired to this board as well.
+          image: /img/equipment/photo/motherboard.webp
+          link: https://www.msi.cn/Motherboard/Z790-MPOWER
+        - name: DDR5-6800 32GB
+          specification: 16GB × 2 / 6800MHz
+          description: Two 16GB sticks rated at 6800MHz. Both slots filled on a 1DPC layout, and the system boots at the rated speed.
+          image: /img/equipment/photo/ram-ddr5-6800.webp
+          link: /posts/6ebd4c6e/
+        - name: NVIDIA GeForce RTX 2080 Ti
+          specification: 11GB / ASUS
+          description: ASUS 2080 Ti with 11GB of VRAM. Integrated graphics handle everyday display output; this card takes the heavy loads.
+          image: /img/equipment/photo/gpu-2080ti.webp
+          link: https://www.asus.com.cn/
+        - name: MSI EZ Dashboard
+          specification: JDASH header / power, reset, clear CMOS / Debug LED
+          description: "A motherboard accessory: a small card mounted on the outside of the case. Clearing CMOS no longer means removing the side panel and hunting for a jumper — press the button and keep tuning."
+          image: /img/equipment/photo/ez-dashboard.webp
+          link: /posts/93cada3b/
+    - title: Storage
+      description: Four drives, four jobs
+      equipment_list:
+        - name: Kioxia EXCERIA PLUS G3
+          specification: NVMe / 1000GB
+          description: "A 1TB NVMe drive and the primary disk: OS and everyday applications live here."
+          image: /img/equipment/photo/ssd-kioxia.webp
+          link: https://www.kioxia.com.cn/
+        - name: Samsung SSD 860 EVO
+          specification: SATA / 500GB
+          description: A 500GB SATA SSD used as bulk storage.
+          image: /img/equipment/photo/ssd-samsung.webp
+          link: https://www.samsung.com.cn/
+        - name: Seagate ST2000DM008
+          specification: HDD / 2000GB
+          description: A 2TB spinning disk for backups and large files.
+          image: /img/equipment/photo/hdd-seagate.webp
+          link: https://www.seagate.com/cn/zh/
+        - name: Intel SSDPEKKW256G8
+          specification: NVMe / 256GB
+          description: A small 256GB Intel NVMe drive kept as an old system disk.
+          image: /img/equipment/photo/ssd.webp
+          link: https://www.intel.cn/
+    - title: Display and I/O
+      description: Screen, audio and network
+      equipment_list:
+        - name: HKC G27M2
+          specification: 27-inch
+          description: A 27-inch monitor and the main display.
+          image: /img/equipment/photo/display-g27m2.webp
+          link: https://www.hkc.com.cn/
+        - name: Realtek audio
+          specification: Realtek High Definition Audio / USB Audio / NVIDIA HD Audio
+          description: Onboard Realtek audio, plus a USB audio device and NVIDIA HDMI audio from the GPU.
+          image: /img/equipment/photo/chip-macro.webp
+          link: /posts/6ebd4c6e/
+        - name: Realtek Gaming 2.5GbE
+          specification: 2.5GbE wired
+          description: Onboard 2.5G LAN — the main machine’s connection to the network.
+          image: /img/equipment/photo/chip-macro.webp
+          link: /posts/6ebd4c6e/
+- class_name: Backup rig · X470
+  description: MS-7B78, the 2700X machine
+  tip: An old platform that is still in service
+  top_background: /img/banner.webp
+  good_things:
+    - title: Whole system
+      description: The second machine
+      equipment_list:
+        - name: DESKTOP-QBPHOAE（MS-7B78）
+          specification: Ryzen 7 2700X / X470 / DDR4 16GB
+          description: Micro-Star MS-7B78 desktop, Windows 10 Pro for Workstations 22H2 64-bit. Modest specs, still in daily use.
+          image: /img/equipment/photo/pc-case.webp
+          link: https://www.amd.com/en/products/cpu/amd-ryzen-7-2700x
+    - title: Core components
+      description: CPU, motherboard, memory and GPU
+      equipment_list:
+        - name: AMD Ryzen 7 2700X
+          specification: 8 cores / 16 threads
+          description: Zen+ based 8-core/16-thread CPU on an older platform, paired with 16GB of DDR4.
+          image: /img/equipment/photo/cpu.webp
+          link: https://www.amd.com/en/products/cpu/amd-ryzen-7-2700x
+        - name: MSI X470 GAMING PRO CARBON
+          specification: AM4 / X470 / MS-7B78 / BIOS 2.60
+          description: The original board for the 2700X, X470 chipset. BIOS is at 2.60 (Feb 2019, 7B78v26); the floor for 5000-series CPUs is 7B78v2I (1.2.0.7), and a 5700X3D needs 1.2.0.C or newer — the final releases are v2J6/v2J7. Flash first, then upgrade; the order matters.
+          image: /img/equipment/photo/board-x470.webp
+          link: https://www.msi.cn/Motherboard/X470-GAMING-PRO-CARBON
+        - name: DDR4 16GB
+          specification: 8GB × 2 / 2133 effective
+          description: Two 8GB sticks (VMA49UG-AMC1U23T3). SMBIOS reports speed 2133 with a 1067MHz clock — double the clock is exactly 2133, which is the kit’s own rating, not a board-imposed limit.
+          image: /img/equipment/photo/ram-ddr4.webp
+          link: /posts/6ebd4c6e/
+        - name: NVIDIA GeForce GTX 970
+          specification: 4GB / ASUS
+          description: ASUS GTX 970 with 4GB of VRAM — an old card that still does its job.
+          image: /img/equipment/photo/gpu-970.webp
+          link: https://www.asus.com.cn/
+        - name: ZKSZQ-512GS
+          specification: 512GB
+          description: A 512GB SSD holding the backup machine’s OS. The model number was verified character by character against SMBIOS.
+          image: /img/equipment/photo/ssd-samsung.webp
+          link: /posts/6ebd4c6e/
+    - title: Display and I/O
+      description: Screen, audio and network
+      equipment_list:
+        - name: RTK2560 monitor
+          specification: 2560 × 1600 / 60Hz
+          description: The backup machine’s display is labeled only RTK2560 on the panel; it outputs 2560 × 1600 at 60Hz — a 16:10 2.5K panel, more comfortable for office work than 16:9.
+          image: /img/equipment/photo/display-rtk2560.webp
+          link: /posts/6ebd4c6e/
+        - name: Realtek audio
+          specification: Realtek High Definition Audio / USB Audio
+          description: Onboard Realtek audio plus a USB audio device.
+          image: /img/equipment/photo/chip-macro.webp
+          link: /posts/6ebd4c6e/
+        - name: Intel I211 Gigabit
+          specification: Gigabit wired / I211
+          description: Onboard Intel I211 gigabit Ethernet.
+          image: /img/equipment/photo/chip-macro.webp
+          link: /posts/6ebd4c6e/
+        - name: USB 2.0 Ethernet Adapter
+          specification: USB 2.0 wired
+          description: An external USB adapter giving the backup machine a second network path.
+          image: /img/equipment/photo/nic-usb.webp
+          link: /posts/6ebd4c6e/
+- class_name: Everyday carry
+  description: Two phones, each with its own stretch of time
+  tip: One daily driver, one kept as a spare
+  top_background: /img/banner.webp
+  good_things:
+    - title: Phones
+      description: The things I carry every day
+      equipment_list:
+        - name: iPhone 11 Pro Max
+          specification: A13 / 6.5-inch OLED / triple camera
+          description: A 2019 phone with a 6.5-inch OLED and triple camera. It is the spare now — long out of OS updates, but still fine for snapshots and messages.
+          image: /img/equipment/photo/iphone-11-pro-max.webp
+          link: https://baike.baidu.com/item/iPhone%2011%20Pro%20Max
+        - name: REDMI K90 Pro Max
+          specification: Snapdragon 8 Elite Gen 5 / 6.9-inch 120Hz / 7560mAh
+          description: "A flagship released in October 2025: 3nm Snapdragon 8 Elite Gen 5 plus a D2 display chip, flat 6.9-inch screen, 5× periscope telephoto and a 7560mAh battery. The screen and battery life are what actually matter day to day."
+          image: /img/equipment/photo/redmi-k90-pro-max.webp
+          link: https://www.mi.com/prod/redmi-k90-pro-max

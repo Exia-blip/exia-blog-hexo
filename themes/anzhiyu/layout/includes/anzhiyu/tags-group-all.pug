@@ -1,7 +1,7 @@
-if site.data.creativity
+if i18n_data('creativity')
   #skills-tags-group-all
     .tags-group-wrapper
-      each i in site.data.creativity
+      each i in i18n_data('creativity')
         - const evenNum = i.creativity_list.filter((x, index) => index % 2 === 0);
         - const oddNum = i.creativity_list.filter((x, index) => index % 2 === 1);
         each item, index in i.creativity_list

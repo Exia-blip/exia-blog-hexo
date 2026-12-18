@@ -1,5 +1,5 @@
-if site.data.essay
-  each i in site.data.essay
+if i18n_data('essay')
+  each i in i18n_data('essay')
     #essay_page
       .author-content.author-content-item.essayPage.single(style = i.top_background ? `background: url(${i.top_background}) left 28% / cover no-repeat;` : "")
         .card-content
@@ -8,7 +8,7 @@ if site.data.essay
           .content-bottom
             .tips=i.tips
           .banner-button-group
-            a.banner-button(href=i.buttonLink)
+            a.banner-button(href=i18n_url(i.buttonLink))
               i.anzhiyufont.anzhiyu-icon-arrow-circle-right
               span.banner-button-text=i.buttonText
       #bber
@@ -50,9 +50,9 @@ if site.data.essay
                         i.anzhiyufont.anzhiyu-icon-clock
                         time.datatime(datetime= item.date)= datedata
                       if item.link 
-                        a.bber-content-link(title="跳转到短文指引的链接", href=url_for(item.link), rel="external nofollow")
+                        a.bber-content-link(title=i18n_t('跳转到短文指引的链接', 'Open the linked page'), href=url_for(item.link), rel="external nofollow")
                           i.anzhiyufont.anzhiyu-icon-link
-                          | 链接
+                          = i18n_t('链接', 'Link')
                       if item.from
                         .bber-info-from
                           i.anzhiyufont.anzhiyu-icon-fw-fire
@@ -64,4 +64,4 @@ if site.data.essay
                     .bber-reply(onclick="rm.rightMenuCommentText(" + `'${item.content}'` + ")")
                       i.anzhiyufont.anzhiyu-icon-message
       #bber-tips(style='color: var(--anzhiyu-secondtext);')
-        ="- 只展示最近" + i.limit + "条短文 -"
+        = i18n_t(`- 只展示最近${i.limit}条短文 -`, `- Showing the latest ${i.limit} notes -`)

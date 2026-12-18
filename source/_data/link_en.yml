@@ -1,0 +1,19 @@
+# generated from link.yml — edit the source and regenerate
+- class_name: Regular reads
+  class_desc: Sites I keep coming back to
+  flink_style: anzhiyu
+  link_list:
+    - name: Hexo
+      link: https://hexo.io/
+      avatar: /img/links/hexo.png
+      descr: Fast, simple and efficient blog framework
+      tag: Framework
+    - name: AnZhiYu
+      link: https://docs.anheyu.com/
+      avatar: /img/links/anzhiyu.png
+      descr: Official docs for the theme used here
+      recommend: true
+    - name: Cloudflare Pages
+      link: https://pages.cloudflare.com/
+      avatar: /img/links/cfpages.png
+      descr: Free frontend hosting and edge network

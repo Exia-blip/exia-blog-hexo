@@ -14,6 +14,7 @@ const crypto = require("crypto");
 // 一段乱码式 description。这类页面按路径写死固定文案。
 const FIXED_DESCRIPTIONS = {
   'bangumis/index.html': '追番列表：想看、在看、已看三组静态快照，共 421 部番剧；数据每周离线更新，页面加载不请求 B 站接口。',
+  'en/bangumis/index.html': 'Anime list: static snapshots of wish, watching and watched, with 421 titles. Data is refreshed offline each week; the page makes no live Bilibili API calls.',
 };
 
 hexo.extend.helper.register('page_description', function () {

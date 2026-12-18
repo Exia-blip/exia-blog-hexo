@@ -31,7 +31,9 @@ const PRIVATE_PATH = /^\/admin\//;
  */
 const GENERATED_PAGES = [
   { path: 'bangumis/', source: 'source/bangumis.json', changefreq: 'weekly', priority: '0.5' },
-  { path: 'comments/', changefreq: 'monthly', priority: '0.5' }
+  { path: 'comments/', changefreq: 'monthly', priority: '0.5' },
+  { path: 'en/bangumis/', source: 'source/bangumis.json', changefreq: 'weekly', priority: '0.5' },
+  { path: 'en/comments/', changefreq: 'monthly', priority: '0.5' }
 ];
 
 function todayShanghai(ms) {

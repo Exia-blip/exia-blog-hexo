@@ -21,7 +21,7 @@
           -   return index !== -1 ? url.substring(0, index) : url;
           - }
           each y in [1,2]
-            each i, index in site.data.link.slice(0, 15)
+            each i, index in i18n_data('link').slice(0, 15)
               - const link_list = i.link_list.slice()
               - const hundredSuffix = i.hundredSuffix ? i.hundredSuffix : ""
               - const evenNum = link_list.filter((x, index) => index % 2 === 0);
@@ -48,8 +48,8 @@
     script(defer data-pjax src=url_for(theme.asset.random_friends_post_js))
   
   .flink
-    if site.data.link
-      each i in site.data.link
+    if i18n_data('link')
+      each i in i18n_data('link')
         if i.class_name
           h2!= i18n_text(i.class_name) + "(" + i.link_list.length + ")"
         if i.class_desc

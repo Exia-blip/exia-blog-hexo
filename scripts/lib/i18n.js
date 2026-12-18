@@ -77,7 +77,7 @@ function labelOf(lang, cfg) {
  * - 默认语言原样返回
  * - 其它语言只给「有对应译文的路径段」加前缀：
  *   archives / categories / tags / posts 以及 i18n.pages 列出的 page
- * - 未翻译的页面（/essay/、/music/ 等）保持原路径，跳到默认语言版本
+ * - i18n.pages 列出的页面（含 essay / music / equipment / fcircle / album 等）都加前缀
  * - 外部链接、javascript:、锚点原样返回
  * 返回的是以 / 开头的站内路径（交给 url_for 再做编码/加 root）。
  */
