@@ -128,6 +128,23 @@ i18n:
       踩坑: Pitfalls
       部署: Deployment
       技术决策: Tech Decisions
+      方法论: Methodology
+      复盘: Retrospective
+      前端: Frontend
+      权限: Permissions
+      代码审查: Code Review
+      探针: Probe
+      性能: Performance
+      写作: Writing
+      主题: Theme
+      内存: Memory
+      安知鱼: AnZhiYu
+      排查: Troubleshooting
+      搜索: Search
+      构建: Build
+      架构: Architecture
+      系统: System
+      网络: Network
 
 # URL
 ## 部署到 Cloudflare Pages 后，把这里换成你的正式域名（含 https://，结尾不加 /）

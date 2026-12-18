@@ -61,8 +61,31 @@ function toArray(source) {
   return [];
 }
 
+/** 同一篇文章的中英稿共用 abbrlink；取不到就用 slug 兜底 */
+function postKey(p) {
+  if (!p) return '';
+  return String(p.abbrlink || p.slug || p._id || '');
+}
+
+/**
+ * 某语言站点要展示的文章集合。
+ * - 默认语言：全部默认语言文章
+ * - 其它语言：该语言译稿 + 没有译稿的默认语言原稿（回落，避免未翻译时英文站空白）
+ *   有译稿的原稿不重复列出（同 abbrlink 取译稿）
+ */
 function postsOfLang(posts, lang, cfg) {
-  return toArray(posts).filter((p) => langOf(p, cfg) === lang);
+  const arr = toArray(posts);
+  if (!cfg || !lang || lang === cfg.defaultLang) {
+    return arr.filter((p) => !cfg || langOf(p, cfg) === lang || !lang);
+  }
+  const mine = arr.filter((p) => langOf(p, cfg) === lang);
+  const have = new Set(mine.map(postKey));
+  const fallback = arr.filter((p) => {
+    if (langOf(p, cfg) !== cfg.defaultLang) return false;
+    const key = postKey(p);
+    return !key || !have.has(key);
+  });
+  return fallback.concat(mine);
 }
 
 function labelOf(lang, cfg) {
