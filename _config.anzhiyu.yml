@@ -216,13 +216,25 @@ post_meta:
     label: true # true or false 显示描述性文字
     unread: false # true or false 文章未读功能
 
-# 主色调相关配置
+# 主色调相关配置（旧逻辑：只对文章页取单色，由 dynamic_color 接管后关闭）
 mainTone:
-  enable: true # true or false 文章是否启用获取图片主色调
+  enable: false # true or false 文章是否启用获取图片主色调
   mode: colorthief # colorthief/cdn/api/both colorthief模式为前端获取图片主色调，cdn模式为图片url+imageAve参数获取主色调，api模式为请求API获取主色调，both模式会先请求cdn参数，无法获取的情况下将请求API获取，可以在文章内配置main_color: '#3e5658'，使用十六进制颜色，则不会请求colorthief/cdn/api/both获取主色调，而是直接使用配置的颜色
   # 项目地址：https://github.com/anzhiyu-c/img2color-go
   api: https://img2color-go.vercel.app/api?img= # mode为api时可填写
   cover_change: true # 整篇文章跟随cover修改主色调
+
+# Material You 动态主题色（source/js/dynamic-color.js）
+# 全站生效：文章头图（#post-top-bg）、首页 banner、栏目/普通页页头。
+# 取头图种子色 -> OKLCH 色板 -> 写 --anzhiyu-main / --anzhiyu-theme / --anzhiyu-theme-op 等变量；
+# 亮/暗两套自动切换（MutationObserver 盯 html[data-theme]）。
+# 文章 front-matter 手填 main_color 优先于取色；无头图 / 取色失败回退主题默认蓝。
+# 注意：开启后 mainTone.enable 必须为 false（两套会抢 --anzhiyu-main）；
+# color-thief 仍复用 mainTone.mode=colorthief 的本地化文件。
+dynamic_color:
+  enable: true
+  min_chroma: 0.10 # 种子色色度（OKLCH C）下限：灰度/黑白封面补到能看出颜色
+  max_chroma: 0.24 # 色度上限：压住过艳的图，避免主色刺眼
 
 # wordcount (字数统计)
 wordcount:
@@ -1311,6 +1323,21 @@ dynamicEffect:
   postTopWave: true # 文章顶部波浪效果
   postTopRollZoomInfo: false # 文章顶部滚动时缩放
   pageCommentsRollZoom: false # 非文章页面评论滚动时缩放显示（仅仅Twikoo生效）
+  # AOS 滚动进场动画（source/js/aos-init.js，aos@2.3.4 本地化）
+  # 选择器 -> 动画名（fade/fade-up/fade-down/zoom-in/slide-left/flip-up ...）
+  # 只给首屏之外的元素挂：首屏元素不参与（保护 LCP）；<=768px 与 reduced-motion 不挂。
+  # 动画播完即摘掉 data-aos 属性，不压 hover 的 transform。
+  aos:
+    enable: true
+    duration: 600
+    delay_step: 70 # 同组元素依次延迟，第 n 个延迟 = min(n * delay_step, max_delay)
+    max_delay: 280
+    selectors:
+      '#recent-posts > .recent-post-item': fade-up
+      '.card-widget': fade-up
+      '.article-sort-item:not(.year)': fade-up
+      '.flink-list-item': fade-up
+      '.tag-cloud-list a': zoom-in
 
 # Inject
 # Insert the code to head (before '</head>' tag) and the bottom (before '</body>' tag)
@@ -1347,6 +1374,9 @@ CDN:
   option:
     # cbd 上 colorthief@2.6.0 这个路径是 404，本地化后主色调才真能用
     colorthief: /js/color-thief.umd.min.js
+    # AOS 滚动进场动画（本地化，aos@2.3.4）
+    aos: /js/third-party/aos/aos.js
+    aos_css: /css/third-party/aos/aos.css
     # 主题默认指向 mathjax@4.0.0，该路径在 cbd / jsdelivr 上都是 404；
     # 模板里的配置是按 MathJax 3 写的，所以钉到 3.2.2
     mathjax: https://cdn.cbd.int/mathjax@3.2.2/es5/tex-mml-chtml.js

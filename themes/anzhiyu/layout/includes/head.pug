@@ -73,6 +73,9 @@ if (theme.icons && theme.icons.fontawesome_animation_css)
 
 //- main css
 link(rel='stylesheet', href=url_for(theme.asset.main_css))
+//- AOS 滚动进场动画：阻塞加载，避免 data-aos 先于样式生效造成闪动（26KB）
+if theme.dynamicEffect && theme.dynamicEffect.aos && theme.dynamicEffect.aos.enable
+  link(rel='stylesheet' href=url_for(theme.asset.aos_css))
 if (theme.icons && theme.icons.fontawesome)
   link(rel='stylesheet', href=url_for(theme.asset.fontawesome) media="print" onload="this.media='all'")
 

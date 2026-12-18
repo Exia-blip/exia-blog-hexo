@@ -21,6 +21,24 @@
     const pageToc = page.toc === true || page.toc === false ? page.toc : tocEnable
     showToc = pageToc && (toc(page.content) !== '' || page.encrypt == true )
   }
+
+  // 动态主题色种子图（source/js/dynamic-color.js）：与 header/index.pug 的头图取值保持一致。
+  // 首页 index_img 是把整条 background 声明写进配置的 CSS 串，这里把 url(...) 抽出来。
+  const extractBgUrl = (v) => {
+    if (!v || typeof v !== 'string') return ''
+    const m = v.match(/url\(\s*['"]?([^'")]+)['"]?\s*\)/i)
+    if (m) return m[1]
+    return v.indexOf('/') !== -1 ? v : ''
+  }
+  let toneSrc = ''
+  if (theme.dynamic_color && theme.dynamic_color.enable && !page.main_color && !theme.disable_top_img && page.top_img !== false) {
+    let toneTop
+    if (is_post()) toneTop = page.top_img || page.cover || page.randomcover
+    else if (is_home()) toneTop = theme.index_img !== false ? extractBgUrl(theme.index_img || theme.default_top_img) : ''
+    else toneTop = page.top_img || theme.default_top_img
+    if (typeof toneTop === 'string' && toneTop && toneTop !== 'true' && toneTop !== 'false') toneSrc = url_for(toneTop)
+  }
+  const toneSrcVal = escapeQuote(toneSrc)
 -
 
 script#config-diff.
@@ -35,4 +53,5 @@ script#config-diff.
     isToc: !{showToc},
     postUpdate: '!{full_date(page.updated)}',
     postMainColor: '!{page.main_color}',
+    toneSrc: '!{toneSrcVal}',
   }

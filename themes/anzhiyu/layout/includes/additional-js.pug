@@ -2,6 +2,15 @@ div
   script(src=url_for(theme.asset.utils))
   script(src=url_for(theme.asset.main))
 
+  //- Material You 动态主题色（全站）：必须在 main.js 之后，保证主题自己的初始化先跑
+  if theme.dynamic_color && theme.dynamic_color.enable
+    script(src=url_for('/js/dynamic-color.js'))
+
+  //- AOS 滚动进场动画：aos.js 后紧接初始化脚本
+  if theme.dynamicEffect && theme.dynamicEffect.aos && theme.dynamicEffect.aos.enable
+    script(src=url_for(theme.asset.aos))
+    script(src=url_for('/js/aos-init.js'))
+
   if theme.translate.enable
     script(src=url_for(theme.asset.translate))
 
@@ -50,8 +59,8 @@ div
   else if theme.local_search.enable
     script(src=url_for(theme.asset.local_search))
 
-  //- colorthief
-  if theme.mainTone.mode === "colorthief"
+  //- colorthief（动态主题色 dynamic_color 复用这个库，即使 mainTone 关了也要加载）
+  if (theme.mainTone && theme.mainTone.mode === "colorthief") || (theme.dynamic_color && theme.dynamic_color.enable)
     script(src=url_for(theme.asset.colorthief))
 
   .js-pjax

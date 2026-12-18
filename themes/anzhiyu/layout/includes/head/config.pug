@@ -107,6 +107,26 @@
     })
   }
 
+  let dynamicColor = 'undefined'
+  if (theme.dynamic_color && theme.dynamic_color.enable) {
+    dynamicColor = JSON.stringify({
+      enable: true,
+      min_chroma: theme.dynamic_color.min_chroma,
+      max_chroma: theme.dynamic_color.max_chroma,
+    })
+  }
+
+  let aos = 'undefined'
+  if (theme.dynamicEffect && theme.dynamicEffect.aos && theme.dynamicEffect.aos.enable) {
+    aos = JSON.stringify({
+      enable: true,
+      duration: theme.dynamicEffect.aos.duration,
+      delay_step: theme.dynamicEffect.aos.delay_step,
+      max_delay: theme.dynamicEffect.aos.max_delay,
+      selectors: theme.dynamicEffect.aos.selectors,
+    })
+  }
+
   let authorStatus = 'undefined'
   if (theme.author_status && theme.author_status.enable) {
     authorStatus = JSON.stringify({
@@ -182,6 +202,8 @@ script.
     friends_vue_info: !{friends_vue_info},
     navMusic: !{theme.nav_music.enable},
     mainTone: !{mainTone},
+    dynamicColor: !{dynamicColor},
+    aos: !{aos},
     authorStatus: !{authorStatus},
     algolia: !{algolia},
     localSearch: !{localSearch},
