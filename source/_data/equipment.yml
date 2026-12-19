@@ -24,7 +24,7 @@
 - class_name: 主力机 · Z790MPOWER
   description: MS-7E01，日常干活的那台
   tip: 配置按硬件检测截图逐项核对过
-  top_background: /img/banner-v2.webp
+  top_background: /img/banner-v3.webp
   good_things:
     - title: 整机
       description: 一台机器，一个用途
@@ -107,7 +107,7 @@
 - class_name: 备用机 · X470
   description: MS-7B78，2700X 那台
   tip: 好多年前的平台，还在服役
-  top_background: /img/banner-v2.webp
+  top_background: /img/banner-v3.webp
   good_things:
     - title: 整机
       description: 第二台机器
@@ -172,7 +172,7 @@
 - class_name: 随身设备
   description: 两台手机，各管一段日子
   tip: 一台主力，一台留着当备用
-  top_background: /img/banner-v2.webp
+  top_background: /img/banner-v3.webp
   good_things:
     - title: 手机
       description: 日常带着走的东西

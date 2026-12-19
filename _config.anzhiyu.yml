@@ -161,10 +161,10 @@ disable_top_img: false
 
 # The banner image of home page
 # 注意格式：这里要写完整的 CSS 背景声明，主题会原样塞进 style 属性
-index_img: "background: linear-gradient(180deg, rgba(8,12,28,.55) 0%, rgba(8,12,28,.15) 38%, rgba(8,12,28,.42) 100%), url(/img/banner-v2.webp) center / cover no-repeat"
+index_img: "background: linear-gradient(180deg, rgba(8,12,28,.55) 0%, rgba(8,12,28,.15) 38%, rgba(8,12,28,.42) 100%), url(/img/banner-v3.webp) center / cover no-repeat"
 
 # If the banner of page not setting, it will show the top_img
-default_top_img: /img/banner-v2.webp
+default_top_img: /img/banner-v3.webp
 
 cover:
   # display the cover or not (是否显示文章封面)
@@ -197,7 +197,7 @@ error_img:
 error_404:
   enable: true
   subtitle: "请尝试站内搜索寻找文章"
-  background: /img/banner-v2.webp
+  background: /img/banner-v3.webp
 
 post_meta:
   page: # Home Page
@@ -1167,7 +1167,7 @@ friends_vue:
   vue_js: /js/friends/index.js
   apiurl: /api/fcircle/ # 结尾斜杠不能少：random_friends_post.js 是按字符串拼接的
   top_tips: 订阅友链的最新文章
-  top_background: /img/banner-v2.webp
+  top_background: /img/banner-v3.webp
 
 # 深色模式粒子效果canvas
 universe:
@@ -1320,7 +1320,7 @@ peoplecanvas:
   # 原来依赖一个第三方图床的 png 跑粒子动画，图挂了首页就只剩一块白，
   # 关掉后走主题自带的「生活明朗 / 万物可爱」+ 标签云，纯本地渲染更稳。
   enable: false
-  img: /img/banner-v2.webp
+  img: /img/banner-v3.webp
 
 # 动效
 dynamicEffect:
