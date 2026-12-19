@@ -216,9 +216,12 @@ post_meta:
     label: true # true or false 显示描述性文字
     unread: false # true or false 文章未读功能
 
-# 主色调相关配置（旧逻辑：只对文章页取单色，由 dynamic_color 接管后关闭）
+# 主色调相关配置：enable 必须保持 true。
+# 它同时是 styl 的编译开关（head.styl 里 if hexo-config('mainTone.enable') 决定文章页顶部图在手机端的布局：
+# 图片 70% 高 + 下方纯色条；关掉会变成整屏铺图，白标题压在亮图上没法看）。
+# 旧取色脚本（main.js coverColor）不再执行：dynamic_color.enable 时 head/config.pug 注入 mainTone: undefined。
 mainTone:
-  enable: false # true or false 文章是否启用获取图片主色调
+  enable: true # true or false 文章是否启用获取图片主色调
   mode: colorthief # colorthief/cdn/api/both colorthief模式为前端获取图片主色调，cdn模式为图片url+imageAve参数获取主色调，api模式为请求API获取主色调，both模式会先请求cdn参数，无法获取的情况下将请求API获取，可以在文章内配置main_color: '#3e5658'，使用十六进制颜色，则不会请求colorthief/cdn/api/both获取主色调，而是直接使用配置的颜色
   # 项目地址：https://github.com/anzhiyu-c/img2color-go
   api: https://img2color-go.vercel.app/api?img= # mode为api时可填写
@@ -229,8 +232,9 @@ mainTone:
 # 取头图种子色 -> OKLCH 色板 -> 写 --anzhiyu-main / --anzhiyu-theme / --anzhiyu-theme-op 等变量；
 # 亮/暗两套自动切换（MutationObserver 盯 html[data-theme]）。
 # 文章 front-matter 手填 main_color 优先于取色；无头图 / 取色失败回退主题默认蓝。
-# 注意：开启后 mainTone.enable 必须为 false（两套会抢 --anzhiyu-main）；
-# color-thief 仍复用 mainTone.mode=colorthief 的本地化文件。
+# 开启后旧脚本（main.js coverColor）由 config.pug 注入 mainTone: undefined 关掉，不会抢 --anzhiyu-main；
+# mainTone.enable 仍需为 true 以保留 head.styl 的顶部图编译分支（见上）。
+# color-thief 复用 mainTone.mode=colorthief 的本地化文件。
 dynamic_color:
   enable: true
   min_chroma: 0.10 # 种子色色度（OKLCH C）下限：灰度/黑白封面补到能看出颜色

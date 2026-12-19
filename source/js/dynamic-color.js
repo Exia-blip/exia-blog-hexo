@@ -34,6 +34,7 @@
     '--anzhiyu-theme-op',
     '--anzhiyu-theme-op-deep',
     '--anzhiyu-lighttext',
+    '--anzhiyu-bar-background',
   ];
   var DEFAULT_HUE = 270; // #425AEF 的 OKLCH 色相（约 270°），灰度图兜底
   var MIN_C = typeof cfg.min_chroma === 'number' ? cfg.min_chroma : 0.1;
@@ -161,6 +162,9 @@
       primary = oklchToHex(L, C, H);
     }
     var deep = oklchToHex(L + step * (dark ? 4 : 3), C, H);
+    // 文章页手机端顶部图下方纯色条、导航渐变底色（head.styl 里的 --anzhiyu-bar-background）。
+    // 固定压到 L≈0.42：白标题压在上面两种模式都够对比度，不跟亮/暗档位走。
+    var bar = oklchToHex(0.42, C, H);
 
     return {
       '--anzhiyu-main': primary,
@@ -169,6 +173,7 @@
       '--anzhiyu-theme-op': rgba(primary, 0.14),
       '--anzhiyu-theme-op-deep': rgba(primary, 0.87),
       '--anzhiyu-lighttext': primary,
+      '--anzhiyu-bar-background': bar,
     };
   }
 

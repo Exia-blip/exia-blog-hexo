@@ -2,7 +2,8 @@
  * 发布前闸门：AOS 滚动动画 + Material You 动态主题色的产物与配置完整性。
  *
  * 这个功能大部分逻辑在运行时 JS 里，静态闸门只能看「可验证的接线」：
- *   1) 配置层：dynamic_color.enable 为 true 且 mainTone.enable 必须为 false（否则两套脚本抢 --anzhiyu-main）；
+ *   1) 配置层：dynamic_color.enable 为 true；mainTone.enable 必须为 true（head.styl 顶部图手机布局分支的编译开关，
+ *      关掉会把文章页顶部图变成整屏铺图）；旧取色脚本靠 config.pug 注入 mainTone: undefined 关掉；
  *      dynamicEffect.aos 有选择器表；
  *   2) 产物层：dynamic-color.js / aos-init.js / aos.js / aos.css 都在 public/，且 HTML 引用带了 ?v=；
  *   3) 注入层：HTML 的 GLOBAL_CONFIG_SITE 里有 toneSrc（多数页面非空，首页指向 banner 图），
@@ -38,6 +39,8 @@ function scanHtml(html) {
   if (!/toneSrc:\s*'[^']*'/.test(html)) missing.push('缺少 GLOBAL_CONFIG_SITE.toneSrc');
   if (!/dynamicColor:\s*\{/.test(html)) missing.push('缺少 GLOBAL_CONFIG.dynamicColor');
   if (!/aos:\s*\{[^}]*selectors/.test(html)) missing.push('缺少 GLOBAL_CONFIG.aos.selectors');
+  if (/mainTone:\s*\{/.test(html)) missing.push('GLOBAL_CONFIG.mainTone 仍是对象，旧 coverColor 脚本会和 dynamic_color 抢 --anzhiyu-main');
+  if (!/mainTone:\s*undefined/.test(html)) missing.push('缺少 GLOBAL_CONFIG.mainTone: undefined');
   return missing;
 }
 
@@ -66,7 +69,7 @@ const GOOD_HTML = `<link rel="stylesheet" href="/css/third-party/aos/aos.css?v=1
 <script src="/js/third-party/aos/aos.js?v=1234567890"></script>
 <script src="/js/aos-init.js?v=1234567890"></script>
 <script src="/js/dynamic-color.js?v=1234567890"></script>
-<script>var GLOBAL_CONFIG = { dynamicColor: {"min_chroma":0.1}, aos: {"duration":600,"selectors":{"a":"fade-up"}} };
+<script>var GLOBAL_CONFIG = { mainTone: undefined, dynamicColor: {"min_chroma":0.1}, aos: {"duration":600,"selectors":{"a":"fade-up"}} };
 var GLOBAL_CONFIG_SITE = { toneSrc: '/img/banner.webp' };</script>`;
 
 selftest(GATE, [
@@ -75,6 +78,7 @@ selftest(GATE, [
   ['缺 aos.css 被拦', () => scanHtml(GOOD_HTML.replace(/<link[^>]*aos\.css[^>]*>/, '')).some((x) => x.startsWith('aos.css'))],
   ['缺 toneSrc 被拦', () => scanHtml(GOOD_HTML.replace(/toneSrc:[^\n]*/, '')).some((x) => x.includes('toneSrc'))],
   ['缺 dynamicColor 被拦', () => scanHtml(GOOD_HTML.replace(/dynamicColor:\s*\{[^}]*\},?/, '')).some((x) => x.includes('dynamicColor'))],
+  ['mainTone 仍是对象被拦', () => scanHtml(GOOD_HTML.replace('mainTone: undefined', 'mainTone: {"mode":"colorthief"}')).some((x) => x.includes('mainTone'))],
   ['toneSrc 取值能读出来', () => toneSrcOf(GOOD_HTML) === '/img/banner.webp'],
   ['空 toneSrc 读成空串', () => toneSrcOf(GOOD_HTML.replace("'/img/banner.webp'", "''")) === ''],
 ]);
@@ -87,7 +91,7 @@ const mainTone = cfg.mainTone || {};
 const aos = (cfg.dynamicEffect && cfg.dynamicEffect.aos) || {};
 
 if (dyn.enable !== true) fail.push('_config.anzhiyu.yml: dynamic_color.enable 不是 true');
-if (mainTone.enable === true) fail.push('_config.anzhiyu.yml: mainTone.enable 与 dynamic_color 同时为 true，两套脚本会抢 --anzhiyu-main');
+if (mainTone.enable !== true) fail.push('_config.anzhiyu.yml: mainTone.enable 不是 true——head.styl 的顶部图手机布局分支（图片 70% + 纯色条）依赖它，关掉会整屏铺图');
 if (aos.enable !== true) fail.push('_config.anzhiyu.yml: dynamicEffect.aos.enable 不是 true');
 if (!aos.selectors || Object.keys(aos.selectors).length === 0) fail.push('_config.anzhiyu.yml: dynamicEffect.aos.selectors 为空');
 const assets = (cfg.CDN && cfg.CDN.option) || {};

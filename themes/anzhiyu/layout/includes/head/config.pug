@@ -98,8 +98,11 @@
     })
   }
 
+  //- 旧取色脚本（main.js coverColor）只在 GLOBAL_CONFIG.mainTone 存在时跑。
+  //- mainTone.enable 保留给 styl 编译分支（顶部图手机布局），这里在 dynamic_color 开启时不注入对象，
+  //- 避免两套脚本抢 --anzhiyu-main。
   let mainTone = 'undefined'
-  if (theme.mainTone && theme.mainTone.enable) {
+  if (theme.mainTone && theme.mainTone.enable && !(theme.dynamic_color && theme.dynamic_color.enable)) {
     mainTone = JSON.stringify({
       mode: theme.mainTone.mode,
       api: theme.mainTone.api,
