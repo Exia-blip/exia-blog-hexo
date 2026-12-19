@@ -162,3 +162,21 @@ entries:
       同上，加「当时」时间限定；search.xml 仍是全文，那句话保留。
     cause: 同 gate-selftest，判据维度缺失而非正则写窄。
     status: settled
+
+  # ---------------------------------------------------------------- 机制描述过期
+  - date: '2026-12-19'
+    post: dynamic-theme-color-and-aos
+    commit: 59e8e6e
+    kind: 机制误判
+    claim: 开了 dynamic_color，mainTone.enable 必须关掉（闸门断言 mainTone.enable 必须为 false）
+    now: >-
+      mainTone.enable 必须保持 true——它是 head.styl 的编译开关，关掉会让移动端
+      文章顶部图退化为整屏铺图、白标题压在亮图上看不见。旧脚本改由 config.pug
+      在 dynamic_color.enable 时注入 mainTone: undefined 关掉；闸门改为断言
+      YAML mainTone.enable true + HTML 里 mainTone: undefined。首页 toneSrc 期望值
+      也从写死 /img/banner.webp 改成从 index_img 的 url(...) 现取。
+    cause: >-
+      当晚修「手机端文章标题看不见」，根因正是 mainTone.enable:false 触发了
+      head.styl 的编译分支；6d974b2 修复并补了闸门，当时没记台账，随 banner 换图
+      补记。
+    status: settled
