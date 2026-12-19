@@ -6,6 +6,7 @@
  * 5) 给改写过编码的响应重算 ETag，命中 If-None-Match 直接 304
  * 6) /tags/ /categories/ 大小写不敏感 301
  * 7) 已删除的 /js/pug.js 回 410，绕过边缘里那份 immortal 旧副本
+ * 8) 已删除的旧栏目封面 cover-23..31 回 410（配一次显式 purge）
  *
  * 为什么用 Pages Functions 而不是 Bulk Redirects：
  *   Bulk Redirects 需要账号级 API token（Bulk URL Redirects: Edit + Filter Lists: Edit），
@@ -52,6 +53,13 @@ const NOT_FOUND_PATHS = new Set(['/404', '/404.html']);
 // 410 而不是 404：文件是永久移除，不是临时找不到。
 // 只要中间件在边缘缓存之前执行，这一条就能取代「加 Cache Rule + 手动 purge」。
 const GONE_PATHS = new Set(['/js/pug.js', '/js/pug.min.js']);
+
+// 旧栏目封面（暗色霓虹矢量版 cover-23..31）的 6 种派生文件，2026-12-19 换成
+// 动漫人物版 cover-32..40 后已从 source/img 删除。Pages Direct Upload 的 asset
+// 层不会因为新部署删旧文件，回源仍会拿到 200；/img/* 又是 1 年 immutable，
+// 边缘旧副本不会自然过期。这里按路径永久拦成 410，purge 一次后即不再复活。
+// 只匹配 23..31，新编号 32..40 照常放行。
+const GONE_COVER = /^\/img\/cover-(?:2[3-9]|3[01])\.(?:jpg|webp|og\.jpg|16x9\.jpg|4x3\.jpg|1x1\.jpg)$/;
 
 function gone() {
   return new Response('410 Gone: this file was removed.\n', {
@@ -279,7 +287,7 @@ export async function onRequest(context) {
 
   // 正式域（hexnote.cv）、预览部署、以及将来的其他 host 一律放行
   if (!LEGACY_HOSTS.has(url.hostname)) {
-    if (GONE_PATHS.has(url.pathname)) return gone();
+    if (GONE_PATHS.has(url.pathname) || GONE_COVER.test(url.pathname)) return gone();
     if (UNPUBLISHED_PATHS.has(url.pathname)) return unpublished();
 
     const moved = movedTarget(url.pathname);
