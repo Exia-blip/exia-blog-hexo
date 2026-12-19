@@ -1,6 +1,6 @@
 ---
 title: '给安知鱼装 AOS 和动态主题色：脚本没跑，是因为配置里少了个 enable'
-cover: /img/cover-30.jpg
+cover: /img/cover-39.jpg
 description: 'reimu 的文档搬到安知鱼只能抄一半。AOS 不写模板、运行时给首屏之外的元素打属性；动态主题色没用 50KB 的 Material Color Utilities，自己写了百行 OKLCH 色板。真正卡住的是三处静默失败：配置注入漏了 enable、AOS 导出是对象不是函数、无头 Chrome 默认开着 reduced-motion。'
 keywords: Hexo, 安知鱼, AOS, 动态主题色, Material You, OKLCH, 主题改造, CSS 变量
 categories:

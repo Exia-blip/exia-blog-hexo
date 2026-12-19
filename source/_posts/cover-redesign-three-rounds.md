@@ -1,6 +1,6 @@
 ---
 title: '封面改到第三版：同路径换图不刷新，改映射还要删 db.json'
-cover: /img/cover-23.jpg
+cover: /img/cover-32.jpg
 description: '栏目封面从 7 张写实照片换成统一霓虹矢量，又重做一版做满幅。三版里两次卡壳都不是画图：一次是 /img/* 一年 immutable，换图必须换文件名；一次是 Hexo 把 before_post_render 改写后的 cover 缓存进了 db.json，旧编号删干净了产物里还全是旧图。'
 keywords: Hexo, Cloudflare, 缓存, SVG, sharp, og:image
 categories:

@@ -1,6 +1,6 @@
 ---
 title: '首页 banner 换成动漫人物图：人物靠右是构图，手机裁切是另一回事'
-cover: /img/cover-31.jpg
+cover: /img/cover-40.jpg
 description: '首页 banner 换到第三版，第一次上动漫人物。标题是页面居中的，人物一进画面就往标题上压；手机竖屏 cover 居中只露出中间 36%，人直接裁没。外加一条老规矩：/img 一年 immutable，换图必须换文件名。'
 keywords: Hexo, 安知鱼, 首页 banner, 动漫, 图片优化, CSS, 缓存, 踩坑
 categories:

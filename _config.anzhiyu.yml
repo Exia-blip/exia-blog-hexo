@@ -175,18 +175,18 @@ cover:
   # left/right/both
   position: left
   # When cover is not set, the default cover is displayed (当没有设置cover时，默认的封面显示)
-  # 栏目封面 cover-23..31（暗色霓虹矢量 · 图形放大满幅版，见 scripts/filters/category-cover.js
-  # 的分类映射与 tools/gen-category-covers.mjs）。旧的 cover-1..4 仅留给历史 front-matter 与首页 banner。
+  # 栏目封面 cover-32..40（动漫人物版，2026-12-19；见 scripts/filters/category-cover.js
+  # 的分类映射）。cover-23..31 是上一版暗色霓虹矢量，已进过 CDN，勿复用。
   default_cover:
-    - /img/cover-23.jpg
-    - /img/cover-24.jpg
-    - /img/cover-25.jpg
-    - /img/cover-26.jpg
-    - /img/cover-27.jpg
-    - /img/cover-28.jpg
-    - /img/cover-29.jpg
-    - /img/cover-30.jpg
-    - /img/cover-31.jpg
+    - /img/cover-32.jpg
+    - /img/cover-33.jpg
+    - /img/cover-34.jpg
+    - /img/cover-35.jpg
+    - /img/cover-36.jpg
+    - /img/cover-37.jpg
+    - /img/cover-38.jpg
+    - /img/cover-39.jpg
+    - /img/cover-40.jpg
 
 # Replace Broken Images (替换无法显示的图片)
 error_img:

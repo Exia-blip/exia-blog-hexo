@@ -1,6 +1,6 @@
 ---
 title: 'Hexo 博客部署到 GitHub 和 Cloudflare Pages：从 push 到上线的完整链路'
-cover: /img/cover-26.jpg
+cover: /img/cover-35.jpg
 description: '这个博客的部署只有一条路：push 到 main，GitHub Actions 跑 npx hexo generate 和七道闸门，wrangler pages deploy 推到 Cloudflare Pages 的 exia-blog 项目，最后落在自定义域 hexnote.cv。两条通道为什么只能留一条、控制台显示活动却空 body 404、删了文章线上还 200、60 秒边缘旧副本——都是这几个月真实撞过的。'
 keywords: Hexo, GitHub Actions, Cloudflare Pages, 部署, wrangler, 自定义域名
 categories:
