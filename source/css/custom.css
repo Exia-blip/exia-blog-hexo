@@ -1113,3 +1113,87 @@ body[data-type="categories"] #tag #tag-page-tags a .tagsPageCount {
   line-height: 1;
   white-space: nowrap;
 }
+
+/* ===========================================================
+   首页 banner（#page-header.full_page）收窄 + 底部渐隐
+   100vh 整屏在桌面和手机上都是一整屏图，太满也看不到下面有内容：
+   高度收到视口 86% / 手机 74%（带上下限），标题块垂直居中，
+   底部渐隐到页面底色，滚动提示做成玻璃胶囊压在上面。
+   =========================================================== */
+#page-header.full_page {
+  height: clamp(560px, 86vh, 820px);
+}
+
+#page-header.full_page #site-info {
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 0 16px;
+  z-index: 2;
+}
+
+#page-header.full_page #site-title {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.28);
+}
+
+#page-header.full_page #site-subtitle {
+  letter-spacing: 0.12em;
+  opacity: 0.92;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.3);
+}
+
+/* 底部渐隐：把整屏图的下边缘融进页面底色（亮/暗色跟随 --anzhiyu-background） */
+#page-header.full_page::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 130px;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0) 0%, var(--anzhiyu-background) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* 滚动提示：圆形玻璃底，深色半透明保证压在渐隐浅底上也看得见 */
+#page-header.full_page #scroll-down {
+  bottom: 22px;
+}
+
+#page-header.full_page #scroll-down .scroll-down-effects {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  line-height: 1;
+  color: #fff;
+  border-radius: 50%;
+  background: rgba(17, 21, 36, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+@media screen and (max-width: 768px) {
+  #page-header.full_page {
+    height: clamp(440px, 74vh, 600px);
+  }
+
+  #page-header.full_page::after {
+    height: 96px;
+  }
+
+  #page-header.full_page #scroll-down {
+    bottom: 16px;
+  }
+
+  #page-header.full_page #scroll-down .scroll-down-effects {
+    width: 38px;
+    height: 38px;
+    font-size: 18px;
+  }
+}
