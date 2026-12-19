@@ -3,7 +3,7 @@
   path_name: /en/album/daily/
   cover: /img/album/daily/001-desk-night.webp
   description: Desk lamp, coffee and another late night
-  top_background: /img/banner.webp
+  top_background: /img/banner-v2.webp
   type: 1
   album_list:
     - content: "Working until eleven: just three things on the desk — lamp, plant, and the coffee keeping me going."
@@ -30,7 +30,7 @@
   path_name: /en/album/tech/
   cover: /img/album/tech/001-case-rgb.webp
   description: Building, cable management, and the moment the RGB comes alive
-  top_background: /img/banner.webp
+  top_background: /img/banner-v2.webp
   type: 1
   album_list:
     - content: Close the side panel and everything lights up — that is the payoff for a whole evening of work.
@@ -56,7 +56,7 @@
   path_name: /en/album/hardware/
   cover: /img/album/hardware/002-motherboard.webp
   description: The boards inside the case, photographed one by one during the build
-  top_background: /img/banner.webp
+  top_background: /img/banner-v2.webp
   type: 2
   rowHeight: 300
   limit: 8

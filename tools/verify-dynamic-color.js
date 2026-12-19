@@ -99,6 +99,10 @@ for (const key of ['aos', 'aos_css', 'colorthief']) {
   if (!assets[key]) fail.push(`_config.anzhiyu.yml: CDN.option.${key} 未配置`);
 }
 
+// 首页 banner 路径以配置里的 index_img 为准（换图只改配置，不用动闸门）
+const homeBanner = ((cfg.index_img || '').match(/url\(([^)]+)\)/) || [])[1] || '';
+if (!homeBanner) fail.push('_config.anzhiyu.yml: index_img 里没有 url(...) 背景图');
+
 // ---------- 产物层 ----------
 for (const rel of [
   'js/dynamic-color.js',
@@ -133,8 +137,8 @@ if (badPages.length) {
 const homeHtml = fs.existsSync(path.join(PUB, 'index.html'))
   ? fs.readFileSync(path.join(PUB, 'index.html'), 'utf8')
   : '';
-if (toneSrcOf(homeHtml) !== '/img/banner.webp') {
-  fail.push(`首页 toneSrc ${JSON.stringify(toneSrcOf(homeHtml))} ≠ /img/banner.webp`);
+if (homeBanner && toneSrcOf(homeHtml) !== homeBanner) {
+  fail.push(`首页 toneSrc ${JSON.stringify(toneSrcOf(homeHtml))} ≠ ${homeBanner}`);
 }
 // 除 404 与无头图功能页外，绝大多数页面都应有种子来源
 scanAssert(GATE, '有主题色种子来源（toneSrc 或 main_color）的页面', withTone.length, Math.ceil(htmlFiles.length * 0.9));
@@ -143,7 +147,7 @@ const ok = fail.length === 0;
 seal(
   GATE,
   ok,
-  `[${GATE}] 通过：${htmlFiles.length} 页接线齐全，${withTone.length} 页有主题色种子来源，首页 → /img/banner.webp`
+  `[${GATE}] 通过：${htmlFiles.length} 页接线齐全，${withTone.length} 页有主题色种子来源，首页 → ${homeBanner}`
 );
 if (!ok) {
   for (const x of fail.slice(0, 12)) console.error(`  ✗ ${x}`);

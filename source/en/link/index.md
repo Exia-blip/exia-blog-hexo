@@ -2,7 +2,7 @@
 title: Friends
 date: 2026-12-01 22:40:00
 type: link
-top_background: /img/banner.webp
+top_background: /img/banner-v2.webp
 comments: true
 lang: en
 ---

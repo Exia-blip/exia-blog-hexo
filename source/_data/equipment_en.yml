@@ -2,7 +2,7 @@
 - class_name: Main rig · Z790MPOWER
   description: MS-7E01, the everyday workhorse
   tip: Every spec was checked against hardware-detection screenshots
-  top_background: /img/banner.webp
+  top_background: /img/banner-v2.webp
   good_things:
     - title: Whole system
       description: One machine, one job
@@ -84,7 +84,7 @@
 - class_name: Backup rig · X470
   description: MS-7B78, the 2700X machine
   tip: An old platform that is still in service
-  top_background: /img/banner.webp
+  top_background: /img/banner-v2.webp
   good_things:
     - title: Whole system
       description: The second machine
@@ -148,7 +148,7 @@
 - class_name: Everyday carry
   description: Two phones, each with its own stretch of time
   tip: One daily driver, one kept as a spare
-  top_background: /img/banner.webp
+  top_background: /img/banner-v2.webp
   good_things:
     - title: Phones
       description: The things I carry every day

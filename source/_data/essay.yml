@@ -21,7 +21,7 @@
   buttonText: 关于本人
   limit: 12
   home_essay: true
-  top_background: /img/banner.webp
+  top_background: /img/banner-v2.webp
   essay_list:
     - content: 相册重排了一版，素材统一挪到 img/album/ 下，现在一条说说和一条相册都能挂多张图。
       date: 2026-12-03 05:30:00

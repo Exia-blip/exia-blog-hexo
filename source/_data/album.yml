@@ -13,7 +13,7 @@
   path_name: /album/daily/
   cover: /img/album/daily/001-desk-night.webp
   description: 台灯、咖啡和不想睡的夜
-  top_background: /img/banner.webp
+  top_background: /img/banner-v2.webp
   type: 1
   album_list:
     - content: 加班到十一点，桌面上就这三样——台灯、绿植，一杯续命的咖啡。
@@ -43,7 +43,7 @@
   path_name: /album/tech/
   cover: /img/album/tech/001-case-rgb.webp
   description: 装机、理线，和灯亮起来的那一刻
-  top_background: /img/banner.webp
+  top_background: /img/banner-v2.webp
   type: 1
   album_list:
     - content: 侧板一合，灯全亮起来。折腾一晚上的回报就在这几秒。
@@ -74,7 +74,7 @@
   path_name: /album/hardware/
   cover: /img/album/hardware/002-motherboard.webp
   description: 机箱里那几块板子，装机时一张张拍的
-  top_background: /img/banner.webp
+  top_background: /img/banner-v2.webp
   type: 2
   # fjGallery 会按 rowHeightTolerance（默认 0.25）微调行高来凑满一行，
   # 所以不是「填多少就是多少」：这批图统一 1200x734（比例 1.635），容器约 1050px，

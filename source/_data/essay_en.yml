@@ -6,7 +6,7 @@
   buttonText: About me
   limit: 12
   home_essay: true
-  top_background: /img/banner.webp
+  top_background: /img/banner-v2.webp
   essay_list:
     - content: "Reorganized the album: all assets now live under img/album/, so both a note and an album entry can hold multiple images."
       date: "2026-12-03 05:30:00"
