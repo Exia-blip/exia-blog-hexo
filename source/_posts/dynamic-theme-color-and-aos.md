@@ -54,7 +54,7 @@ aos@2.3.4 本地化，不进 CDN：`source/js/third-party/aos/aos.js`（14KB）�
 
 没搬 Material Color Utilities：完整的 HCT + quantize 要 50KB 左右，这里只需要「保住色相 + 选对亮度档位」，OKLCH 几十行够了。
 
-一个互斥约束：开了 `dynamic_color`，`mainTone.enable` 必须关掉，两套脚本都写 `--anzhiyu-main` 会互相覆盖。color-thief 是复用的，`additional-js.pug` 的加载条件补成 `mainTone.mode === "colorthief" || dynamic_color.enable`。
+一个互斥约束：开了 `dynamic_color`，旧脚本的 `mainTone` 就不能再跑，两套都写 `--anzhiyu-main` 会互相覆盖。注意**不能把 `mainTone.enable` 改成 false**——它是 `head.styl` 的编译开关，关掉会让移动端文章顶部图退化成整屏铺图（白标题压亮图）。正确做法是 YAML 保持 `true`，`config.pug` 在 `dynamic_color.enable` 时注入 `mainTone: undefined` 关掉旧脚本。color-thief 是复用的，`additional-js.pug` 的加载条件补成 `mainTone.mode === "colorthief" || dynamic_color.enable`。
 
 ## 四、三处静默失败
 
@@ -91,10 +91,10 @@ Emulation.setEmulatedMedia({ features: [{ name: 'prefers-reduced-motion', value:
 
 | 页面 | 种子 | 亮色主色 | 暗色主色 | AOS |
 |---|---|---|---|---|
-| 首页 `/` | `/img/banner.webp` | `#4474aa` | `#94c2f7` | 滚动后 9 个元素挂上，首屏第一张卡片 0 |
+| 首页 `/` | `/img/banner-v3.webp`（当晚换图后重测） | `#566fac` | `#a3bdf9` | 滚动后 9 个元素挂上，首屏第一张卡片 0 |
 | 文章 `/posts/a7c3e91b/` | `main_color: '#2f6b78'` | `#007f94` | `#74cde1` | 本页选择器未命中，0 |
 | `/about/` | 无头图 | `#425aef`（默认） | — | 0 |
-| 390px 宽 | — | `#4474aa` | — | 0 |
+| 390px 宽 | — | `#566fac` | — | 0 |
 | `reduced-motion` | — | — | — | 0 |
 
 顺带查出一件事：`source/_posts` 下所有 md（含 2 篇英文稿）都手填了 `main_color`。也就是说文章页的主色眼下全是 `main_color` 经色板重算的结果——封面取色那条路，目前只有首页和普通页的页头图在跑。想让它对文章生效，把 `main_color` 删掉就行。
@@ -104,11 +104,11 @@ Emulation.setEmulatedMedia({ features: [{ name: 'prefers-reduced-motion', value:
 运行时 JS 的闸门管不了行为，只管「接线全不全」，但仍然是 353 页一张一张看：
 
 - 7 条自检：好样本零缺失、无 `?v=` 拦、缺 `aos.css` 拦、缺 `toneSrc` 拦、缺 `dynamicColor` 拦、取值能读出、空串读成空串；
-- 配置层：`dynamic_color.enable` 为 true、`mainTone.enable` 必须为 false、`aos.selectors` 非空、CDN 的三个键都在；
+- 配置层：`dynamic_color.enable` 为 true、`mainTone.enable` 必须为 true 且 HTML 里注入成 `mainTone: undefined`、`aos.selectors` 非空、CDN 的三个键都在；
 - 产物层：4 个产物文件在 `public`，HTML 引用全部带内容哈希；
-- 页面层：每页查 `GLOBAL_CONFIG` 两个对象和 `toneSrc` 字段，且至少 80% 的页面有种子来源，首页的 `toneSrc` 必须正好是 `/img/banner.webp`。
+- 页面层：每页查 `GLOBAL_CONFIG` 两个对象和 `toneSrc` 字段，且至少 80% 的页面有种子来源，首页的 `toneSrc` 必须正好是 `_config.anzhiyu.yml` 里 `index_img` 抽出来的那个 `url(...)`。
 
-当前输出：`353 页接线齐全，340 页有主题色种子来源，首页 → /img/banner.webp`。
+当前输出：`358 页接线齐全，345 页有主题色种子来源，首页 → /img/banner-v3.webp`。
 
 ## 七、已知取舍
 
