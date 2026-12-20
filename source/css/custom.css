@@ -1193,6 +1193,22 @@ body[data-type="categories"] #tag #tag-page-tags a .tagsPageCount {
     height: 96px;
   }
 
+  /* 竖屏 cover 把少女裁到标题正后方，白字压在浅色围巾/脸上看不清。
+     只在标题块后面铺一层局部暗罩（中心深、边缘透明），不铺满整图；
+     同时加深文字阴影，暗色模式下同样有效。 */
+  #page-header.full_page #site-info {
+    background: radial-gradient(ellipse 80% 130px at 50% 50%,
+      rgba(8, 12, 28, .6) 0%, rgba(8, 12, 28, .32) 55%, rgba(8, 12, 28, 0) 100%);
+  }
+
+  #page-header.full_page #site-title {
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .65), 0 2px 16px rgba(0, 0, 0, .6);
+  }
+
+  #page-header.full_page #site-subtitle {
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .6), 0 2px 12px rgba(0, 0, 0, .55);
+  }
+
   #page-header.full_page #scroll-down {
     bottom: 16px;
   }
