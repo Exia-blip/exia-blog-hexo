@@ -1218,4 +1218,11 @@ body[data-type="categories"] #tag #tag-page-tags a .tagsPageCount {
     height: 38px;
     font-size: 18px;
   }
+
+  /* 文章页标题：主题只给白字 + inset 蒙层，没有 text-shadow。
+     竖屏标题末行会压在人物浅色衣服上发虚，补双层阴影（近硬+远柔），
+     亮/暗色模式都用同一套黑色阴影，不碰主题蒙层。 */
+  #post-info .post-title {
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .7), 0 2px 14px rgba(0, 0, 0, .55);
+  }
 }
