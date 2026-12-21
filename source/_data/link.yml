@@ -36,3 +36,7 @@
       link: https://pages.cloudflare.com/
       avatar: /img/links/cfpages.png
       descr: 免费的前端托管与边缘网络
+    - name: Exia 的 Workers 博客
+      link: https://exia.de5.net/
+      avatar: /img/links/de5.png
+      descr: 另一个自建站，Workers + D1 + R2 的完整实践

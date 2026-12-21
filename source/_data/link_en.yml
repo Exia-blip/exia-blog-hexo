@@ -17,3 +17,7 @@
       link: https://pages.cloudflare.com/
       avatar: /img/links/cfpages.png
       descr: Free frontend hosting and edge network
+    - name: Exia's Workers Blog
+      link: https://exia.de5.net/
+      avatar: /img/links/de5.png
+      descr: Another self-built site, a full Workers + D1 + R2 practice
