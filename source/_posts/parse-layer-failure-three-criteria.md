@@ -10,7 +10,7 @@ tags:
   - criteria
   - FAQ
 abbrlink: 8baca536
-date: 2026-12-21 23:15:00
+date: 2026-12-22 23:15:00
 main_color: '#2a3a5c'
 ---
 
