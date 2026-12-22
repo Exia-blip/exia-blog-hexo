@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Cloudflare zone 缓存的一次性处置工具（本机手动跑，不进 CI）。
+ * Cloudflare zone 缓存的处置工具（本机手动跑；CI 的 cache-purge.yml 调 check / purge）。
  *
  * 用途：解决「文件已从部署里删掉，但 zone 层那份 immutable 副本还在发 200」。
  *

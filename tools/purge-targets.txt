@@ -1,4 +1,4 @@
-# 需要显式 purge 的边缘缓存 URL（zone: dpdns.org）
+# 需要显式 purge 的边缘缓存 URL（zone: hexnote.cv）
 #
 # 为什么需要这个文件：_headers 给 /css /js /img 设了长期缓存，带 ?v=<hash> 的 URL 会
 # 随内容变化自动换键，但**裸路径**是固定 URL，内容改了边缘还按 immutable 发旧字节，
