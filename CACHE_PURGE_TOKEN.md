@@ -69,7 +69,7 @@
 |---|---|---|---|---|---|
 | `CF_PURGE_TOKEN-hexnote` | `09a9` | 区域×2 + 清除缓存（zone `hexnote.cv`） | 7 分钟前 | 29 分钟前 | ✅ 本次轮转，新值 |
 | `github-actions-exia-blog-hexo` | `ba42` | 帐户.Cloudflare Pages | 7 分钟前 | 21 天前 | ✅ 对应 `CLOUDFLARE_API_TOKEN`，换域时新建，权限已是最小集，无需轮转 |
-| `Cloudflare Agent Token - 2026-11-17` | `6945` | 用户.用户详细信息 + 区域.DNS 设置 等 25 项（用户级） | 1 个月前 | 1 个月前 | ⚠️ **未轮转**：权限宽（用户级 + DNS），已闲置 1 个月。确认用途后轮转或直接删 |
+| `Cloudflare Agent Token - 2026-11-17` | `6945` → `b457` | 用户.用户详细信息 + 区域.DNS 设置 等 25 项（全只读）；无过期时间；允许所有 IP | 1 个月前 | 1 个月前 | ✅ 2026-12-23 01:56 已轮转（旧值作废，新值 `b457`，verify active）；仓库/CI/本地配置 0 引用，只有原客户端需要换值 |
 | `inkstone build token` | — | 区域.电子邮件路由规则 + 区域.Workers 等 +23 | 3 个月前 | 3 个月前 | 平台构建 token，非本站 Direct Upload 链路 |
 | `cf-navs build token` | — | 同上 +23 | 4 个月前 | 4 个月前 | 同上 |
 | `rin build token` | — | 区域.Workers 路由 + 用户.成员资格 +18 | 1 年前 | 1 年前 | 同上，闲置 1 年 |
@@ -92,7 +92,7 @@
 
 ### 需要老板决定的两件事
 
-1. `Cloudflare Agent Token - 2026-11-17`（尾号 `6945`）：用户级、25 项权限、闲置 1 个月。若不是自己在用的工具，建议轮转或删除。
+1. ~~`Cloudflare Agent Token - 2026-11-17`~~：已于 2026-12-23 01:56 轮转（新值尾号 `b457`，旧值作废）。扫遍仓库、Actions Secrets、本地配置、环境变量、CF 已连接应用（只有 Wrangler OAuth）均无引用——若确认没有客户端在用它，直接删除即可。
 2. 4 个 build token（inkstone / cf-navs / rin / Workers 构建）：云平台为 Git 集成构建自动生成，本站是 Direct Upload 用不到。确认没有对应项目后可以清掉，留着也不影响本站。
 
 ## 5. 文件索引
