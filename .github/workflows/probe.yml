@@ -69,7 +69,7 @@ jobs:
       - name: 采样
         env:
           WALINE: https://exia-waline.vercel.app
-          SITE: https://exia.dpdns.org
+          SITE: https://hexnote.cv
           # dispatch vs schedule：一周后直接对比两条链路的到达率
           #
           # PROBE_SOURCE 取 github.event_name，所以它的值只有三种：
