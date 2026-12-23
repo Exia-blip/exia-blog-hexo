@@ -69,7 +69,7 @@
 |---|---|---|---|---|---|
 | `CF_PURGE_TOKEN-hexnote` | `09a9` | 区域×2 + 清除缓存（zone `hexnote.cv`） | 7 分钟前 | 29 分钟前 | ✅ 本次轮转，新值 |
 | `github-actions-exia-blog-hexo` | `ba42` | 帐户.Cloudflare Pages | 7 分钟前 | 21 天前 | ✅ 对应 `CLOUDFLARE_API_TOKEN`，换域时新建，权限已是最小集，无需轮转 |
-| `Cloudflare Agent Token - 2026-11-17` | `6945` → `b457` | 用户.用户详细信息 + 区域.DNS 设置 等 25 项（全只读）；无过期时间；允许所有 IP | 1 个月前 | 1 个月前 | ✅ 2026-12-23 01:56 已轮转（旧值作废，新值 `b457`，verify active）；仓库/CI/本地配置 0 引用，只有原客户端需要换值 |
+| `Cloudflare Agent Token - 2026-12-23` | `c7ff` | 用户.用户详细信息 + 区域.DNS 设置 等 26 项（全只读）；无过期时间；允许所有 IP | 1 分钟前 | 44 秒前 | ⚠️ 由 CF 控制台内置 **Ask AI（Cloudflare Agent / Agent Lee）** 自动签发并持有。2026-12-23 轮转旧 `2026-11-17`（`6945`→`b457`）后，打开 Ask AI 时 Agent 自动删旧建新（`b457` 已从列表消失），**单靠轮转无法撤销授权**；要撤销须在 Ask AI → 设置 → 关掉 `API token active` 再删此令牌 |
 | `inkstone build token` | — | 区域.电子邮件路由规则 + 区域.Workers 等 +23 | 3 个月前 | 3 个月前 | 平台构建 token，非本站 Direct Upload 链路 |
 | `cf-navs build token` | — | 同上 +23 | 4 个月前 | 4 个月前 | 同上 |
 | `rin build token` | — | 区域.Workers 路由 + 用户.成员资格 +18 | 1 年前 | 1 年前 | 同上，闲置 1 年 |
@@ -92,7 +92,7 @@
 
 ### 需要老板决定的两件事
 
-1. ~~`Cloudflare Agent Token - 2026-11-17`~~：已于 2026-12-23 01:56 轮转（新值尾号 `b457`，旧值作废）。扫遍仓库、Actions Secrets、本地配置、环境变量、CF 已连接应用（只有 Wrangler OAuth）均无引用——若确认没有客户端在用它，直接删除即可。
+1. `Cloudflare Agent Token - 2026-12-23`（`c7ff`）：不是本机客户端，是 Cloudflare 控制台右上角「询问 AI」（Cloudflare Agent / Agent Lee）自动创建的令牌。2026-12-23 轮转旧 `2026-11-17`（`6945`→`b457`）后再次打开 Ask AI，Agent 自动删掉 `b457` 并新建 `c7ff`（创建 1 分钟前、上次使用 44 秒前），Ask AI 设置里 `API token active` 仍勾选。仓库/CI/本地配置 0 引用；**要真正撤销需先关 `API token active` 开关，再删 `c7ff`**，只删令牌/只轮转都会被 Agent 自动补发。
 2. 4 个 build token（inkstone / cf-navs / rin / Workers 构建）：云平台为 Git 集成构建自动生成，本站是 Direct Upload 用不到。确认没有对应项目后可以清掉，留着也不影响本站。
 
 ## 5. 文件索引
