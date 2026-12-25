@@ -4,6 +4,12 @@
 
 ---
 
+## [2026-12-26] — 新增 CHANGELOG 与版本更新说明
+
+对应提交：`4ae2580`（`docs: 新增 CHANGELOG 记录 README 重写，补文档索引`）及本次提交；新增 `CHANGELOG.md`，README 文档索引同步。
+
+- README 增加「版本更新说明」章节：以日期 + commit 标识版本（不打 semver tag），列出最近三条更新并链接到本文件。
+
 ## [2026-12-26] — README 全量重写
 
 对应提交：`0464fdd`（`docs: 重写 README，同步当前站点、架构、闸门与 CI 现状`）；改动文件：`README.md`（103 增 / 180 删，153 行）。

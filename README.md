@@ -144,6 +144,20 @@ git clone --depth 1 -b <目标tag> https://github.com/anzhiyu-c/hexo-theme-anzhi
 
 ---
 
+## 版本更新说明
+
+仓库不打 semver tag，以**日期 + commit** 标识更新；Hexo / 主题版本见 `package.json` 与 `themes/anzhiyu/_config.yml`（当前基线：Hexo 8.1.2 + 安知鱼 1.7.1，正式域 `https://hexnote.cv`）。
+
+| 日期 | 提交 | 更新内容 |
+| --- | --- | --- |
+| 2026-12-26 | `4ae2580` | 新增 `CHANGELOG.md`，README 补版本更新说明与文档索引 |
+| 2026-12-26 | `0464fdd` | README 全量重写：对齐正式域、Waline/Vercount、封面 `cover-32..40`、11 道闸门与 7 条工作流 |
+| 2026-12-25 | `0a890d8` | 新文《同一函数里 comment 慢九倍——探针顺序制造的冷启动假结论》 |
+
+完整变更明细（含背景、增删项与验证结果）见 **[CHANGELOG.md](CHANGELOG.md)**；影响旧文写法的改动另记在 `source/_data/revisions.yml`。
+
+---
+
 ## 文档索引
 
 - [CHANGELOG.md](CHANGELOG.md) — 仓库文档与工程配置变更记录
