@@ -146,6 +146,7 @@ git clone --depth 1 -b <目标tag> https://github.com/anzhiyu-c/hexo-theme-anzhi
 
 ## 文档索引
 
+- [CHANGELOG.md](CHANGELOG.md) — 仓库文档与工程配置变更记录
 - [DEPLOY.md](DEPLOY.md) — 部署链路、闸门清单、发文章 SOP、验收命令、排障对照
 - [CACHE_PURGE_TOKEN.md](CACHE_PURGE_TOKEN.md) — purge 凭据轮转、CI 流程、token 盘点
 - [REPORTS_KV_CHANGELOG.md](REPORTS_KV_CHANGELOG.md) — 举报存储 KV 变更记录

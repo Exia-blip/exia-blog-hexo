@@ -1,0 +1,43 @@
+# Changelog
+
+记录仓库文档与工程配置的实质性变更。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，日期按 `Asia/Shanghai`。
+
+---
+
+## [2026-12-26] — README 全量重写
+
+对应提交：`0464fdd`（`docs: 重写 README，同步当前站点、架构、闸门与 CI 现状`）；改动文件：`README.md`（103 增 / 180 删，153 行）。
+
+### 背景
+
+旧版 README 停留在换域与功能接入之前，多处与线上真实状态冲突：站点仍写 `exia-blog.pages.dev`、评论与统计标注「未接」、封面编号 `cover-23..31`、闸门写 7 道、功能开关表大半失效，且「已知取舍」小节重复出现两次。
+
+### Changed
+
+- **项目概览**：正式域统一为 `https://hexnote.cv`，标明 Hexo 8.1.2 + 安知鱼 1.7.1（vendor）、Direct Upload、Node 22、旧域由 `functions/_middleware.js` 301。
+- **快速开始**：补齐 `npm ci` / `server` / `clean` / `build`、crc32 abbrlink 查重、英文稿 `lang: en`、站内链接校验、图片换名规则、`cover-32..40` 自动映射与最短闸门链。
+- **目录结构**：覆盖 `scripts/events/` 7 个 exit 后处理、`scripts/generators|filters|helpers|lib`、`functions/_middleware.js`、`functions/api/` 四组同域反代、`tools/` 与 7 条工作流。
+- **部署与 CI**：1 道源码闸门 + 10 道产物闸门；列出 7 条工作流用途与 3 个 Secrets 的权限分工（部署 token 无 zone 权限、purge token 独立）。
+- **主题 vendor 与升级**：更新为当前主题内 5 处实改清单，替代旧版「改过两处」的说法。
+- **文档索引**：汇总 `DEPLOY.md`、`CACHE_PURGE_TOKEN.md`、`REPORTS_KV_CHANGELOG.md`、`source/_data/revisions.yml`。
+
+### Added
+
+- **关键机制**章节：多语言（`{cache:false}`、`Query.sort()` 返回新 Query）、AOS + 动态主题色（`mainTone.enable` 必须为 `true`）、immutable 缓存与「先部署 middleware 再 purge」、Waline/Vercount 同域反代、探针固定顺序造成的冷启动偏差。
+- 说明 Direct Upload 不清理旧资产、下架文章须同步 `UNPUBLISHED_PATHS`，以及 Direct Upload 与 Git 集成不能原地互改。
+
+### Removed
+
+- 过时的功能开关大表（含「需要补凭据才能开」「看过后没开的」）与 `AI 摘要 local 模式` 说明，实际配置以 `_config.anzhiyu.yml` 为准。
+- 重复的「已知取舍」小节、「上线后要改的地方」模板提示、完整的 Git 集成迁移步骤（保留一句约束说明）。
+
+### Verification
+
+- README 内 5 个文档链接与 12 处路径引用逐条核对，无失效链接（仅保留 `<name>_en.yml` 占位与已删除的 `source/js/pug.js` 文字说明）。
+- 提交 `0464fdd` 已推送到 `main`；本次仅文档变更，不触及构建产物与线上资源。
+
+## [2026-12-25] — 探针冷启动偏差分析发布
+
+对应提交：`0a890d8`；新增文章 `source/_posts/probe-order-cold-start-bias.md`（abbrlink `af9c8933`，封面 `cover-32`）。
+
+- 用 12 月 197 行探针数据证明 `comment` 慢约九倍来自固定 `comment → article → site` 串行顺序下的 Vercel 冷启动，而非端点差异；11 道闸门全绿，探针脚本本身未改。
