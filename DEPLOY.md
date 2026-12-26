@@ -18,7 +18,7 @@ GitHub Actions: .github/workflows/deploy.yml（Deploy to Cloudflare Pages）
    ├─ Install deps         ← npm ci（仅缓存未命中）
    ├─ Verify source        ← node tools/verify-post-links.mjs（源码内链，生成前拦）
    ├─ Build                ← npx hexo generate → public/
-   ├─ Verify               ← 7 道产物闸门（任一失败即中止，不发布）
+   ├─ Verify               ← 10 道产物闸门（加源码闸门共 11 道，任一失败即中止，不发布）
    └─ Publish              ← cloudflare/wrangler-action@v4
                              pages deploy public --project-name=exia-blog --branch=main
    │
@@ -75,10 +75,10 @@ node tools/audit-links.mjs
 2. `abbrlink` 用 slug 的 crc32（hex 8 位）：`node -e "const z=require('zlib');console.log((z.crc32(Buffer.from('<slug>'))>>>0).toString(16).padStart(8,'0'))"`；加文前 `grep -rn "<abbrlink>" source/` 确认不撞车（重复会被静默丢一篇）。
 3. 若文章属于某系列，把 slug 加进 `themes/anzhiyu/scripts/helpers/series-nav.js` 的 `SERIES` 数组（顺序即上/下篇顺序，写死）。
 4. 站内链接只写 `/posts/<abbrlink>/` 或真实页面路径；写完跑 `node tools/verify-post-links.mjs`。
-5. 按 §2 顺序生成 + 跑七道闸门，全 0 再提交。
+5. 按 §2 顺序生成 + 跑 11 道闸门（1 道源码 + 10 道产物），全 0 再提交。
 6. `git add` 文章 + `series-nav.js` → `git commit` → `git push origin HEAD`，等 CI 部署（见 §6 验收）。
 
-**封面规则**：栏目封面为 `source/img/cover-23..31`（暗色霓虹矢量 v2），`scripts/filters/category-cover.js` 按分类/abbrlink 哈希自动映射；技术类在 23/30/31 间分流。`/img/*` 一年 immutable，**换图必须换新文件名**，不能用同路径覆盖。og 图是 `cover-N.og.jpg`，裁切安全区 y∈[85,715]，图形不能超出。
+**封面规则**：栏目封面为 `source/img/cover-32..40`（动漫人物版），`scripts/filters/category-cover.js` 按分类/abbrlink 哈希自动映射；`cover-5..31` 已进 CDN 且文件已删，勿复用编号，`functions/_middleware.js` 的 `GONE_COVER` 对这些旧路径判 410。`/img/*` 一年 immutable，**换图必须换新文件名**，不能用同路径覆盖。og 图是 `cover-N.og.jpg`，裁切安全区 y∈[85,715]，图形不能超出。
 
 **改过 before_post_render 输出的字段（如 cover 映射）后必须删 `db.json` 再 generate**，否则 Hexo 复用缓存里的旧值，产物仍指旧文件。
 
@@ -88,7 +88,7 @@ node tools/audit-links.mjs
 
 | 工作流 | 触发 | 作用 |
 | --- | --- | --- |
-| `deploy.yml` | push `main` / 手动 | 构建 → 七道闸门 → `wrangler pages deploy` |
+| `deploy.yml` | push `main` / 手动 | 构建 → 11 道闸门 → `wrangler pages deploy` |
 | `cache-purge.yml` | `workflow_run` Deploy 完成 | 用 `CF_PURGE_TOKEN` 清 `/css /js /img` 等裸路径旧缓存；secret 未配则跳过不变红 |
 | `home-cache-guard.yml` | 定时 | 守卫首页 HTML 缓存策略不被改坏 |
 | `probe.yml` / `keepalive.yml` | 定时 | 探测与保活（数据写 `probe` 分支，与部署无关） |
@@ -142,8 +142,8 @@ curl -s "https://hexnote.cv/atom.xml?cb=$RANDOM"    | grep -c <abbrlink>
 curl -s "https://hexnote.cv/?cb=$RANDOM"            | grep -c <abbrlink>
 
 # 新封面/og 图是否 200（按需）
-curl -s -o /dev/null -w '%{http_code}\n' https://hexnote.cv/img/cover-23.jpg
-curl -s -o /dev/null -w '%{http_code}\n' https://hexnote.cv/img/cover-23.og.jpg
+curl -s -o /dev/null -w '%{http_code}\n' https://hexnote.cv/img/cover-32.jpg
+curl -s -o /dev/null -w '%{http_code}\n' https://hexnote.cv/img/cover-32.og.jpg
 ```
 
 验收合格线：文章页 200 且标题/og:image 正确；sitemap、search.xml、atom.xml、首页四处都含新 abbrlink；本次新增/替换的资源 URL 全 200；页面无已删除的旧封面/旧图编号引用。
