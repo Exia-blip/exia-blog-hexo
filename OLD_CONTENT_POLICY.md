@@ -95,4 +95,4 @@ CHANGELOG 里记录 commit 号即可，不复制旧版全文；`revisions.yml` �
 | 2026-12-26 | `4ae2580` | 新增 `CHANGELOG.md`，按「背景 / Changed / Added / Removed / Verification」留对账 |
 | 2026-12-26 | `5ede6b0` | README 增加「版本更新说明」入口 |
 | 2026-12-27 | `d78314a` | 文章《README 重写之后，被删掉的 180 行去哪了》记录现场与方法 |
-| 2026-12-27 | 本次提交 | `DEPLOY.md` 6 行下游同步；本规则文档成文 |
+| 2026-12-27 | `6a8e07b` | `DEPLOY.md` 6 行下游同步；本规则文档成文 |

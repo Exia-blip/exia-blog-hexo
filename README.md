@@ -150,9 +150,9 @@ git clone --depth 1 -b <目标tag> https://github.com/anzhiyu-c/hexo-theme-anzhi
 
 | 日期 | 提交 | 更新内容 |
 | --- | --- | --- |
-| 2026-12-26 | `4ae2580` | 新增 `CHANGELOG.md`，README 补版本更新说明与文档索引 |
+| 2026-12-27 | `6a8e07b` | 同步 `DEPLOY.md` 6 行旧版残留；新增 `OLD_CONTENT_POLICY.md` |
+| 2026-12-27 | `d78314a` | 新文《README 重写之后，被删掉的 180 行去哪了》 |
 | 2026-12-26 | `0464fdd` | README 全量重写：对齐正式域、Waline/Vercount、封面 `cover-32..40`、11 道闸门与 7 条工作流 |
-| 2026-12-25 | `0a890d8` | 新文《同一函数里 comment 慢九倍——探针顺序制造的冷启动假结论》 |
 
 完整变更明细（含背景、增删项与验证结果）见 **[CHANGELOG.md](CHANGELOG.md)**；影响旧文写法的改动另记在 `source/_data/revisions.yml`。
 

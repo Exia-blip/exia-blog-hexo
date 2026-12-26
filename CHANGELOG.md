@@ -4,6 +4,23 @@
 
 ---
 
+## [2026-12-27] — DEPLOY.md 下游同步与旧内容处置规则
+
+对应提交：`6a8e07b`（`docs: 同步 DEPLOY.md 6 行旧版残留；新增旧内容处置规则`）。
+
+### Changed
+
+- `DEPLOY.md` 6 行旧版残留同步到现行状态：`21` / `78` / `91` 行的闸门数改为 11 道（1 源码 + 10 产物），`81` 行封面改为 `cover-32..40` 并补 `GONE_COVER` 410 说明，`145` / `146` 行验收命令换成 `cover-32` / `cover-32.og.jpg`。
+- `README.md` 文档索引补 `OLD_CONTENT_POLICY.md`，版本更新说明刷新最近 3 条。
+
+### Added
+
+- 新增 `OLD_CONTENT_POLICY.md`：把本次旧内容处置规则固化为可执行文档——唯一判据「照着做会不会做错」、按对象分流矩阵（文档 / 文章 / URL / 静态资源）、三条禁止做法、下游同步 SOP、取证命令与本次执行记录。
+
+### Verification
+
+- 旧版特征词复扫 `*.md`：除 `CHANGELOG.md:19` 有意保留的对账引用外，0 命中。
+
 ## [2026-12-26] — 新增 CHANGELOG 与版本更新说明
 
 对应提交：`4ae2580`（`docs: 新增 CHANGELOG 记录 README 重写，补文档索引`）及本次提交；新增 `CHANGELOG.md`，README 文档索引同步。
