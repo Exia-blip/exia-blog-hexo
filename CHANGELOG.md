@@ -6,13 +6,13 @@
 
 ## [2026-12-28] — 首页按钮修复、英文追番同步与交付新文
 
-对应提交：`d7c496d`、`0ac5c79`、`e7605b2`。
+对应提交：`d7c496d`、`0ac5c79`、`e7605b2`、`d0b7d3b`（UTC 12-28 / 本地 12-29 00:49）。
 
 ### Changed
 
 - `themes/anzhiyu/layout/includes/top/top.pug`：删掉首页「更多推荐」上的 `onclick`（原行为是拦掉父级跳转、淡出今日推荐卡），点击改为冒泡到 `a#todayCard` 真进总纲页 `/posts/a7c3e91b/`；`_config.yml` i18n 映射同步把「更多推荐」改为「查看总纲」。
 - `source/en/bangumis.json`：同步中文源 `source/_data/bangumis.json` 新增条目，修复 CI `verify-bangumi-i18n` 持续失败。
-- `README.md` 版本更新表刷新最近 3 条。
+- `README.md` 版本更新表刷新最近 3 条；`d0b7d3b` 同步 README 版本表与 CHANGELOG 至 12-28 现状，并修正旧版「`CHANGELOG.md:19`」过时行号说法。
 
 ### Added
 
@@ -21,7 +21,7 @@
 ### Verification
 
 - 11 道闸门全绿；无头 Chrome 实点按钮验证跳转总纲页与中英文文案；线上关键 URL、旧资源 410、反代与旧域 301 全部正常。
-- 首页守卫本地 `--check`：边缘与源站均 16 条文章链接、一致。`Cache Purge #52339929533` 的 `Verify home freshness` 与历史两次 `Home Cache Guard` 仍是红，需在 Actions 重跑一次确认消红。
+- 首页守卫本地 `--check`：边缘与源站均 16 条文章链接、一致。`Cache Purge #52339929533` 的 `Verify home freshness` 曾失败；`d0b7d3b` 触发的 `Deploy #52340691793` 与 `Cache Purge #130`（`52340901757`）全部成功，`Verify home freshness` 通过，CI 红已消。
 
 ## [2026-12-27] — DEPLOY.md 下游同步与旧内容处置规则
 
