@@ -4,6 +4,25 @@
 
 ---
 
+## [2026-12-28] — 首页按钮修复、英文追番同步与交付新文
+
+对应提交：`d7c496d`、`0ac5c79`、`e7605b2`。
+
+### Changed
+
+- `themes/anzhiyu/layout/includes/top/top.pug`：删掉首页「更多推荐」上的 `onclick`（原行为是拦掉父级跳转、淡出今日推荐卡），点击改为冒泡到 `a#todayCard` 真进总纲页 `/posts/a7c3e91b/`；`_config.yml` i18n 映射同步把「更多推荐」改为「查看总纲」。
+- `source/en/bangumis.json`：同步中文源 `source/_data/bangumis.json` 新增条目，修复 CI `verify-bangumi-i18n` 持续失败。
+- `README.md` 版本更新表刷新最近 3 条。
+
+### Added
+
+- 新文 `source/_posts/gates-and-delivery-in-detail.md`（abbrlink `41332246`）：把 11 道闸门、CI 六步与闸门管不到的交付三件写成可执行命令与实测数字。
+
+### Verification
+
+- 11 道闸门全绿；无头 Chrome 实点按钮验证跳转总纲页与中英文文案；线上关键 URL、旧资源 410、反代与旧域 301 全部正常。
+- 首页守卫本地 `--check`：边缘与源站均 16 条文章链接、一致。`Cache Purge #52339929533` 的 `Verify home freshness` 与历史两次 `Home Cache Guard` 仍是红，需在 Actions 重跑一次确认消红。
+
 ## [2026-12-27] — DEPLOY.md 下游同步与旧内容处置规则
 
 对应提交：`6a8e07b`（`docs: 同步 DEPLOY.md 6 行旧版残留；新增旧内容处置规则`）。
@@ -19,7 +38,7 @@
 
 ### Verification
 
-- 旧版特征词复扫 `*.md`：除 `CHANGELOG.md:19` 有意保留的对账引用外，0 命中。
+- 旧版特征词复扫 `*.md`：除 `CHANGELOG.md`、`OLD_CONTENT_POLICY.md`、`DEPLOY.md`、`README.md` 中说明旧域 301、对账与扫描规则的有意引用外，0 命中。
 
 ## [2026-12-26] — 新增 CHANGELOG 与版本更新说明
 
