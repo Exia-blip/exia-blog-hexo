@@ -148,11 +148,13 @@ git clone --depth 1 -b <目标tag> https://github.com/anzhiyu-c/hexo-theme-anzhi
 
 仓库不打 semver tag，以**日期 + commit** 标识更新；Hexo / 主题版本见 `package.json` 与 `themes/anzhiyu/_config.yml`（当前基线：Hexo 8.1.2 + 安知鱼 1.7.1，正式域 `https://hexnote.cv`）。
 
-| 日期 | 提交 | 更新内容 |
-| --- | --- | --- |
-| 2026-12-28 | `e7605b2` | 同步 `source/en/bangumis.json` 到中文源，修复 CI `verify-bangumi-i18n` |
-| 2026-12-28 | `0ac5c79` | 首页今日卡片按钮删 `onclick` 真进总纲页，文案改「查看总纲」 |
-| 2026-12-28 | `d7c496d` | 新文《闸门和交付，具体到命令：11 道检查、1 次上传、1 次清缓存》 |
+日期按 `Asia/Shanghai`（与 CHANGELOG 一致），括号时为 GitHub Actions 显示的 UTC 时间——跨零点时两边日期会差一天。
+
+| 日期 | 时间 | 提交 | 更新内容 |
+| --- | --- | --- | --- |
+| 2026-12-29 | 00:44（12-28 16:44Z） | `e7605b2` | 同步 `source/en/bangumis.json` 到中文源，修复 CI `verify-bangumi-i18n` |
+| 2026-12-29 | 00:38（12-28 16:38Z） | `0ac5c79` | 首页今日卡片按钮删 `onclick` 真进总纲页，文案改「查看总纲」 |
+| 2026-12-28 | 00:22（12-27 16:22Z） | `d7c496d` | 新文《闸门和交付，具体到命令：11 道检查、1 次上传、1 次清缓存》 |
 
 完整变更明细（含背景、增删项与验证结果）见 **[CHANGELOG.md](CHANGELOG.md)**；影响旧文写法的改动另记在 `source/_data/revisions.yml`。
 
