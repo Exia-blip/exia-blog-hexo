@@ -4,6 +4,21 @@
 
 ---
 
+## [2026-12-31] — 第二批 CDN 外链自托管与 CSP 收紧
+
+对应提交：`7c22edd`（`perf: 第二批 CDN 外链自托管，页面请求不再依赖 cbd/cdnjs/elemecdn`）。
+
+### Changed
+
+- **`CDN.option` 再自托管 11 项**：`pace_js`、`waterfall`、`accesskey_js`、`countup_js`、`sharejs`（JS+CSS）、`typed`、`flickr_justified_gallery`（JS+CSS）、`mermaid`、`ali_iconfont_css`（`anzhiyufont` 的 woff2/woff/ttf/eot 与 CSS 同放 `source/css/third-party/iconfont/`）。`third_party_provider` 仍保留 `cbd` 只是给未启用的默认项兜底，页面已不再从 `cdn.cbd.int` 拉任何脚本/样式/字体。
+- **模板里写死的图片也收回本地**：追番星级图 `rate_star_2x.png`（`scripts/filters/bangumi-pug-local.js` 在产物里把 `cdn.jsdelivr.net/npm/hexo-bilibili-bangumi@*/lib/img/rate_star_2x.png` 换成 `/img/bangumis/rate_star_2x.png`）、console 提示 `tinggge.gif`、房间页 `tv-screen.gif`/`tv-red.jpg`/`tv-black.jpg`、关于页进度条 `loading-bar.png`。
+- **断掉 cbd 依赖**：`head/preconnect.pug` 不再为 `third_party_provider=cbd` 发 `preconnect`；`scripts/events/cloudflare-headers.js` 的 CSP 白名单移除 `cdn.cbd.int`（`script-src`/`style-src`/`font-src`/`connect-src`）。
+- **mermaid 补丁**：`mermaid.min.js` 模板字符串里有一行 31 个短横线，命中 `hexo-front-matter` 的「正文中 `---` 分隔符」规则导致整文件被当 YAML 解析、拷贝失败；替换成等号（仅影响错误提示文案）后正常落盘。
+
+### Verification
+
+- 11 道闸门全绿；构建产物 HTML/CSS 外部资源引用只剩 `i0.hdslb.com` 的追番封面（422 张，内容图床，另行评估），首页外链脚本/样式/字体为 0。
+
 ## [2026-12-30] — 资源自托管、封面压图与文章页排版优化
 
 对应提交：`fc78e04`（`perf: 关键 CDN 资源自托管、封面/banner 压图、文章页排版与 Waline 请求重试`）。
