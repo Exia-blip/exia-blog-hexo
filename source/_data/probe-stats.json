@@ -1,12 +1,12 @@
 {
   "_note": "由 tools/probe-report.mjs 生成，勿手改。tokens 由 scripts/events/probe-stats.js 在 exit 阶段注入文章里的 @@PROBE_*@@ 占位符。",
-  "generated": "2026-12-09T17:04:20.003Z",
+  "generated": "2026-12-30T14:58:14.210Z",
   "window": {
     "start": "2026-12-02T15:13:46.729Z",
-    "end": "2026-12-09T16:57:51.132Z",
-    "days": 7.07
+    "end": "2026-12-30T07:39:39.694Z",
+    "days": 27.68
   },
-  "rows_total": 47,
+  "rows_total": 251,
   "rows_unattributed": 12,
   "expected_s": {
     "workflow_dispatch:external-cron": 1800,
@@ -54,34 +54,34 @@
       "failed_rows": 0
     },
     "push": {
-      "rows": 6,
-      "rounds": 2,
+      "rows": 12,
+      "rounds": 4,
       "first": "2026-12-09T15:23:08.629Z",
-      "last": "2026-12-09T16:57:05.598Z",
+      "last": "2026-12-22T17:08:29.592Z",
       "gap_s": {
-        "n": 1,
-        "med": 5636,
-        "p95": 5636,
-        "max": 5636,
+        "n": 3,
+        "med": 517662,
+        "p95": 517662,
+        "max": 606220,
         "min": 5636
       },
       "expected_s": null,
       "keep_pct": null,
       "ttfb_ms": {
         "comment": {
-          "n": 2,
-          "med": 709,
-          "p95": 699
+          "n": 4,
+          "med": 741,
+          "p95": 763
         },
         "article": {
-          "n": 2,
-          "med": 600,
-          "p95": 561
+          "n": 4,
+          "med": 596,
+          "p95": 631
         },
         "site": {
-          "n": 2,
-          "med": 414.5,
-          "p95": 397
+          "n": 4,
+          "med": 397.5,
+          "p95": 398
         }
       },
       "total_only_rows": 0,
@@ -158,6 +158,41 @@
       "total_ms": null,
       "failed_rows": 0
     },
+    "schedule": {
+      "rows": 198,
+      "rounds": 66,
+      "first": "2026-12-10T06:34:47.476Z",
+      "last": "2026-12-30T07:39:39.694Z",
+      "gap_s": {
+        "n": 65,
+        "med": 22961,
+        "p95": 58817,
+        "max": 67697,
+        "min": 10420
+      },
+      "expected_s": 3600,
+      "keep_pct": 16,
+      "ttfb_ms": {
+        "comment": {
+          "n": 66,
+          "med": 5410.5,
+          "p95": 6519
+        },
+        "article": {
+          "n": 66,
+          "med": 584.5,
+          "p95": 691
+        },
+        "site": {
+          "n": 66,
+          "med": 255,
+          "p95": 579
+        }
+      },
+      "total_only_rows": 0,
+      "total_ms": null,
+      "failed_rows": 26
+    },
     "_unattributed": {
       "rows": 12,
       "rounds": 4,
@@ -197,14 +232,14 @@
   "unrecognized_sources": [],
   "mismatched_sources": [],
   "tokens": {
-    "PROBE_GENERATED": "2026-12-09",
-    "PROBE_GENERATED_AT": "2026-12-09 17:04 UTC",
+    "PROBE_GENERATED": "2026-12-30",
+    "PROBE_GENERATED_AT": "2026-12-30 14:58 UTC",
     "PROBE_WINDOW_START": "2026-12-02",
-    "PROBE_WINDOW_END": "2026-12-09",
-    "PROBE_WINDOW_DAYS": "7.1",
-    "PROBE_ROWS_TOTAL": "47",
+    "PROBE_WINDOW_END": "2026-12-30",
+    "PROBE_WINDOW_DAYS": "27.7",
+    "PROBE_ROWS_TOTAL": "251",
     "PROBE_ROWS_UNATTR": "12",
-    "PROBE_UNATTR_RATIO": "26",
+    "PROBE_UNATTR_RATIO": "5",
     "PROBE_WF_STATE": "未知",
     "PROBE_WF_CHECKED": "从未查过",
     "PROBE_WF_WHY": "生成时无 GH_PROBE_TOKEN（CI 无法自证）",
@@ -212,14 +247,14 @@
     "PROBE_DISPATCH_GAP_MED": "—",
     "PROBE_DISPATCH_GAP_P95": "—",
     "PROBE_DISPATCH_KEEP": "—",
-    "PROBE_SCHEDULE_ROUNDS": "无记录（链路没跑过，或键名对不上）",
-    "PROBE_SCHEDULE_GAP_MED": "—",
-    "PROBE_SCHEDULE_GAP_P95": "—",
-    "PROBE_SCHEDULE_KEEP": "—",
+    "PROBE_SCHEDULE_ROUNDS": "66 轮",
+    "PROBE_SCHEDULE_GAP_MED": "22961s",
+    "PROBE_SCHEDULE_GAP_P95": "58817s",
+    "PROBE_SCHEDULE_KEEP": "16%",
     "PROBE_MANUAL_ROUNDS": "2",
     "PROBE_COMMENT_TTFB_DISPATCH": "558ms",
-    "PROBE_COMMENT_TTFB_SCHEDULE": "—",
+    "PROBE_COMMENT_TTFB_SCHEDULE": "5411ms",
     "PROBE_TOTALONLY_ROWS": "17",
-    "PROBE_FAILED_ROWS": "1"
+    "PROBE_FAILED_ROWS": "27"
   }
 }
