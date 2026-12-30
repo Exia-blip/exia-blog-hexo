@@ -180,3 +180,30 @@ entries:
       head.styl 的编译分支；6d974b2 修复并补了闸门，当时没记台账，随 banner 换图
       补记。
     status: settled
+
+  # ---------------------------------------------------------------- 口径失准
+  - date: '2026-12-30'
+    post: probe-source-attribution
+    commit: c860924
+    kind: 口径失准
+    claim: probe 分支上躺着 32 行采样记录，跨度 7 天；schedule 组 0 轮、dispatch 组 0 轮，表格是空的
+    now: >-
+      发稿时（2026-12-10）的读数，加时间限定。2026-12-30 刷新 source/_data/probe-stats.json
+      后统计窗口已是 2026-12-02 → 2026-12-30（27.7 天）、251 行，schedule 组 66 轮、
+      保留率 16%、comment TTFB 5411ms，external-cron 仍只有那 1 轮假数据。
+    cause: >-
+      按待办刷新 probe-stats.json（node tools/probe-report.mjs --file .tmp/probe-2026-12.jsonl），
+      probe 分支 waline/2026-12.jsonl 已有 251 行；token 注入后旧文手写的「32 行」「0 轮」
+      与新数字矛盾，故加时间限定并补刷新注记。
+    status: settled
+
+  - date: '2026-12-30'
+    post: probe-arrival-compare
+    commit: c860924
+    kind: 口径失准
+    claim: 两条自动化链路，一条是 1 轮假数据，一条是 0 轮。这张表现在还回答不了它该回答的问题
+    now: >-
+      发稿时（2026-12-10）的读数，加时间限定。2026-12-30 刷新后 schedule 已累计 66 轮、
+      保留率 16%，external-cron 仍 1 轮假数据——真外部 cron 至今没挂上。
+    cause: 同上，probe-stats.json 刷新至 251 行 / 27.7 天。
+    status: settled
