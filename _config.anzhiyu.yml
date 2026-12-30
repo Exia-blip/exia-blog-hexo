@@ -1395,6 +1395,15 @@ CDN:
     waline_js: /js/waline.js
     waline_css: /css/waline.css
     waline_meta_css: /css/waline-meta.css
+    # 关键交互资源自托管，不再依赖 cdn.cbd.int（pjax / 懒加载 / 灯箱 / 提示条 / 预取 / 进度条）
+    lazyload: /js/third-party/lazyload/lazyload.iife.min.js
+    pjax: /js/third-party/pjax/pjax.min.js
+    fancybox: /js/third-party/fancybox/fancybox.umd.js
+    fancybox_css: /css/third-party/fancybox/fancybox.css
+    snackbar: /js/third-party/snackbar/snackbar.min.js
+    snackbar_css: /css/third-party/snackbar/snackbar.min.css
+    instantpage: /js/third-party/instantpage/instantpage.js
+    pace_default_css: /css/third-party/pace/progress_bar.css
     # main_css:
     # main:
     # utils:

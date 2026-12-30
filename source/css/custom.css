@@ -1225,4 +1225,19 @@ body[data-type="categories"] #tag #tag-page-tags a .tagsPageCount {
   #post-info .post-title {
     text-shadow: 0 1px 3px rgba(0, 0, 0, .7), 0 2px 14px rgba(0, 0, 0, .55);
   }
+
+  /* 移动端长文段落间距偏紧（主题默认 1em 左右），放开一点阅读节奏 */
+  #article-container.post-content p {
+    margin-bottom: 1.25em;
+    line-height: 1.85;
+  }
+}
+
+/* 文章页大标题：桌面两行时让行宽均衡，避免「…1 次清 / 缓存」这种末行孤字；
+   限制行宽在 18em 内，长标题稳定两行。移动端保持原生换行（balance 会把 2 行挤成 3 行） */
+@media screen and (min-width: 769px) {
+  #post-info .post-title {
+    text-wrap: balance;
+    max-width: 18em;
+  }
 }

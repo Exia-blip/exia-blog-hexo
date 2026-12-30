@@ -39,13 +39,16 @@
       if (theme.post_meta.post.date_type)
         span.post-meta-date
           if (theme.post_meta.post.date_type === 'both')
+            - let sameDay = date(page.date, 'YYYY-MM-DD') === date(page.updated, 'YYYY-MM-DD')
             i.anzhiyufont.anzhiyu-icon-calendar-days.post-meta-icon
             span.post-meta-label= _p('post.created')
             time.post-meta-date-created(itemprop="dateCreated datePublished" datetime=date_xml(page.date) title=_p('post.created') + ' ' + full_date(page.date))=date(page.date, config.date_format)
-            span.post-meta-separator
-            i.anzhiyufont.anzhiyu-icon-history.post-meta-icon
-            span.post-meta-label= _p('post.updated')
-            time.post-meta-date-updated(itemprop="dateCreated datePublished" datetime=date_xml(page.updated) title=_p('post.updated') + ' ' + full_date(page.updated))=date(page.updated, config.date_format)
+            //- 同日修改不重复渲染「更新于」（与发布日期一模一样只是噪声）
+            if !sameDay
+              span.post-meta-separator
+              i.anzhiyufont.anzhiyu-icon-history.post-meta-icon
+              span.post-meta-label= _p('post.updated')
+              time.post-meta-date-updated(itemprop="dateCreated datePublished" datetime=date_xml(page.updated) title=_p('post.updated') + ' ' + full_date(page.updated))=date(page.updated, config.date_format)
           else
             - let data_type_update = theme.post_meta.post.date_type === 'updated'
             - let date_type = data_type_update ? 'updated' : 'date'
@@ -62,14 +65,12 @@
         span.post-meta-wordcount
           if theme.wordcount.post_wordcount
             i.anzhiyufont.anzhiyu-icon-file-word.post-meta-icon(title=i18n_t("文章字数", "Word count"))
-            span.post-meta-label(title=i18n_t("文章字数", "Word count"))= _p('post.wordcount') + ':'
-            span.word-count(title=i18n_t("文章字数", "Word count"))= wordcount(page.content)
+            span.word-count(title=i18n_t("文章字数", "Word count"))= wordcount(page.content) + i18n_t(' 字', ' chars')
             if theme.wordcount.min2read
               span.post-meta-separator
           if theme.wordcount.min2read
             i.anzhiyufont.anzhiyu-icon-clock.post-meta-icon(title=i18n_t("阅读时长", "Reading time"))
-            span.post-meta-label(title=i18n_t("阅读时长", "Reading time"))= _p('post.min2read') + ':'
-            span= min2read(page.content, {cn: 350, en: 160}) + _p('post.min2read_unit')
+            span(title=i18n_t("阅读时长", "Reading time"))= min2read(page.content, {cn: 350, en: 160}) + _p('post.min2read_unit')
     
       //- for pv and count
       mixin pvBlock(parent_id,parent_class,parent_title)

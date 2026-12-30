@@ -6,6 +6,9 @@ div
   if theme.dynamic_color && theme.dynamic_color.enable
     script(src=url_for('/js/dynamic-color.js'))
 
+  //- Waline 同域反代 GET 请求的一次重试（冷启动 / 504 时评论数与阅读量不会停在 spinner）
+  script(src=url_for('/js/waline-retry.js'))
+
   //- AOS 滚动进场动画：aos.js 后紧接初始化脚本
   if theme.dynamicEffect && theme.dynamicEffect.aos && theme.dynamicEffect.aos.enable
     script(src=url_for(theme.asset.aos))
@@ -107,8 +110,8 @@ div
 
   //- 即刻依赖waterfall
   script(async data-pjax src=url_for(theme.asset.waterfall))
-  //- 文章二维码
-  script(src='https://cdn.cbd.int/qrcodejs@1.0.0/qrcode.min.js')
+  //- 文章二维码（本地化，原 https://cdn.cbd.int/qrcodejs@1.0.0/qrcode.min.js）
+  script(src=url_for('/js/third-party/qrcode/qrcode.min.js'))
   //- 右键菜单
   if (theme.rightClickMenu && theme.rightClickMenu.enable)
     script(src=url_for(theme.asset.right_click_menu_js))
