@@ -1404,6 +1404,22 @@ CDN:
     snackbar_css: /css/third-party/snackbar/snackbar.min.css
     instantpage: /js/third-party/instantpage/instantpage.js
     pace_default_css: /css/third-party/pace/progress_bar.css
+    # 第二批自托管（2026-12-31）：把页面实际还会从 cdn.cbd.int 拉取的资源全部收回本地
+    pace_js: /js/third-party/pace/pace.min.js
+    waterfall: /js/third-party/waterfall/waterfall.js
+    accesskey_js: /js/third-party/accesskey/accesskey.js
+    countup_js: /js/third-party/countup/countup.js
+    sharejs: /js/third-party/sharejs/social-share.min.js
+    sharejs_css: /css/third-party/sharejs/share.min.css
+    typed: /js/third-party/typed/typed.umd.js
+    flickr_justified_gallery_js: /js/third-party/flickr-gallery/fjGallery.min.js
+    flickr_justified_gallery_css: /css/third-party/flickr-gallery/fjGallery.css
+    # mermaid 11.12.2（仅 a1b2c3d4 那篇有图时才会按需加载）。原文件有一条 31 个短横线的
+    # 行落在 JS 模板字符串里，会命中 hexo-front-matter 的「正文中 --- 分隔符」规则导致
+    # 整个文件被当 YAML 解析而拷贝失败；已把那行短横线换成等号（仅影响错误提示文案）。
+    mermaid: /js/third-party/mermaid/mermaid.min.js
+    # 图标字体（anzhiyufont，woff2/woff/ttf/eot 与 CSS 同目录，被 /css/* 的一年 immutable 覆盖）
+    ali_iconfont_css: /css/third-party/iconfont/anzhiyufont.css
     # main_css:
     # main:
     # utils:

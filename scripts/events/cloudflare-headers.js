@@ -56,7 +56,9 @@ const ASSET_RULES = `# 注意：多个规则命中同一路径时 CF 会「追�
 // CSP 的取舍：
 //   script-src 留 'unsafe-inline' 'unsafe-eval' 是没办法——主题有大量内联初始化和
 //   内联 onclick，hexo 没有 nonce 机制。CSP 在这里的价值不是防 XSS，是**限制可执行
-//   代码的来源**：cbd.int 上的脚本被替换成恶意内容时，只能从白名单里的域加载。
+//   代码的来源**。2026-12-31 第二批自托管后页面已不再从 cdn.cbd.int 加载任何脚本 /
+//   样式 / 字体，白名单里一并移除该域（保留 static.cloudflareinsights.com 仅作 CF
+//   边缘注入时的兜底，实际响应带 no-transform 不会注入）。
 //   img/media 放开 https: 是因为友链头像、B 站封面分散在几十个域，逐条列出只会
 //   在每次加友链时挂图。脚本/样式/字体不放开。
 const SECURITY_HEADERS = `/*
@@ -65,7 +67,7 @@ const SECURITY_HEADERS = `/*
   X-Frame-Options: SAMEORIGIN
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: geolocation=(), camera=(), microphone=()
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.cbd.int https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://cdn.cbd.int; img-src 'self' data: blob: https:; font-src 'self' data: https://cdn.cbd.int; media-src 'self' blob: https:; connect-src 'self' https://api.injahow.cn https://img2color-go.vercel.app https://cdn.cbd.int; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' blob: https:; connect-src 'self' https://api.injahow.cn https://img2color-go.vercel.app; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
 `;
 
 // HTML 页面：浏览器不缓存、边缘缓存 60 秒。

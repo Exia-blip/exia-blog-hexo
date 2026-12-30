@@ -77,5 +77,13 @@ hexo.extend.filter.register('after_render:html', function (str) {
     str = str.replace('</head>', scripts + '</head>');
   }
 
+  // 3) 评分星星图本地化。插件模板（index.css）把 .bangumi-starstop / .bangumi-starlight
+  //    的背景图硬编码成 cdn.jsdelivr.net/npm/hexo-bilibili-bangumi@.../rate_star_2x.png，
+  //    这里在产物里换成本地 /img/bangumis/rate_star_2x.png（?v= 由 image-assets 统一补）。
+  str = str.replace(
+    /https:\/\/cdn\.jsdelivr\.net\/npm\/hexo-bilibili-bangumi@[^/]+\/lib\/img\/rate_star_2x\.png/g,
+    '/img/bangumis/rate_star_2x.png'
+  );
+
   return str;
 });
