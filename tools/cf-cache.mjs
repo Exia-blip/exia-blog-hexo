@@ -100,10 +100,15 @@ async function purge(args) {
   // 三个来源，按优先级：命令行参数 → CF_PURGE_URLS（dispatch 输入）→ CF_DEFAULT_URLS（仓库清单）。
   // 清单来源必须由脚本打印，不能由 workflow 里的 echo 打印：Actions 会把 echo 的命令行本身
   // 回显进日志，grep 时「命令文本」和「实际输出」长得一样（2026-12-16 因此误判过一次）。
+  // workflow_dispatch 的 inputs 是单行 input，newline 会被浏览器折成空格，所以换行、
+  // 空格、逗号都当分隔符；URL 本身不含这些字符。先按行剥 # 注释再拆。
   const parse = (raw) =>
     raw
       .split(/\r?\n/)
-      .map((l) => l.replace(/#.*$/, '').trim()) // 清单文件允许 # 注释行
+      .map((l) => l.replace(/#.*$/, ''))
+      .join(' ')
+      .split(/[\s,]+/)
+      .map((l) => l.trim())
       .filter((l) => /^https?:\/\//.test(l));
 
   let urls = args.map((a) => a.trim()).filter(Boolean);
