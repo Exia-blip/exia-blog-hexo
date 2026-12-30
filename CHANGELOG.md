@@ -4,6 +4,39 @@
 
 ---
 
+## [2026-12-30] — 刷新探针统计与旧文时间限定
+
+对应提交：`c860924`（`chore(probe): 刷新 12 月探针统计到 251 行，旧文补时间限定`）、`9d405c6`（`docs(probe): 台账补记 12-30 统计刷新后的旧文时间限定`）。
+
+### Changed
+
+- `source/_data/probe-stats.json`：从 `origin/probe:waline/2026-12.jsonl`（251 行）用 `node tools/probe-report.mjs --file` 重算。统计窗口由 12-02~12-09（47 行 / 7.1 天）变为 **12-02 → 12-30（251 行 / 27.7 天）**；`schedule` 组从 0 变为 66 轮（间隔中位 22961s、保留率 16%、comment TTFB 5411ms）；`external-cron` 仍只有 1 轮假数据；无来源 12 行（5%）、失败 27 行。
+- `source/_posts/probe-source-attribution.md`、`source/_posts/probe-arrival-compare.md`：旧文里手写的「32 行 / 7 天」「0 轮 / 空表」加上「发稿时（2026-12-10）」时间限定，并补 12-30 刷新注记；未改写原文结论。
+- `source/_data/revisions.yml`：补两条 `口径失准` 台账（`probe-source-attribution`、`probe-arrival-compare`）。
+
+### Verification
+
+- 11 道闸门全绿；注入后的表格 token 与产物一致，旧文时间限定已落地。
+- 顺带确认 `Home Cache Guard` 最新 run `52703308864` 已 success，12-28 的两次红已自行恢复。
+
+## [2026-12-29] — 首页按钮实点排查新文与提交时间补记
+
+对应提交：`e8f9d8a`（`docs: README 版本表与 CHANGELOG 补 12-28 精确提交时间`）、`fe9ec32`（`新文：按钮套在链接里，onclick 把跳转拦掉了——首页「更多推荐」实点排查`）。12-28 条目下 `0ac5c79` / `e7605b2` / `d0b7d3b` / `2fef461` 的本地提交时间也在 12-29 凌晨，统一按 UTC 归在 12-28 条目。
+
+### Changed
+
+- `README.md` 版本表与 `CHANGELOG.md` 补记 12-28 提交的精确时间（`Asia/Shanghai` 与 GitHub UTC 双标注，附跨零点口径说明）。
+- 探针到期提醒 prompt 末尾精简为「推送成功。」；触发时间 2027-03-02 09:00 +08:00 与轮换步骤不变。
+- IAB 手动触发 `e8f9d8a` 的 Deploy（`52343007891`）成功，后续自动 Cache Purge（`52343180447`）成功。
+
+### Added
+
+- 新文 `source/_posts/onclick-inside-anchor-todaycard.md`（abbrlink `d3b9e473`，封面 `cover-39`）：以无头 Chrome 实点还原首页「更多推荐」按钮的行为——内联 `onclick` 用 `stopPropagation()` + `preventDefault()` 拦掉父级 `a#todayCard` 跳转、改调 `hideTodayCard()` 展开 6 张置顶卡；附修复后的 `top.pug` 与 i18n 同步。
+
+### Verification
+
+- 11 道闸门全绿；文章页 / `sitemap.xml` / `search.xml` / `atom.xml` / 首页收录与 `og:image` 正常；线上关键 URL、旧资源 410、反代与旧域 301 体检通过。
+
 ## [2026-12-28] — 首页按钮修复、英文追番同步与交付新文
 
 对应提交（时间按 `Asia/Shanghai`，括号为 GitHub Actions 显示的 UTC）：`d7c496d`（12-28 00:22 / 12-27 16:22Z）、`0ac5c79`（12-29 00:38 / 12-28 16:38Z）、`e7605b2`（12-29 00:44 / 12-28 16:44Z）、`d0b7d3b`（12-29 00:49 / 12-28 16:49Z）、`2fef461`（12-29 00:53 / 12-28 16:53Z）。
