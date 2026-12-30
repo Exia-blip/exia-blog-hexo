@@ -152,9 +152,9 @@ git clone --depth 1 -b <目标tag> https://github.com/anzhiyu-c/hexo-theme-anzhi
 
 | 日期 | 时间 | 提交 | 更新内容 |
 | --- | --- | --- | --- |
+| 2026-12-30 | 23:45 | `fc78e04` | 六个关键 CDN 资源自托管 + qrcode 本地化；封面/banner 压图 4.18→3.46MB；文章页标题 balance、meta 精简、移动段距；Waline GET 重试 |
 | 2026-12-30 | 23:01 | `c860924` | 刷新 `probe-stats.json` 至 251 行（12-02→12-30），两篇探针旧文补时间限定；台账 `9d405c6` |
 | 2026-12-29 | 01:04 | `fe9ec32` | 新文《按钮套在链接里，onclick 把跳转拦掉了：首页「更多推荐」的一次实点排查》 |
-| 2026-12-29 | 00:56（12-28 16:56Z） | `e8f9d8a` | README 版本表与 CHANGELOG 补 12-28 精确提交时间（本地 / UTC 双标注） |
 
 完整变更明细（含背景、增删项与验证结果）见 **[CHANGELOG.md](CHANGELOG.md)**；影响旧文写法的改动另记在 `source/_data/revisions.yml`。
 

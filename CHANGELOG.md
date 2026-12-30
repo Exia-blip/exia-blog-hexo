@@ -4,6 +4,24 @@
 
 ---
 
+## [2026-12-30] — 资源自托管、封面压图与文章页排版优化
+
+对应提交：`fc78e04`（`perf: 关键 CDN 资源自托管、封面/banner 压图、文章页排版与 Waline 请求重试`）。
+
+### Changed
+
+- **六个关键 CDN 资源自托管**（`_config.anzhiyu.yml` 的 `CDN.option` 覆盖 + 文件落到 `source/js/third-party/`、`source/css/third-party/`）：`lazyload`（vanilla-lazyload 19.1.3）、`pjax`（0.2.8）、`fancybox`（@fancyapps/ui 6.1.6 JS+CSS）、`snackbar`（node-snackbar 0.1.16 JS+CSS）、`instantpage`（instant.page 5.2.0）、`pace_default_css`（progress_bar 1.1.10）；另把模板里写死外链的 `qrcode.min.js`（qrcodejs 1.0.0）改到本地 `/js/third-party/qrcode/`。首页 `cdn.cbd.int` 外链从 18 处降到 4 处（剩余 `pace_js`、`waterfall`、`accesskey_js`、`ali_iconfont_css`，非本次范围）。
+- **封面与 banner 压图**（20 个文件，4.18MB → 3.46MB）：`cover-32..40` 的 `.webp` 重压 quality 72（如 cover-39 148→118KB、cover-32 91→72KB）、`.jpg` quality 78、`.og.jpg` quality 80；`banner-v3.webp` 182→140KB、`banner-v3.jpg` 354→222KB。页面里 `.webp` 引用带 `?v=<内容哈希>` 自动换键；og/json-ld 走裸 `.jpg` URL 需部署后显式 purge。
+- **文章页排版**：`themes/anzhiyu/layout/includes/header/post-info.pug` 同名日不再重复渲染「更新于」；字数与阅读时长合并为图标 + 数值的紧凑写法（`1.9k 字 · 7分钟`）；`source/css/custom.css` 桌面端标题加 `text-wrap: balance` + `max-width: 18em`，移动端正文段落 `margin-bottom: 1.25em; line-height: 1.85`。
+
+### Added
+
+- `source/js/waline-retry.js`（挂 `additional-js.pug`，早于评论脚本加载）：只拦截同源 `/api/waline` 的 GET 请求，网络错误或 408/502/503/504 时 700ms 后重试一次；不重试 POST（评论提交不自动重发），不改其他域名。用于消除 Vercel 冷启动时首屏评论数/阅读量偶发 `Failed to fetch` 停在 spinner 的问题。
+
+### Verification
+
+- 11 道闸门全绿；本地渲染核对：桌面标题两行均衡、移动端标题保持两行、`post-meta` 无重复日期、移动端段落 20px/29.6px；`?v=` 哈希随内容更新（`verify-asset-version` 通过）。
+
 ## [2026-12-30] — 刷新探针统计与旧文时间限定
 
 对应提交：`c860924`（`chore(probe): 刷新 12 月探针统计到 251 行，旧文补时间限定`）、`9d405c6`（`docs(probe): 台账补记 12-30 统计刷新后的旧文时间限定`）。
