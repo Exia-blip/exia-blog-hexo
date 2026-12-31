@@ -152,6 +152,8 @@ git clone --depth 1 -b <目标tag> https://github.com/anzhiyu-c/hexo-theme-anzhi
 
 | 日期 | 时间 | 提交 | 更新内容 |
 | --- | --- | --- | --- |
+| 2027-01-01 | 00:23 | `8a026b6` | 补齐 `sharejs` 图标字体（`/css/third-party/fonts/iconfont.*`），消掉文章页分享按钮 404 |
+| 2027-01-01 | 00:10 | `761af7a` | Waline 默认表情包（89 张 weibo png + info.json）落到本地；友链朋友圈管理面板 logo 与默认头像本地化 |
 | 2026-12-31 | 00:57 | `7c22edd` | 第二批 CDN 资源自托管（pace/waterfall/accesskey/countup/sharejs/typed/flickr/mermaid/图标字体）+ 追番星级/房间/关于页图片本地化；移除 cbd preconnect 与 CSP 白名单 |
 | 2026-12-30 | 23:45 | `fc78e04` | 六个关键 CDN 资源自托管 + qrcode 本地化；封面/banner 压图 4.18→3.46MB；文章页标题 balance、meta 精简、移动段距；Waline GET 重试 |
 | 2026-12-30 | 23:01 | `c860924` | 刷新 `probe-stats.json` 至 251 行（12-02→12-30），两篇探针旧文补时间限定；台账 `9d405c6` |

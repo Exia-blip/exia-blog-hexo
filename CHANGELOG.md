@@ -4,6 +4,24 @@
 
 ---
 
+## [2027-01-01] — Waline 表情包与友链朋友圈图片本地化
+
+对应提交：`761af7a`（表情包 + 朋友圈图片）、`8a026b6`（sharejs 图标字体）。
+
+### Changed
+
+- **Waline 默认表情包收回本地**：客户端内置 `//unpkg.com/@waline/emojis@1.1.0/weibo`，而 CSP `connect-src` 只放行 `'self'` 与两个接口域，拉 `info.json` 会被直接拦掉。整包（`info.json` + 89 张 png，约 275KB，附原包 GPL-3.0 `LICENSE`）落到 `source/img/emojis/weibo/`，`_config.anzhiyu.yml` 的 `waline.option.emoji` 设为 `[/img/emojis/weibo]`。`reaction` 未显式开启，维持原行为（不显示反应图标，故未下 tieba 的 6 张图）。
+- **友链朋友圈两处外链本地化**（`source/js/friends/index.js`）：管理面板 logo `npm.elemecdn.com/anzhiyu-theme-static@1.1.2/img/friends-login-logo.svg` → `/img/friends/login-logo.svg`（44KB）；头像加载失败兜底 `sdn.geekzu.org/avatar/57d8…`（302 到 gravatar）→ `/img/friends/default-avatar.jpg`（2.7KB）。
+
+### Fixed
+
+- **分享按钮图标 404**：上一轮本地化 `sharejs` 只带了 JS+CSS，`share.min.css` 里 `@font-face` 引用的 `../fonts/iconfont.{eot,woff,ttf,svg}` 没落盘，文章页实际请求 `/css/third-party/fonts/iconfont.woff|ttf` 404。从原包 `butterfly-extsrc@1.1.3/sharejs/dist/fonts/` 补齐四件套到 `source/css/third-party/fonts/`（字节数与原包一致），保持原 dist 的 `css/` + `fonts/` 相对布局，不改 CSS。
+
+### Verification
+
+- 11 道闸门全绿；无头 Chrome 实点文章页评论区表情按钮：`info.json` 与 89 张表情图全部从 `/img/emojis/weibo/` 200 加载，`unpkg` 请求 0 次；页面 404/失败请求清零，分享图标字体正常加载。
+- 全站产物扫描（HTML 属性 + CSS `url()`）无本地引用指向不存在的文件。
+
 ## [2026-12-31] — 第二批 CDN 外链自托管与 CSP 收紧
 
 对应提交：`7c22edd`（`perf: 第二批 CDN 外链自托管，页面请求不再依赖 cbd/cdnjs/elemecdn`）。
