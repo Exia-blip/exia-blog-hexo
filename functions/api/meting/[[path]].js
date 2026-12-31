@@ -17,10 +17,15 @@
  *   不能让 Workers 把音频流拉回来再转一遍。
  *
  * 注意：
+ *   - 上游歌单（type=playlist 等）返回的 JSON 里，每首歌的 url / pic / lrc 都是
+ *     **绝对地址** https://api.injahow.cn/meting/?...（实测 153 首共 459 处）。
+ *     只改前端的 meting_api 不够：APlayer 会照着这些地址直连，CSP connect-src 'self'
+ *     直接拦掉歌词和封面（控制台 "violates ... connect-src"），音乐只剩个能播的壳。
+ *     所以 JSON 响应体里要把上游 origin 改写成 /api/meting/，整条链路才真的同域。
  *   - 上游返回的 302 Location 是带时效的签名地址，统一 no-store，避免边缘缓存
  *     把过期链接继续发出去。
- *   - 上游可能已 gzip；剥掉 content-encoding/length 后交给 _middleware.js 的
- *     shapeEncoding 统一重压（与 api/waline 同一套处理）。
+ *   - 上游可能已 gzip；这里解成字节后交给 _middleware.js 的 shapeEncoding
+ *     统一重压（与 api/waline 同一套处理）。JSON 分支用 .text() 取明文再改写。
  *   - 音频 302 通常 <1s，取 8s 超时；到点回 504 JSON，播放器拿到明确失败，
  *     不会一直 pending。
  */
@@ -99,13 +104,21 @@ export async function onRequest(context) {
   }
   out.set('Cache-Control', 'no-store');
 
-  const body = upstream.status === 204 || upstream.status === 304 || req.method === 'HEAD'
-    ? null
-    : await upstream.arrayBuffer();
+  const body =
+    upstream.status === 204 || upstream.status === 304 || req.method === 'HEAD'
+      ? null
+      : await responseBody(upstream, out);
 
   return new Response(body, {
     status: upstream.status,
     statusText: upstream.statusText,
     headers: out,
   });
+}
+
+/** JSON 歌单里的绝对上游地址必须改回同域，否则 APlayer 会绕过反代直连 */
+async function responseBody(upstream, out) {
+  if (!/json/i.test(out.get('content-type') || '')) return upstream.arrayBuffer();
+  const text = await upstream.text();
+  return text.replace(/(?:https?:)?\/\/api\.injahow\.cn\/meting\//g, '/api/meting/');
 }
