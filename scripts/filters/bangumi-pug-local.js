@@ -14,6 +14,9 @@
  *    所以在 <head> 里挂一个捕获阶段的 error 监听：无论图片是服务端输出还是
  *    后来动态插入，只要在 .bangumi-picture 里加载失败，就换成占位图。
  *    必须放 head，否则首屏图片的错误事件在脚本执行前就已经过去了。
+ *    同一个脚本里再挂一个捕获阶段的 load 监听：封面真正落地（naturalWidth≥2，
+ *    排除 1×1 透明占位 gif）后给 .bangumi-picture 打 data-bgm-loaded="1"，
+ *    供 custom.css 的封面骨架屏扫光收尾。
  */
 const pug = require('pug');
 
@@ -57,6 +60,7 @@ hexo.extend.filter.register('after_render:html', function (str) {
     fallback =
       '<script data-bgm-fallback>' +
       '(function(){var FB=' + JSON.stringify(fb) + ';' +
+      // ① 封面加载失败：换成本地占位图，同时给骨架屏收尾（占位图会盖住扫光）
       'document.addEventListener("error",function(e){' +
       'var t=e.target;' +
       'if(!t||t.tagName!=="IMG"||!t.closest||!t.closest(".bangumi-picture"))return;' +
@@ -68,7 +72,19 @@ hexo.extend.filter.register('after_render:html', function (str) {
       't.removeAttribute("srcset");' +
       'e.stopImmediatePropagation();' +
       't.src=FB;' +
-      '},true);})();' +
+      'var p=t.closest(".bangumi-picture");if(p)p.setAttribute("data-bgm-loaded","1");' +
+      '},true);' +
+      // ② 骨架屏收尾（custom.css 的 .bangumi-picture::before 扫光）：
+      //    真实封面画上去后停掉动画。懒加载占位是 1×1 透明 gif，
+      //    naturalWidth 只有 1，必须排除，否则图片一插进来就误判成已加载。
+      'document.addEventListener("load",function(e){' +
+      'var t=e.target;' +
+      'if(!t||t.tagName!=="IMG")return;' +
+      'var p=t.closest&&t.closest(".bangumi-picture");' +
+      'if(!p||t.naturalWidth<2)return;' +
+      'p.setAttribute("data-bgm-loaded","1");' +
+      '},true);' +
+      '})();' +
       '</script>';
   }
 

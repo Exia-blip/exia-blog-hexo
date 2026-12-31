@@ -35,6 +35,7 @@
     '--anzhiyu-theme-op-deep',
     '--anzhiyu-lighttext',
     '--anzhiyu-bar-background',
+    '--anzhiyu-on-theme',
   ];
   var DEFAULT_HUE = 270; // #425AEF 的 OKLCH 色相（约 270°），灰度图兜底
   var MIN_C = typeof cfg.min_chroma === 'number' ? cfg.min_chroma : 0.1;
@@ -174,6 +175,9 @@
       '--anzhiyu-theme-op-deep': rgba(primary, 0.87),
       '--anzhiyu-lighttext': primary,
       '--anzhiyu-bar-background': bar,
+      // 压在主题色实心块上的文字色：亮色主色是深色调（tone≈40）配白字；
+      // 暗色主色是浅色调（tone≈80）配近黑字。两边都被上面的 4.5:1 兜底覆盖。
+      '--anzhiyu-on-theme': dark ? '#14131a' : '#ffffff',
     };
   }
 

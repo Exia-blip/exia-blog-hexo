@@ -324,6 +324,69 @@ figure.highlight {
     gap: 14px;
   }
 }
+/* 封面骨架屏：B 站图床的封面出来得慢，慢的时候格子一片纯色像坏了。
+   懒加载占位是 1×1 透明 gif，所以只要在 .bangumi-picture 底下铺一层
+   横向扫光（::before，z-index:0），真实封面（img，z-index:1）一画上去
+   就自然盖住；加载成功 / 失败兜底时由 bangumi-pug-local.js 的捕获监听
+   打上 data-bgm-loaded="1"，扫光停掉并淡出（不再空转动画）。
+   选择器带 #page #article-container：插件样式是后注入的 <style>，
+   同级选择器会被它压掉。 */
+#page #article-container .bangumi-container .bangumi-item .bangumi-picture {
+  position: relative;
+}
+#page #article-container .bangumi-container .bangumi-item .bangumi-picture::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  /* 用插件自己的两套底色（浅 #eef3f8 / 深 #29313d），比 --anzhiyu-secondbg
+     在白卡片上可见得多，也和后文的封面兜底占位同一色阶 */
+  background-color: var(--bangumi-surface-strong, var(--anzhiyu-secondbg));
+  background-image: linear-gradient(
+    100deg,
+    rgba(255, 255, 255, 0) 28%,
+    rgba(255, 255, 255, .65) 50%,
+    rgba(255, 255, 255, 0) 72%
+  );
+  background-size: 220% 100%;
+  background-repeat: no-repeat;
+  animation: bgm-skeleton-shimmer 1.35s linear infinite;
+  opacity: 1;
+  transition: opacity .35s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+[data-theme='dark'] #page #article-container .bangumi-container .bangumi-item .bangumi-picture::before {
+  background-image: linear-gradient(
+    100deg,
+    rgba(255, 255, 255, 0) 28%,
+    rgba(255, 255, 255, .10) 50%,
+    rgba(255, 255, 255, 0) 72%
+  );
+}
+#page #article-container .bangumi-container .bangumi-item .bangumi-picture img {
+  position: relative;
+  z-index: 1;
+}
+#page #article-container .bangumi-container .bangumi-item .bangumi-picture[data-bgm-loaded='1']::before {
+  animation: none;
+  opacity: 0;
+}
+@keyframes bgm-skeleton-shimmer {
+  from {
+    background-position: 130% 0;
+  }
+  to {
+    background-position: -130% 0;
+  }
+}
+/* 关掉系统动效偏好时只留静态底色（与扫光起始态一致），不要闪烁 */
+@media (prefers-reduced-motion: reduce) {
+  #page #article-container .bangumi-container .bangumi-item .bangumi-picture::before {
+    animation: none;
+    background-image: none;
+  }
+}
 
 /* ============ 朋友圈页 /fcircle/ ============ */
 /* 顶部卡片文字是白色，但 default banner 是浅色云图，白字压上去几乎看不清。
@@ -1239,5 +1302,65 @@ body[data-type="categories"] #tag #tag-page-tags a .tagsPageCount {
   #post-info .post-title {
     text-wrap: balance;
     max-width: 18em;
+  }
+}
+
+/* ===========================================================
+   文章页头部标签胶囊（跟随动态主题色）
+   主题把 #post-firstinfo 里的标签做成纯白文字 + opacity .8，压在头图上
+   辨识度弱，和前面「原创 / 分类」两个圆角块也不成组。改成圆角胶囊：
+   底色用 dynamic-color.js 写入的实心主题色，文字用同套色板给的
+   --anzhiyu-on-theme（亮色白字 / 暗色近黑字，两边都过主题色的 4.5:1
+   对比度兜底），悬停切到主题色的深档。无种子页（或脚本未跑）时回落到
+   主题默认蓝 + 白字，不至于出现白底白字。
+   移动端保持主题原行为（隐藏）：标题区一排摆不下三个胶囊。
+   =========================================================== */
+#post-info #post-firstinfo .meta-firstline .article-meta.tags {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 1.2rem;
+}
+#post-info #post-firstinfo .meta-firstline .article-meta__tags {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 10px;
+  margin-right: 0;
+  border-radius: 999px;
+  background: var(--anzhiyu-theme, #425aef);
+  color: var(--anzhiyu-on-theme, #fff);
+  font-size: .82rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 1;
+  text-decoration: none;
+  box-shadow: 0 2px 10px var(--anzhiyu-theme-op);
+  transition: background .25s ease, transform .25s ease, box-shadow .25s ease;
+}
+#post-info #post-firstinfo .meta-firstline .article-meta__tags > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+}
+#post-info #post-firstinfo .meta-firstline .article-meta__tags .anzhiyu-icon-hashtag::before {
+  font-size: .82em;
+  opacity: .7;
+}
+#post-info #post-firstinfo .meta-firstline .article-meta__tags:hover {
+  background: var(--anzhiyu-theme-deep, #3461d9);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px var(--anzhiyu-theme-op);
+}
+/* 暗色下没有种子（脚本没跑 / 无头图页）时 --anzhiyu-theme 回落到主题配置的
+   深黄 #f2b94b，白字压不住，这里把回退文字色改成近黑；有种子页仍走
+   dynamic-color.js 给的 --anzhiyu-on-theme（本来就是近黑） */
+[data-theme='dark'] #post-info #post-firstinfo .meta-firstline .article-meta__tags {
+  color: var(--anzhiyu-on-theme, #14131a);
+}
+@media screen and (max-width: 768px) {
+  #post-info #post-firstinfo .meta-firstline .article-meta.tags {
+    display: none;
   }
 }
