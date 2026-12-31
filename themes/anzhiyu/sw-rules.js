@@ -65,9 +65,6 @@ module.exports.config = {
   },
 };
 
-/** 跳过处理番剧封面 */
-module.exports.skipRequest = request => request.url.startsWith("https://i0.hdslb.com");
-
 /**
  * 缓存列表
  * @param clean 清理全站时是否删除其缓存
@@ -134,4 +131,4 @@ module.exports.ejectValues = (hexo, rules) => {
  * @return {boolean} 返回 true 表示跳过该请求
  */
 module.exports.skipRequest = request =>
-  request.url.startsWith("https://i0.hdslb.com") || request.url.startsWith("https://meting.qjqq.cn");
+  request.url.startsWith("https://meting.qjqq.cn");

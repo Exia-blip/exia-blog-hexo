@@ -33,8 +33,13 @@ hexo.extend.filter.register('after_render:html', function (str) {
   let boot = '';
 
   if (tpl && !str.includes('data-bgm-pug')) {
-    const compiled = pug
+    let compiled = pug
       .compileClient(tpl[1], { compileDebug: false, filename: 'bangumi-card.pug' })
+      // 插件模板把 src 拼成 ('https:' + item.cover.replace(/^https:/, ''))：
+      // 对 https:// 封面是恒等回环，但封面本地化后 cover 是站内相对路径，
+      // 拼出来 https:/img/... 必然加载失败。客户端渲染的 422 张卡全走这个
+      // 分支，load 事件前就整体 error → 全部落进兜底占位图。直接用 item.cover。
+      .replace("('https:' + item.cover.replace(/^https:/, ''))", 'item.cover')
       // 避免模板里出现 </script> 时提前闭合内联脚本
       .replace(/<\/script/gi, '<\\/script');
     boot =
@@ -100,6 +105,13 @@ hexo.extend.filter.register('after_render:html', function (str) {
     /https:\/\/cdn\.jsdelivr\.net\/npm\/hexo-bilibili-bangumi@[^/]+\/lib\/img\/rate_star_2x\.png/g,
     '/img/bangumis/rate_star_2x.png'
   );
+
+  // 4) SSR 兜底：插件服务端渲染的 src 走 ('https:' + cover.replace(/^https:/,''))，
+  //    本地相对路径会被拼成 https:/img/bangumis/（单斜杠）。主题 post_lazyload
+  //    在根 scripts 过滤器之后执行，会把这里的 src 原样挪进 data-lazy-src，
+  //    所以必须在本 filter 里修掉。注意正则里 https: 后不能再写 \/ ——
+  //    那会变成只匹配双斜杠的 https://img/...，永远碰不到误拼串。
+  str = str.replace(/https:(\/img\/bangumis\/)/g, '$1');
 
   return str;
 });
