@@ -4,6 +4,28 @@
 
 ---
 
+## [2027-01-01] — 追番 422 张封面本地化
+
+对应提交：见 README 版本表。
+
+### Added
+
+- `source/img/bangumis/`：419 张番剧封面（按首个使用它的番剧 season id 命名 `.webp`，3 组重复封面共享文件）+ `rate_star_2x.png`（评分星星 sprite，由 `bangumi-pug-local.js` 在产物里替换 jsdelivr 地址）。原图来自 `i0.hdslb.com`，单张约 0.2–1.5MB PNG/JPG（页面显示宽仅 110px）；sharp 统一压成宽 240px webp q78，全部合计 7.8MB（平均 19KB/张，约为原图体积的 2%）。
+
+### Changed
+
+- `source/_data/bangumis.json`、`source/bangumis.json`、`source/en/bangumis.json`（插件 SSR 数据 / 中文分页 fetch / 英文分页 fetch + 英文页构建源）共 422 处 `cover` 从 `https://i0.hdslb.com/...` 改为 `/img/bangumis/<id>.webp`，产物 HTML 里 `data-lazy-src` 会由 image-assets 自动补 `?v=`。
+- `bangumi-pug-local.js` 修掉一个本地化后才暴露的插件 bug：卡片模板把 src 拼成 `('https:' + item.cover.replace(/^https:/, ''))`，对 `https://` 封面是恒等回环，对站内相对路径却拼出 `https:/img/...` 单斜杠死链——客户端渲染的 422 张卡 load 事件前就整体 error，全部落进兜底占位图。预编译产物里改为直接用 `item.cover`，并加一道产物级 `https:(\/img\/bangumis\/)` 修复兜底（第一版正则误写成 `https:\/(\/img\/...)`，`https:\/` 已吃掉斜杠导致永远匹配不到单斜杠串，clean 构建后才暴露）。
+- `themes/anzhiyu/sw-rules.js`：删掉过时的 `i0.hdslb.com` SW 跳过规则（第一处本就被第二处重复赋值覆盖，属死代码；第二处保留 meting.qjqq.cn）。
+
+### Verification
+
+- 11 道闸门全绿（`hexo clean` + 全量 generate 后）。
+- 无头 Chrome 实测 `/bangumis/` 与 `/en/bangumis/`：可见 10 张全部真实 webp（`naturalWidth=240`、无 `data-bgm-fb` 兜底标记、`data-bgm-loaded=1` 骨架屏收尾），翻页后同样；全程 hdslb / jsdelivr / elemecdn 外域请求 0。
+- 抽查 `/img/bangumis/28228775.webp` 等 200 + `image/webp`。
+
+---
+
 ## [2027-01-01] — 文章页标签胶囊跟随主题色 + 番剧封面骨架屏
 
 对应提交：`da4562c`。
