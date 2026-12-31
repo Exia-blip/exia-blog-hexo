@@ -404,6 +404,11 @@ waline:
   option:
     # requiredMeta: [nick, mail]
     # login: enable
+    # 默认表情包是客户端内置的 //unpkg.com/@waline/emojis@1.1.0/weibo，而 CSP 的
+    # connect-src 不放开 unpkg，拉 info.json 会被直接拦掉。整包（info.json + 89 张
+    # png）已落到 source/img/emojis/weibo/，这里显式指到本地目录。
+    emoji:
+      - /img/emojis/weibo
 
 # Twikoo
 # https://github.com/imaegoo/twikoo
