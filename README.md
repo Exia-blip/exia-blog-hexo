@@ -152,6 +152,7 @@ git clone --depth 1 -b <目标tag> https://github.com/anzhiyu-c/hexo-theme-anzhi
 
 | 日期 | 时间 | 提交 | 更新内容 |
 | --- | --- | --- | --- |
+| 2027-01-01 | 03:17 | `85b5791` | 485KB `index.css` 按页面角色拆成 19 个按需分块（首页 485→278KB，-43%；文章页 -39%）；一次编译精确分段、级联顺序不变，pjax 补载由 `/js/css-chunks.js` 负责 |
 | 2027-01-01 | 02:50 | `906f2c8` | 朋友圈 152.6KB 内联 CSS 拆到 `/css/friends.css`（JS 492→338KB），改动态 `import()` + `__createFriendsApp` 工厂兼容 pjax；asset-version/闸门补动态 import 的 `?v=` |
 | 2027-01-01 | 02:45 | `efadb6b` | 全站内联脚本外置：共享块抽成 11 个 `/js/site-*.js`（按语言分版、逐字节校验、每块保持原位置），410 页内联净减约 8.8MB |
 | 2027-01-01 | 02:05 | `26f30ac` | 追番 422 张封面本地化：`i0.hdslb.com` → `/img/bangumis/<id>.webp`（419 文件 7.8MB，原图约 2%）；修插件模板 `https:` 拼接对相对路径拼出死链的 bug；清 sw-rules 过时规则 |

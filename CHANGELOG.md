@@ -4,6 +4,29 @@
 
 ---
 
+## [2027-01-01] — index.css 按页面角色拆分
+
+对应提交：`85b5791`（代码）、见 README 版本表（文档）。
+
+### 背景
+
+主题 `themes/anzhiyu/source/css/index.styl` 把 100+ 个 Stylus/CSS 文件一次编成 485KB 的 `/css/index.css`（gzip 70KB / br 56KB），每页全量下载。其中 `room.css` 58KB 对应的 room 页本站并不存在，`about.styl` 编译后 32KB、`_tags/*` 54KB 在首页/功能页也用不到。
+
+### Changed
+
+- 新增 `scripts/events/a-css-split.js`：在 `before_generate` 包装 `styl` renderer，给 `index.styl` 的每个 `@import` 注入保留型注释标记，并把 `_page/*` 与 `_extra` 通配导入展开成逐文件导入；仅切分**同一次编译**的产物（67 个原子段），不二次编译，避免 `@extend` / `hexo-config` 条件产生偏差。
+- 按原层叠顺序装配 19 个按需分块：`index.css`（核心 168KB，normalize → `_layout`）、`page-common.css`、`page-<role>.css`、`index-tail.css`（`_mode` / `_third-party` / `_search` / `_extra` 全站通用）、`extra-<role>.css`。首页装配 278KB（-43%），文章页 295KB（-39%）；未被引用的 `room` / `album_detail` 分块不落盘。
+- `themes/anzhiyu/layout/includes/head.pug` 增加 `<!--CSS_CHUNKS-->` 占位点与 `/js/css-chunks.js`；构建期 exit 钩子按页面路径角色插入对应 `<link>` 并自带 `?v=<内容哈希>`，先于 `asset-version.js` 执行。
+- `/js/css-chunks.js` 由构建期生成，监听 `pjax:complete` 按目标 URL 补载缺失分块，并按 `want` 顺序锚定前一块插入，保证 pjax 后的层叠顺序与首屏一致，且始终位于 `custom.css` 之前。
+- 把 nib 遗留前缀剥离逻辑抽到 `scripts/lib/strip-legacy-css.js` 供 `scripts/filters/strip-legacy-css-prefix.js` 与拆分钩子共用：原顺序下 `a-` 钩子先于前缀过滤器执行，若切分前不剥离，exit 写盘会把未剥离前缀的核心 CSS 覆盖回 255KB。
+
+### Verification
+
+- 11 道闸门全绿；`index.css` 核心 168167 字节，分块总和与原 485363 字节产物吻合（差额为未生成的 room/album_detail 与标记注释）。
+- 无头 Chrome / CDP 实测中英文首页、关于、朋友圈、友链、音乐、标签、404、文章页：CSS 分块 0 个 4xx、无 `@@CSS_SPLIT` / `CSS_CHUNKS` 残留；暗色模式 `data-theme="dark"` 生效；pjax 首页 → 关于 → 首页补载顺序正确。
+
+---
+
 ## [2027-01-01] — 朋友圈 CSS 外置 + 动态 import
 
 对应提交：`906f2c8`（代码）、见 README 版本表（文档）。
