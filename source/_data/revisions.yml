@@ -207,3 +207,21 @@ entries:
       保留率 16%，external-cron 仍 1 轮假数据——真外部 cron 至今没挂上。
     cause: 同上，probe-stats.json 刷新至 251 行 / 27.7 天。
     status: settled
+
+  - date: '2027-01-01'
+    post: anzhiyu-music-aplayer-meting
+    commit: 664f0d8
+    kind: 机制误判
+    claim: >-
+      站点现在用的是 meting_api: https://api.injahow.cn/meting/?server=:server&type=:type&id=:id&r=:r
+    now: >-
+      浏览器不再直连第三方 API。meting_api 写成 /api/meting/?...，由
+      functions/api/meting/[[path]].js 剥前缀转发到 api.injahow.cn/meting/；
+      source/json/music.json 的 150 条 url/cover/lrc 同步换前缀。302 用
+      redirect:'manual' 原样透传，音频仍跳 126.net 源站，这一跳没变。
+    cause: >-
+      全站收口外部接口：Waline / Vercount / fcircle 已全部同域反代，音乐接口是
+      connect-src 里最后一个真实第三方域。改成反代后 CSP connect-src 收成 'self'，
+      照旧文配直连会被 CSP 静默拦掉，且不产生跨域预检。AI 摘要的
+      summary.tianli0.top 同批改成 /api/tianli。
+    status: settled

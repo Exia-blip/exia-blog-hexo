@@ -4,6 +4,35 @@
 
 ---
 
+## [2027-01-01] — Meting 与 AI 摘要接口同域反代
+
+对应提交：`664f0d8`（接口反代与前端换前缀）、`6aac1dd` + `810dffb`（歌单 JSON 绝对地址改写）。
+
+### Added
+
+- `functions/api/meting/[[path]].js`：`/api/meting/*` → `https://api.injahow.cn/meting/*`。`redirect: 'manual'` 原样透传 302（音频/封面跳 126.net 源站这一跳不变），统一 `no-store` 避免边缘缓存把带时效的签名 URL 继续发出去；上游 8s 超时回 504 JSON。
+- `functions/api/tianli/[[path]].js`：`/api/tianli/*` → `https://summary.tianli0.top/*`。摘要是 POST + JSON body、靠 Referer/key 鉴权，请求头原样透传（只删 CF 生成的那几个），朗读音频 `/audio` 是 GET；10s 超时。
+
+### Changed
+
+- `_config.anzhiyu.yml` 的 `CDN.option.meting_api` 从 `https://api.injahow.cn/meting/?...` 改为 `/api/meting/?...`（`additional-js.pug` 每个页面注入的 `window.meting_api` 随之全站换掉 411 处）；`source/json/music.json` 的 150 条 url/cover/lrc 同步换前缀。
+- `themes/anzhiyu/source/js/anzhiyu/ai_abstract.js` 两处写死的 `https://summary.tianli0.top/`（POST 摘要）与 `/audio?...`（GET 朗读）改为 `/api/tianli/`、`/api/tianli/audio?...`。本站 `post_head_ai_description.mode: local` 平时不请求该域，但切到 `tianli` 或开 `switchBtn` 后也不会再被 CSP 拦掉。
+- `scripts/events/cloudflare-headers.js` 的 CSP `connect-src` 从 `'self' https://api.injahow.cn https://img2color-go.vercel.app` 收成 `connect-src 'self'`。`img2color-go.vercel.app` 只在 `posts/d94f2a17` 的旧配置示例正文里出现，本站动态主题色走 `dynamic-color.js`，无实际请求。
+
+### Changed（文档同步）
+
+- `source/_posts/anzhiyu-music-aplayer-meting.md` 的「坑 1」把「站点现在用的是 `meting_api: https://api.injahow.cn/...`」改成同域反代写法并说明 302 透传没变；`source/_data/revisions.yml` 补一条 `机制误判` 台账。
+
+### Fixed
+
+- **歌单 JSON 里的绝对上游地址**：`type=playlist` 上游返回 153 首歌、459 处 `https://api.injahow.cn/meting/?...` 的 `url`/`pic`/`lrc`。只改前端 `meting_api` 不够——APlayer 会照着这些地址直连，被 `connect-src 'self'` 拦掉歌词/封面（控制台报 CSP 违规）。反代对 JSON 响应体做改写，把这些地址换成 `/api/meting/`。第一版正则按普通 `https://` 写，一处都没匹配到：上游把 JSON 里的斜杠转义成了 `\/`，改成每个 `/` 允许可选转义反斜杠后 459/459 命中（`810dffb`）。
+
+### Verification
+
+- 11 道闸门全绿；线上 `/api/meting/?type=lrc` 200 返回歌词、`type=url|pic` 302 到 126.net 且 `no-store`；`/api/tianli/` POST 拿到上游真实 JSON（`正文长度过短`）、OPTIONS 204，证明转发通。
+- 无头 Chrome 复检 `/music/`：直连 `api.injahow.cn` 0 次、CSP 违规 0、4xx/失败请求 0，浏览器只剩 `p3/m701.music.126.net` 的封面与音频（img/media 白名单内）。线上 CSP `connect-src 'self'`，`window.meting_api` 为 `/api/meting/?...`，`/json/music.json` 150 条全为同域前缀。
+- 全站关键 URL 全 200，旧资源 410、旧域 301、Waline / Vercount / fcircle 反代正常；HTML/CSS/图片/API 缓存头符合分级策略。
+
 ## [2027-01-01] — Waline 表情包与友链朋友圈图片本地化
 
 对应提交：`761af7a`（表情包 + 朋友圈图片）、`8a026b6`（sharejs 图标字体）。

@@ -152,6 +152,8 @@ git clone --depth 1 -b <目标tag> https://github.com/anzhiyu-c/hexo-theme-anzhi
 
 | 日期 | 时间 | 提交 | 更新内容 |
 | --- | --- | --- | --- |
+| 2027-01-01 | 00:52 | `810dffb` | 修 Meting 歌单 JSON 中 459 处绝对上游地址（含 `\/` 转义），音乐页不再直连 `api.injahow.cn`、CSP 违规清零 |
+| 2027-01-01 | 00:39 | `664f0d8` | Meting 音乐接口与 AI 摘要接口同域反代（`/api/meting`、`/api/tianli`）；`music.json` 150 条 URL 换前缀；CSP `connect-src` 收成 `'self'` |
 | 2027-01-01 | 00:23 | `8a026b6` | 补齐 `sharejs` 图标字体（`/css/third-party/fonts/iconfont.*`），消掉文章页分享按钮 404 |
 | 2027-01-01 | 00:10 | `761af7a` | Waline 默认表情包（89 张 weibo png + info.json）落到本地；友链朋友圈管理面板 logo 与默认头像本地化 |
 | 2026-12-31 | 00:57 | `7c22edd` | 第二批 CDN 资源自托管（pace/waterfall/accesskey/countup/sharejs/typed/flickr/mermaid/图标字体）+ 追番星级/房间/关于页图片本地化；移除 cbd preconnect 与 CSP 白名单 |
