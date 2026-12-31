@@ -30,17 +30,35 @@ const ARTIFACTS = {
   'aos.css': /href="\/css\/third-party\/aos\/aos\.css\?v=[0-9a-f]{6,}"/,
 };
 
-/** 纯函数：这页 HTML 缺了哪些接线，返回缺失描述数组（空数组 = 通过） */
-function scanHtml(html) {
+/** 纯函数：这页 HTML 缺了哪些接线，返回缺失描述数组（空数组 = 通过）。
+ * GLOBAL_CONFIG 已外置到 /js/site-config(-en).js：页面引用了它时，
+ * dynamicColor / aos / mainTone 的检查转移到文件内容上（引用本身必须带 ?v=）；
+ * toneSrc 在 GLOBAL_CONFIG_SITE 里，仍留在每页内联，照旧查页面。 */
+function scanHtml(html, siteConfigContent) {
   const missing = [];
   for (const name of Object.keys(ARTIFACTS)) {
     if (!ARTIFACTS[name].test(html)) missing.push(`${name} 未引用或未版本化`);
   }
+  const hasExtRef = /src="\/js\/site-config(-en)?\.js/.test(html);
+  if (hasExtRef) {
+    if (!/src="\/js\/site-config(-en)?\.js\?v=[0-9a-f]{6,}"/.test(html)) {
+      missing.push('site-config 引用未版本化');
+    } else if (!siteConfigContent) {
+      missing.push('引用了外置 site-config 但文件内容为空');
+    } else {
+      const gc = siteConfigContent;
+      if (!/dynamicColor:\s*\{/.test(gc)) missing.push('缺少 GLOBAL_CONFIG.dynamicColor（site-config）');
+      if (!/aos:\s*\{[^}]*selectors/.test(gc)) missing.push('缺少 GLOBAL_CONFIG.aos.selectors（site-config）');
+      if (/mainTone:\s*\{/.test(gc)) missing.push('GLOBAL_CONFIG.mainTone 仍是对象（site-config），旧 coverColor 脚本会和 dynamic_color 抢 --anzhiyu-main');
+      if (!/mainTone:\s*undefined/.test(gc)) missing.push('缺少 GLOBAL_CONFIG.mainTone: undefined（site-config）');
+    }
+  } else {
+    if (!/dynamicColor:\s*\{/.test(html)) missing.push('缺少 GLOBAL_CONFIG.dynamicColor');
+    if (!/aos:\s*\{[^}]*selectors/.test(html)) missing.push('缺少 GLOBAL_CONFIG.aos.selectors');
+    if (/mainTone:\s*\{/.test(html)) missing.push('GLOBAL_CONFIG.mainTone 仍是对象，旧 coverColor 脚本会和 dynamic_color 抢 --anzhiyu-main');
+    if (!/mainTone:\s*undefined/.test(html)) missing.push('缺少 GLOBAL_CONFIG.mainTone: undefined');
+  }
   if (!/toneSrc:\s*'[^']*'/.test(html)) missing.push('缺少 GLOBAL_CONFIG_SITE.toneSrc');
-  if (!/dynamicColor:\s*\{/.test(html)) missing.push('缺少 GLOBAL_CONFIG.dynamicColor');
-  if (!/aos:\s*\{[^}]*selectors/.test(html)) missing.push('缺少 GLOBAL_CONFIG.aos.selectors');
-  if (/mainTone:\s*\{/.test(html)) missing.push('GLOBAL_CONFIG.mainTone 仍是对象，旧 coverColor 脚本会和 dynamic_color 抢 --anzhiyu-main');
-  if (!/mainTone:\s*undefined/.test(html)) missing.push('缺少 GLOBAL_CONFIG.mainTone: undefined');
   return missing;
 }
 
@@ -72,8 +90,21 @@ const GOOD_HTML = `<link rel="stylesheet" href="/css/third-party/aos/aos.css?v=1
 <script>var GLOBAL_CONFIG = { mainTone: undefined, dynamicColor: {"min_chroma":0.1}, aos: {"duration":600,"selectors":{"a":"fade-up"}} };
 var GLOBAL_CONFIG_SITE = { toneSrc: '/img/banner.webp' };</script>`;
 
+// 外置形态：GLOBAL_CONFIG 在 /js/site-config.js，页面只剩引用 + GLOBAL_CONFIG_SITE
+const GOOD_EXT_HTML = `<link rel="stylesheet" href="/css/third-party/aos/aos.css?v=1234567890">
+<script src="/js/third-party/aos/aos.js?v=1234567890"></script>
+<script src="/js/aos-init.js?v=1234567890"></script>
+<script src="/js/dynamic-color.js?v=1234567890"></script>
+<script src="/js/site-config.js?v=1234567890"></script>
+<script>var GLOBAL_CONFIG_SITE = { toneSrc: '/img/banner.webp' };</script>`;
+const GOOD_EXT_CFG = `const GLOBAL_CONFIG = { mainTone: undefined, dynamicColor: {"min_chroma":0.1}, aos: {"duration":600,"selectors":{"a":"fade-up"}} };`;
+
 selftest(GATE, [
   ['好样本零缺失', () => scanHtml(GOOD_HTML).length === 0],
+  ['外置形态好样本零缺失', () => scanHtml(GOOD_EXT_HTML, GOOD_EXT_CFG).length === 0],
+  ['外置引用未版本化被拦', () => scanHtml(GOOD_EXT_HTML.replace('site-config.js?v=1234567890', 'site-config.js'), GOOD_EXT_CFG).some((x) => x.includes('site-config 引用未版本化'))],
+  ['外置文件缺 dynamicColor 被拦', () => scanHtml(GOOD_EXT_HTML, GOOD_EXT_CFG.replace(/dynamicColor:\s*\{[^}]*\},?/, '')).some((x) => x.includes('dynamicColor'))],
+  ['外置文件 mainTone 变对象被拦', () => scanHtml(GOOD_EXT_HTML, GOOD_EXT_CFG.replace('mainTone: undefined', 'mainTone: {"mode":"x"}')).some((x) => x.includes('mainTone'))],
   ['裸引用（无 ?v=）被拦', () => scanHtml(GOOD_HTML.replace('dynamic-color.js?v=1234567890', 'dynamic-color.js')).length > 0],
   ['缺 aos.css 被拦', () => scanHtml(GOOD_HTML.replace(/<link[^>]*aos\.css[^>]*>/, '')).some((x) => x.startsWith('aos.css'))],
   ['缺 toneSrc 被拦', () => scanHtml(GOOD_HTML.replace(/toneSrc:[^\n]*/, '')).some((x) => x.includes('toneSrc'))],
@@ -119,9 +150,21 @@ scanAssert(GATE, 'public 下 HTML 页面', htmlFiles.length, 1);
 
 const withTone = [];
 const badPages = [];
+// 外置 GLOBAL_CONFIG 文件内容缓存（按引用路径）
+const extCfgCache = new Map();
+const readExtCfg = (html) => {
+  const m = html.match(/src="\/js\/(site-config(?:-en)?\.js)\?v=[0-9a-f]{6,}"/);
+  if (!m) return null;
+  const rel = 'js/' + m[1];
+  if (!extCfgCache.has(rel)) {
+    const p = path.join(PUB, rel);
+    extCfgCache.set(rel, fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : '');
+  }
+  return extCfgCache.get(rel);
+};
 for (const file of htmlFiles) {
   const html = fs.readFileSync(file, 'utf8');
-  const missing = scanHtml(html);
+  const missing = scanHtml(html, readExtCfg(html));
   if (missing.length) badPages.push(`${path.relative(PUB, file)}: ${missing.join('；')}`);
   // 种子来源两种：头图 toneSrc，或文章 front-matter 的 main_color（优先）
   const tone = toneSrcOf(html);
