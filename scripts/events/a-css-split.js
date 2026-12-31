@@ -1,0 +1,365 @@
+/* global hexo */
+
+'use strict';
+
+/**
+ * 把主题 CSS 编译产物 index.css 按「原子段」拆开，再按页面角色按需装配。
+ *
+ * 背景：安知鱼的 themes/anzhiyu/source/css/index.styl 一次编译了全部 100+ 个
+ * stylus/css 文件，产物 485KB（br 后 56KB），首页/文章页都付全站所有功能页的样式，
+ * 其中 room.css 58KB、about.styl 编译后数十 KB、_tags/* 45KB 在多数页面根本用不到。
+ *
+ * 做法：
+ * 1. before_render 给 index.styl 的每个 @import 注入保留型注释标记；
+ *    把 _page 与 _extra 下的通配导入展开为逐文件 import，得到精确到源文件的段。
+ * 2. after_render:css 按标记把一次编译的完整 CSS 切成原子段，
+ *    只把「全站核心（normalize → _layout）」作为 index.css 返回给 Hexo 写盘。
+ * 3. exit 按段所属的桶写出 page-common / page-<role> / index-tail / extra-<role>，
+ *    并在 HTML 的 <!--CSS_CHUNKS--> 占位处按原级联顺序插入当前页需要的 <link>（自带 ?v=）。
+ *    同时生成 /js/css-chunks.js，pjax:complete 时补载目标角色缺失的分块。
+ *
+ * 关键约束：
+ * - 只切一次编译的产物，绝不二次编译，避免 Stylus @extend / hexo-config 条件产生偏差。
+ * - HTML 中 <link> 的先后顺序与原 index.css 内部的段顺序一致，保持层叠语义。
+ * - exit 钩子以 a- 开头，先于 asset-version.js；自带 ?v= 后 asset-version 会跳过已带 query 的引用。
+ */
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const { stripLegacyCss } = require('../lib/strip-legacy-css');
+
+const MARK_RE = /\/\*@@CSS_SPLIT:([a-zA-Z0-9_./-]+)@@\*\//g;
+const PLACEHOLDER = '<!--CSS_CHUNKS-->';
+const MAIN_CSS_RE = /(<link\s+rel="stylesheet"\s+href=")(\/css\/index\.css)(?:\?v=[0-9a-f]+)?(")/g;
+
+// _page/<name>.styl -> 桶
+const PAGE_ROLE = {
+  common: 'common',
+  homepage: 'home',
+  about: 'about',
+  flink: 'link',
+  music: 'music',
+  equipment: 'equipment',
+  archives: 'archive',
+  categories: 'archive',
+  tags: 'archive',
+  tag_page: 'archive',
+  '404': '404',
+  reward: 'reward',
+};
+
+// _extra/<rel>（不含 .css）-> 桶；未列出的归 index-tail（全站通用）
+const EXTRA_ROLE = {
+  'album/album': 'album',
+  'album/album_detail': 'album-detail',
+  'categoryBar/categoryBar': 'home',
+  'essay_page/essay_page': 'essay',
+  'essay_page/home_essay_bar': 'home',
+  'fix/fcircle_page': 'fcircle',
+  'friends/friends': 'fcircle',
+  'home_top/categorygroup': 'home',
+  'home_top/home_top': 'home',
+  'home_top/home_top_post_group': 'home',
+  'home_top/random-banner': 'home',
+  'home_top/swiperstyle': 'home',
+  'home_top/top_group_banner': 'home',
+  'reward/about-reward': 'about',
+  'room/room': 'room',
+  'tag/link': 'link',
+};
+
+// import 目标 -> 标记名；null 表示不打标记（跟随下一段）
+function keyForImport(target) {
+  if (target === '_global/*') return 'global';
+  if (target === '_highlight/highlight') return 'highlight';
+  if (target === '_layout/*') return 'layout';
+  if (target === '_tags/*') return 'tags';
+  if (target === '_mode/*') return 'mode';
+  if (target === '_third-party/*') return 'third';
+  if (target.startsWith('_search/')) return 'search';
+  return null;
+}
+
+function listFiles(dir, ext, base = '') {
+  let entries;
+  try {
+    entries = fs.readdirSync(dir, { withFileTypes: true });
+  } catch {
+    return [];
+  }
+  const out = [];
+  for (const e of entries.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) {
+    const rel = base ? base + '/' + e.name : e.name;
+    if (e.isDirectory()) out.push(...listFiles(path.join(dir, e.name), ext, rel));
+    else if (e.name.endsWith(ext)) out.push(rel);
+  }
+  return out;
+}
+
+function injectMarkers(text, themeCssDir) {
+  const lines = text.split(/\r?\n/);
+  const out = [];
+  for (const line of lines) {
+    const m = line.match(/^(\s*)@import\s+['"]([^'"]+)['"]/);
+    if (!m) {
+      out.push(line);
+      continue;
+    }
+    const [, indent, target] = m;
+    if (target === '_page/*') {
+      for (const name of listFiles(path.join(themeCssDir, '_page'), '.styl')) {
+        out.push(`${indent}/*!@@CSS_SPLIT:page/${name.replace(/\.styl$/, '')}@@*/`);
+        out.push(`${indent}@import '_page/${name}'`);
+      }
+    } else if (target === '_extra/**/*.css') {
+      for (const rel of listFiles(path.join(themeCssDir, '_extra'), '.css')) {
+        out.push(`${indent}/*!@@CSS_SPLIT:extra/${rel.replace(/\.css$/, '')}@@*/`);
+        out.push(`${indent}@import '_extra/${rel}'`);
+      }
+    } else {
+      const key = keyForImport(target);
+      if (key) out.push(`${indent}/*!@@CSS_SPLIT:${key}@@*/`);
+      out.push(line);
+    }
+  }
+  return out.join('\n');
+}
+
+function splitCss(css) {
+  const marks = [];
+  MARK_RE.lastIndex = 0;
+  let m;
+  while ((m = MARK_RE.exec(css))) {
+    marks.push({ name: m[1], start: m.index, end: m.index + m[0].length });
+  }
+  if (!marks.length) return [{ name: 'base', body: css }];
+  const segments = [{ name: 'base', body: css.slice(0, marks[0].start) }];
+  for (let i = 0; i < marks.length; i++) {
+    const end = i + 1 < marks.length ? marks[i + 1].start : css.length;
+    segments.push({ name: marks[i].name, body: css.slice(marks[i].end, end) });
+  }
+  return segments;
+}
+
+function bucketOf(name) {
+  if (name === 'base' || ['var', 'global', 'highlight', 'layout', 'search', 'mode', 'third'].includes(name)) {
+    // 核心区间（normalize → _layout）留 index.css；mode/third/search 归 index-tail
+    return ['mode', 'third', 'search'].includes(name) ? 'index-tail' : 'index';
+  }
+  if (name === 'tags') return 'page-post';
+  if (name.startsWith('page/')) {
+    const role = PAGE_ROLE[name.slice(5)];
+    return role === 'common' ? 'page-common' : role ? `page-${role}` : 'index-tail';
+  }
+  if (name.startsWith('extra/')) {
+    const role = EXTRA_ROLE[name.slice(6)];
+    return role ? `extra-${role}` : 'index-tail';
+  }
+  return 'index-tail';
+}
+
+function hash(str) {
+  return crypto.createHash('md5').update(str).digest('hex').slice(0, 10);
+}
+
+function walkHtml(dir, out = []) {
+  let entries;
+  try {
+    entries = fs.readdirSync(dir, { withFileTypes: true });
+  } catch {
+    return out;
+  }
+  for (const e of entries) {
+    const full = path.join(dir, e.name);
+    if (e.isDirectory()) walkHtml(full, out);
+    else if (e.name.endsWith('.html')) out.push(full);
+  }
+  return out;
+}
+
+function roleOf(url) {
+  const clean = String(url || '').replace(/^https?:\/\/[^/]+/, '').split(/[?#]/)[0]
+    .replace(/^\/+/, '').replace(/index\.html$/, '').replace(/^en(?=\/|$)/, '').replace(/^\/+/, '');
+  if (!clean || clean === '/' || /^page\/\d+\/?$/.test(clean)) return 'home';
+  if (/^404\.html$/.test(clean)) return '404';
+  if (/^(archives|tags|categories)(\/|$)/.test(clean)) return 'archive';
+  if (/^about(\/|$)/.test(clean)) return 'about';
+  if (/^album_detail(\/|$)/.test(clean)) return 'album-detail';
+  if (/^album(\/|$)/.test(clean)) return 'album';
+  if (/^essay(\/|$)/.test(clean)) return 'essay';
+  if (/^fcircle(\/|$)/.test(clean)) return 'fcircle';
+  if (/^link(\/|$)/.test(clean)) return 'link';
+  if (/^music(\/|$)/.test(clean)) return 'music';
+  if (/^equipment(\/|$)/.test(clean)) return 'equipment';
+  return 'post';
+}
+
+// 按原 index.css 内部级联顺序分两层：_page / _tags 在 mode 之前，_extra 页面专属在最后
+const PAGE_BY_ROLE = {
+  home: ['page-home'],
+  post: ['page-post'],
+  about: ['page-about'],
+  archive: ['page-archive'],
+  link: ['page-link'],
+  music: ['page-music'],
+  equipment: ['page-equipment'],
+  '404': ['page-404'],
+  reward: ['page-reward'],
+};
+const EXTRA_BY_ROLE = {
+  home: ['extra-home'],
+  about: ['extra-about'],
+  link: ['extra-link'],
+  essay: ['extra-essay'],
+  album: ['extra-album'],
+  'album-detail': ['extra-album-detail'],
+  fcircle: ['extra-fcircle'],
+  room: ['extra-room'],
+};
+
+// 缓存一次编译切出的全部原子段
+let splitSegments = null;
+let coreCss = null;
+
+// Hexo 8 没有 before_render filter：包装 styl renderer，在源码进 Stylus 前注入标记，
+// 不改磁盘上的 index.styl，也不影响其它 .styl 文件。
+hexo.extend.filter.register('before_generate', function () {
+  const orig = hexo.extend.renderer.get('styl');
+  if (!orig || orig.__cssSplitWrapped) return;
+  const wrapped = function (data, options) {
+    if (data && data.path && path.basename(data.path) === 'index.styl' && typeof data.text === 'string') {
+      data.text = injectMarkers(data.text, path.join(hexo.theme_dir, 'source/css'));
+    }
+    return orig.call(this, data, options);
+  };
+  wrapped.__cssSplitWrapped = true;
+  hexo.extend.renderer.register('styl', 'css', wrapped);
+});
+
+hexo.extend.filter.register('after_render:css', function (str, data) {
+  const base = data && data.path ? path.basename(data.path) : '';
+  if (base !== 'index.css' && base !== 'index.styl') return str;
+  if (typeof str !== 'string' || !str.includes('@@CSS_SPLIT:')) return str;
+  // a- 前缀使本钩子先于 filters/strip-legacy-css-prefix.js 执行，
+  // 因此这里先做同一份前缀剥离，再切分，保证每个分块都是最终产物。
+  splitSegments = splitCss(stripLegacyCss(str));
+  coreCss = splitSegments.filter(s => bucketOf(s.name) === 'index').map(s => s.body).join('');
+  hexo.log.info('[css-split] ' + splitSegments.length + ' 个原子段，index.css 核心 ' + Buffer.byteLength(coreCss) + ' 字节');
+  return coreCss;
+});
+
+function clientScript(wantByRole, version) {
+  return `/* 构建期生成：pjax 换页时补载当前页面角色所需的 CSS 分块 */
+(function () {
+  var WANT = ${JSON.stringify(wantByRole)};
+  var V = ${JSON.stringify(version)};
+
+  function roleOf(url) {
+    var clean = String(url || '').replace(/^https?:\\/\\/[^/]+/, '').split(/[?#]/)[0]
+      .replace(/^\\/+/, '').replace(/index\\.html$/, '').replace(/^en(?=\\/|$)/, '').replace(/^\\/+/, '');
+    if (!clean || clean === '/' || /^page\\/\\d+\\/?$/.test(clean)) return 'home';
+    if (/^404\\.html$/.test(clean)) return '404';
+    if (/^(archives|tags|categories)(\\/|$)/.test(clean)) return 'archive';
+    if (/^about(\\/|$)/.test(clean)) return 'about';
+    if (/^album_detail(\\/|$)/.test(clean)) return 'album-detail';
+    if (/^album(\\/|$)/.test(clean)) return 'album';
+    if (/^essay(\\/|$)/.test(clean)) return 'essay';
+    if (/^fcircle(\\/|$)/.test(clean)) return 'fcircle';
+    if (/^link(\\/|$)/.test(clean)) return 'link';
+    if (/^music(\\/|$)/.test(clean)) return 'music';
+    if (/^equipment(\\/|$)/.test(clean)) return 'equipment';
+    return 'post';
+  }
+
+  function sync() {
+    var want = WANT[roleOf(location.pathname)] || WANT.post || [];
+    var head = document.head;
+    // 按 want 顺序锚定前一块，保证 pjax 补载的层叠顺序与首屏一致，
+    // 且始终位于 custom.css 之前。
+    var prev = head.querySelector('link[href*="/css/index.css"]');
+    if (!prev) return;
+    want.forEach(function (name) {
+      if (!V[name]) return;
+      var href = '/css/' + name + '.css?v=' + V[name];
+      var exists = head.querySelector('link[data-css-chunk="' + name + '"]');
+      if (exists) {
+        if (exists.getAttribute('href') !== href) exists.setAttribute('href', href);
+        prev = exists;
+        return;
+      }
+      var link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.setAttribute('data-css-chunk', name);
+      link.href = href;
+      head.insertBefore(link, prev.nextSibling);
+      prev = link;
+    });
+  }
+
+  document.addEventListener('pjax:complete', sync);
+})();
+`;
+}
+
+function applySplit() {
+  if (!splitSegments || !coreCss) {
+    hexo.log.warn('[css-split] 未捕获到 index.styl 分段，跳过');
+    return;
+  }
+  const pub = hexo.public_dir;
+  const cssDir = path.join(pub, 'css');
+  const buckets = new Map();
+  for (const seg of splitSegments) {
+    const key = bucketOf(seg.name);
+    if (key === 'index' || !seg.body.trim()) continue;
+    buckets.set(key, (buckets.get(key) || '') + seg.body);
+  }
+
+  const listFor = role => ['page-common'].concat(PAGE_BY_ROLE[role] || [], ['index-tail'], EXTRA_BY_ROLE[role] || []);
+
+  // 先收集所有页面实际需要的分块，避免生成无任何页面引用的死文件（如 room/album_detail）
+  const pending = [];
+  const used = new Set();
+  for (const file of walkHtml(pub)) {
+    const html = fs.readFileSync(file, 'utf8');
+    if (!html.includes(PLACEHOLDER)) continue;
+    const url = '/' + path.relative(pub, file).split(path.sep).join('/');
+    const list = listFor(roleOf(url));
+    for (const name of list) if (buckets.has(name)) used.add(name);
+    pending.push({ file, html, list });
+  }
+
+  // 写出被引用的分块与它们的 ?v= 哈希
+  const version = {};
+  for (const [key, body] of buckets) {
+    if (!used.has(key)) continue;
+    fs.writeFileSync(path.join(cssDir, key + '.css'), body);
+    version[key] = hash(body);
+  }
+  version.index = hash(coreCss);
+  const mainCssFile = path.join(cssDir, 'index.css');
+  if (fs.existsSync(mainCssFile)) fs.writeFileSync(mainCssFile, coreCss);
+
+  const wantByRole = {};
+  const allRoles = Object.keys(PAGE_BY_ROLE).concat(Object.keys(EXTRA_BY_ROLE),
+    ['post', 'home', 'archive', 'essay', 'album', 'album-detail', 'fcircle', '404', 'room', 'reward', 'link', 'music', 'equipment', 'about']);
+  for (const role of new Set(allRoles)) {
+    wantByRole[role] = listFor(role).filter(name => version[name]);
+  }
+  fs.mkdirSync(path.join(pub, 'js'), { recursive: true });
+  fs.writeFileSync(path.join(pub, 'js/css-chunks.js'), clientScript(wantByRole, version));
+
+  let pages = 0;
+  for (const { file, html, list } of pending) {
+    const links = list.filter(name => version[name])
+      .map(name => `<link rel="stylesheet" data-css-chunk="${name}" href="/css/${name}.css?v=${version[name]}">`)
+      .join('\n');
+    let out = html.replace(PLACEHOLDER, links);
+    out = out.replace(MAIN_CSS_RE, (_, a, b, c) => `${a}${b}?v=${version.index}${c}`);
+    fs.writeFileSync(file, out);
+    pages++;
+  }
+  hexo.log.info(`[css-split] 生成 ${buckets.size} 个分块 + /js/css-chunks.js，装配 ${pages} 个页面（核心 index.css ${Buffer.byteLength(coreCss)} 字节）`);
+}
+
+hexo.on('exit', applySplit);
