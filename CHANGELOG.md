@@ -4,6 +4,27 @@
 
 ---
 
+## [2027-01-01] — 全站内联脚本外置
+
+对应提交：见 README 版本表。
+
+### Added
+
+- `scripts/events/a-site-init-extract.js`：构建末期（exit 阶段）把逐字重复的全站内联脚本抽成 11 个外置文件并替换页面引用。每块保持原位置不动（`site-guard` 在 main.js 前、`site-pjax` 依赖前面的 pjax.min.js、运行时间/mermaid 依赖执行点的 DOM 进度，都不能整体前置合并）；按语言分组逐字节校验，以出现次数最多的变体为准，404 / tags/CI 等少数结构不同的页该组自动保留内联。提取器自带内容哈希写 `?v=`，不依赖与 asset-version 的加载顺序。
+- 产物：`site-config(-en)` GLOBAL_CONFIG（i18n 文案分语言）、`site-store` saveToLocal、`site-guard` reload-guard、`site-console` 控制台打印消除、`site-runtime(-en)` 运行时间、`site-mermaid` mermaid 检测、`site-change(-en)` changeContent、`site-pjax` pjax 初始化（zh/en 逐字节相同，单文件）。
+
+### Changed
+
+- 410 个 HTML 的内联脚本净减约 8.8MB（首页 24.6KB → 约 10KB：页面特有的 `GLOBAL_CONFIG_SITE`（pjax 按 `#config-diff` 跨页替换）、lazy-fallback（要尽早启动轮询）、SW 注册（仅首页）、waline/打字机等保留内联）。
+- `tools/verify-dynamic-color.js` 接线检查感知外置形态：页面引用 `site-config.js?v=` 时 `dynamicColor` / `aos.selectors` / `mainTone: undefined` 的检查转移到文件内容，引用本身必须带 `?v=`；自检加外置形态正反例 4 条。
+
+### Verification
+
+- 11 道闸门全绿。
+- 无头 Chrome 实测：首页/文章页/英文首页/404 全局对象全部就位（GLOBAL_CONFIG、saveToLocal、meting_api、visitorMail、pjax）、控制台打印消除生效、打字机激活、懒加载正常、动态主题色 token 正常（首页 `#556fac` / 文章 `#626bad`）；`pjax.loadUrl` 跳转后 refreshFn 正常；英文站拿到英文文案版（Running for…）。
+
+---
+
 ## [2027-01-01] — 追番 422 张封面本地化
 
 对应提交：见 README 版本表。

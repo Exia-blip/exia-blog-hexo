@@ -152,6 +152,7 @@ git clone --depth 1 -b <目标tag> https://github.com/anzhiyu-c/hexo-theme-anzhi
 
 | 日期 | 时间 | 提交 | 更新内容 |
 | --- | --- | --- | --- |
+| 2027-01-01 | 02:45 | `efadb6b` | 全站内联脚本外置：共享块抽成 11 个 `/js/site-*.js`（按语言分版、逐字节校验、每块保持原位置），410 页内联净减约 8.8MB |
 | 2027-01-01 | 02:05 | `26f30ac` | 追番 422 张封面本地化：`i0.hdslb.com` → `/img/bangumis/<id>.webp`（419 文件 7.8MB，原图约 2%）；修插件模板 `https:` 拼接对相对路径拼出死链的 bug；清 sw-rules 过时规则 |
 | 2027-01-01 | 01:15 | `da4562c` | 文章页标签改主题色胶囊（新增 `--anzhiyu-on-theme` 明暗自适应文字色）；追番封面加扫光骨架屏（`data-bgm-loaded` 收尾） |
 | 2027-01-01 | 00:52 | `810dffb` | 修 Meting 歌单 JSON 中 459 处绝对上游地址（含 `\/` 转义），音乐页不再直连 `api.injahow.cn`、CSP 违规清零 |
