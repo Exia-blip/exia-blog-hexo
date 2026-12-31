@@ -152,6 +152,7 @@ git clone --depth 1 -b <目标tag> https://github.com/anzhiyu-c/hexo-theme-anzhi
 
 | 日期 | 时间 | 提交 | 更新内容 |
 | --- | --- | --- | --- |
+| 2027-01-01 | 01:15 | `da4562c` | 文章页标签改主题色胶囊（新增 `--anzhiyu-on-theme` 明暗自适应文字色）；追番封面加扫光骨架屏（`data-bgm-loaded` 收尾） |
 | 2027-01-01 | 00:52 | `810dffb` | 修 Meting 歌单 JSON 中 459 处绝对上游地址（含 `\/` 转义），音乐页不再直连 `api.injahow.cn`、CSP 违规清零 |
 | 2027-01-01 | 00:39 | `664f0d8` | Meting 音乐接口与 AI 摘要接口同域反代（`/api/meting`、`/api/tianli`）；`music.json` 150 条 URL 换前缀；CSP `connect-src` 收成 `'self'` |
 | 2027-01-01 | 00:23 | `8a026b6` | 补齐 `sharejs` 图标字体（`/css/third-party/fonts/iconfont.*`），消掉文章页分享按钮 404 |

@@ -4,6 +4,25 @@
 
 ---
 
+## [2027-01-01] — 文章页标签胶囊跟随主题色 + 番剧封面骨架屏
+
+对应提交：`da4562c`。
+
+### Changed
+
+- **文章页头部标签改胶囊**（`source/css/custom.css`、`source/js/dynamic-color.js`）：`#post-firstinfo` 里的标签原来是纯白文字 + `opacity: .8`，压在头图上辨识度弱，和前面「原创 / 分类」两个圆角块也不成组。改成 `border-radius: 999px`、高 26px 的实心胶囊，底色取 `--anzhiyu-theme`（动态主题色），悬停切 `--anzhiyu-theme-deep` 并抬 1px。
+- **新增 `--anzhiyu-on-theme` 文字色 token**（`dynamic-color.js`，同时加进 `TOKEN_KEYS` 随无种子页清除）：压在实心主题色上的文字色随明暗模式切换——亮色主色是深色调（OKLCH L≈.55）配白字，暗色主色是浅色调（L≈.80）配近黑 `#14131a`，两边都落在色板已有的 4.5:1 对比度兜底内。没有种子（脚本未跑 / 无头图页）时亮色回退主题默认蓝 + 白字，暗色用一条 `[data-theme='dark']` 规则回退近黑字（此时主题默认主色是深黄 `#f2b94b`，白字压不住）。移动端保持主题原行为（隐藏）。
+- **追番页封面骨架屏**（`source/css/custom.css`、`scripts/filters/bangumi-pug-local.js`）：B 站图床封面出来慢时格子是一片纯色。懒加载占位是 1×1 透明 gif，所以在 `.bangumi-picture` 底下铺一层 `::before` 横向扫光（底色 `--bangumi-surface-strong` 浅 `#eef3f8` / 深 `#29313d`），真实封面（`img` z-index 1）画上去自然盖住。`bangumi-pug-local.js` 的 head 捕获脚本新增 `load` 监听：图片 `naturalWidth ≥ 2`（排除 1×1 占位 gif）给 `.bangumi-picture` 打 `data-bgm-loaded="1"`，扫光停掉并淡出；封面失败走原兜底图时也同步打标。客户端分页插入的卡片同样适用。
+- 选择器带 `#page #article-container`：插件样式是后注入的 `<style>`，与 custom.css 同级会被压掉。`prefers-reduced-motion: reduce` 时只留静态底色不闪。
+
+### Verification
+
+- 11 道闸门全绿（`hexo clean` + 全量 generate 后）。
+- 无头 Chrome 实测 `/posts/8c9b77f9/`：4 个标签胶囊宽 294px、末项右边界 466px 远小于头区 1396px；亮色 `#626bad` + 白字、暗色 `#aeb9f8` + `rgb(20,19,26)`；悬停 `--anzhiyu-theme-deep` + `translateY(-1px)`；暗色清空 token 回退 `#f2b94b` + 近黑字；移动端 `display:none`。
+- 实测 `/bangumis/`：422 张卡片中可见 10 张均 `data-bgm-loaded="1"`、扫光 `animation:none; opacity:0`；强制退回占位时扫光 `bgm-skeleton-shimmer` 恢复（底色 `rgb(238,243,248)`），换回真实封面后 2.5s 内重新收尾；点「下一页」客户端渲染的 10 张卡片也全部打标。
+
+---
+
 ## [2027-01-01] — Meting 与 AI 摘要接口同域反代
 
 对应提交：`664f0d8`（接口反代与前端换前缀）、`6aac1dd` + `810dffb`（歌单 JSON 绝对地址改写）。
