@@ -4,6 +4,28 @@
 
 ---
 
+## [2027-01-01] — 朋友圈 CSS 外置 + 动态 import
+
+对应提交：`906f2c8`（代码）、见 README 版本表（文档）。
+
+### 背景
+
+`source/js/friends/index.js`（492KB）此前**并非全站加载**，只有 `/fcircle/` 与 `/en/fcircle/` 两页引用；真正的问题在朋友圈页自身：Vue3 + Element Plus 的样式以 `e.innerHTML="..."` 在运行时注入了 152.6KB CSS，与业务 JS 挤在同一个 492KB 文件里串行下载、解析。
+
+### Changed
+
+- 抽出运行时注入的 152.6KB CSS 到 `source/css/friends.css`（逐字节核对一致，含 `@charset` 头），由 `fcircle.pug` 用 `<link rel="stylesheet">` 引用；JS 从 492KB 降到 338KB（-31%），样式与脚本并行下载并独立缓存。
+- `fcircle.pug` 改为内联 `<script data-pjax>` 动态 `import('/js/friends/index.js')`，bundle 暴露 `window.__createFriendsApp` 工厂函数。Pjax 替换 `#body-wrap` 时会移走新页面的 `<script>` 标签但执行内联脚本，且 `import()` 命中模块缓存后模块体不再重跑——每次调用工厂建全新 Vue app，等价于原版 pjax 重执行整份脚本的语义，同时避免重复下载/解析。
+- `scripts/events/asset-version.js` 与 `tools/verify-asset-version.js` 同步覆盖动态 `import('/js/...')` 的 `?v=<hash>` 版本化与裸引用检查（附自检正反例），避免 `/js/*` 一年 immutable 锁住旧代码。
+- `hexo-offline.config.cjs` 的 `globIgnores` 补 `**/friends.css`，不让单页专用大样式进入全站 SW 预缓存。
+
+### Verification
+
+- 11 道闸门全绿。
+- 无头 Chrome 实测：中英文朋友圈页 CSS/JS 均 200，Vue 挂载成功；pjax 首页 → 朋友圈 → 首页 → 朋友圈往返后仍正常挂载（`rootChildren:1`）；首页不请求 friends 资源。
+
+---
+
 ## [2027-01-01] — 全站内联脚本外置
 
 对应提交：见 README 版本表。
