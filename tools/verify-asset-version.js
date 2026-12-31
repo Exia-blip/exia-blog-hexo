@@ -22,6 +22,7 @@ const { selftest, scanAssert, seal } = require('./lib/gate');
 const GATE = 'verify-asset';
 const PUB = path.resolve(__dirname, '..', 'public');
 const REF_RE = /(?:href|src)="(\/(?:css|js)\/[^"?#]+\.(?:css|js))"/g;
+const IMPORT_RE = /import\(\s*(["'])(\/(?:css|js)\/[^"'?#]+\.(?:css|js))\1\s*\)/g;
 const IMG_ATTR_RE = /(?:\b(?:src|data-lazy-src|data-src|href)=")(\/img\/[^"?#\s]+?\.(?:webp|png|jpe?g|gif|svg|ico))"/gi;
 const IMG_ERR_RE = /(\/img\/[^"'?\s)>]+?\.(?:webp|png|jpe?g|gif|svg|ico))(?!\?v=)/gi;
 const IMG_CSS_RE = /url\(\s*['"]?(\/img\/[^"'?\s)]+?\.(?:webp|png|jpe?g|gif|svg|ico))(?!\?v=)/gi;
@@ -40,6 +41,7 @@ function walk(dir, out = []) {
 function scanHtml(html, rel) {
   const out = [];
   for (const m of html.matchAll(REF_RE)) out.push(`${rel} -> ${m[1]}`);
+  for (const m of html.matchAll(IMPORT_RE)) out.push(`${rel} -> ${m[2]}（动态 import 裸引用）`);
   for (const m of html.matchAll(IMG_ATTR_RE)) out.push(`${rel} -> ${m[1]}（图片裸引用）`);
   for (const m of html.matchAll(/onerror="([^"]*)"/gi)) {
     for (const im of m[1].matchAll(IMG_ERR_RE)) out.push(`${rel} -> ${im[1]}（onerror 裸引用）`);
@@ -63,6 +65,14 @@ selftest(GATE, [
   [
     'CSS/JS 带哈希必须不命中',
     () => scanHtml('<link href="/css/index.abc123def0.css?v=abc123def0">', 'x').length === 0,
+  ],
+  [
+    '动态 import 裸引用必须命中',
+    () => scanHtml("import('/js/friends/index.js')", 'x').some((m) => m.includes('动态 import 裸引用')),
+  ],
+  [
+    '动态 import 带哈希必须不命中',
+    () => scanHtml("import('/js/friends/index.js?v=abc123def0')", 'x').length === 0,
   ],
   [
     '图片裸引用必须命中',

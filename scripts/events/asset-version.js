@@ -24,6 +24,8 @@ const ASSET_DIRS = ['css', 'js', 'anzhiyu'];
 const ASSET_EXT = /\.(css|js)$/;
 // 只匹配本地绝对路径的样式/脚本引用，跳过外链、协议相对地址和已带 query 的
 const REF_RE = /(href|src)="(\/(?:css|js|anzhiyu)\/[^"?#]+\.(?:css|js))"/g;
+// 动态 import('/js/...') 同样需要 ?v=：/js/* 一年 immutable，裸路径发版后拿不到新代码
+const IMPORT_RE = /import\(\s*(["'])(\/(?:css|js|anzhiyu)\/[^"'?#]+\.(?:css|js))\1\s*\)/g;
 // PWA manifest 同理：/manifest.json 本身只给 1 小时缓存兜底，页面实际引用内容哈希版。
 // 图标一改，manifest 内容变 → 文件名变 → 立刻生效，不用等旧副本过期。
 const MANIFEST_RE = /href="\/manifest\.json"/g;
@@ -84,6 +86,12 @@ function applyVersion() {
       if (!hash) return whole;
       refs++;
       return `${attr}="${url}?v=${hash}"`;
+    });
+    out = out.replace(IMPORT_RE, (whole, q, url) => {
+      const hash = version.get(url);
+      if (!hash) return whole;
+      refs++;
+      return `import(${q}${url}?v=${hash}${q})`;
     });
     if (manifestHref) {
       out = out.replace(MANIFEST_RE, () => {

@@ -22,4 +22,10 @@ if theme.friends_vue.enable
 
   if (theme.friends_vue.apiurl)
     script(defer data-pjax src=url_for(theme.asset.random_friends_post_js))
-  script(defer data-pjax src=url_for(theme.friends_vue.vue_js))
+  //- 样式与 338KB Vue 应用拆开：仅本页加载，可与脚本并行下载并独立缓存
+  link(rel='stylesheet' href=url_for('/css/friends.css'))
+  //- 动态 import：不阻塞 HTML 解析；bundle 只下载/解析一次，pjax 重进时建新 app 实例
+  script(data-pjax).
+    import('#{url_for(theme.friends_vue.vue_js)}').then(function () {
+      window.__createFriendsApp && window.__createFriendsApp();
+    }).catch(function (e) { console.error('[fcircle] load failed', e); });

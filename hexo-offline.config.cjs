@@ -12,9 +12,10 @@ module.exports = {
     '**/service-worker.js',
     '**/service-worker.js.map',
     '**/*.map',
-    // 单页专用大件，首屏用不到：pug.js 892 KB（/bangumis/）、friends/index.js 481 KB
+    // 单页专用大件，首屏用不到：pug.js（/bangumis/）、friends 应用 JS 338 KB + CSS 153 KB（/fcircle/）
     '**/pug.js',
     '**/friends/index.js',
+    '**/friends.css',
   ],
   // 兜住将来新增的大文件；当前 css/index.css 474 KB 是预缓存里最大的一项。
   maximumFileSizeToCacheInBytes: 600 * 1024,
