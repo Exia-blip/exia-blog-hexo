@@ -61,13 +61,17 @@ const ASSET_RULES = `# 注意：多个规则命中同一路径时 CF 会「追�
 //   边缘注入时的兜底，实际响应带 no-transform 不会注入）。
 //   img/media 放开 https: 是因为友链头像、B 站封面分散在几十个域，逐条列出只会
 //   在每次加友链时挂图。脚本/样式/字体不放开。
+//   2027-01-01：音乐接口与 AI 摘要分别经 functions/api/meting、functions/api/tianli
+//   同域反代后，connect-src 收成只剩 'self'；img2color-go.vercel.app 也随之删掉
+//   （它只在 posts/d94f2a17 的旧配置示例正文里出现，本站动态主题色走 dynamic-color.js，
+//   没有任何页面会请求该域）。
 const SECURITY_HEADERS = `/*
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Content-Type-Options: nosniff
   X-Frame-Options: SAMEORIGIN
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: geolocation=(), camera=(), microphone=()
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' blob: https:; connect-src 'self' https://api.injahow.cn https://img2color-go.vercel.app; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' blob: https:; connect-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
 `;
 
 // HTML 页面：浏览器不缓存、边缘缓存 60 秒。

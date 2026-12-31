@@ -93,7 +93,7 @@
     };
 
     try {
-      const response = await fetch(`https://summary.tianli0.top/audio?${requestParams}`, requestOptions);
+      const response = await fetch(`/api/tianli/audio?${requestParams}`, requestOptions);
       if (response.status === 403) {
         console.error("403 refer与key不匹配。");
       } else if (response.status === 500) {
@@ -249,7 +249,7 @@
         explanation.innerHTML = animationText;
         indexJ = (indexJ % 3) + 1;
       }, 500);
-      const response = await fetch(`https://summary.tianli0.top/`, requestOptions);
+      const response = await fetch(`/api/tianli/`, requestOptions);
       let result;
       if (response.status === 403) {
         result = {

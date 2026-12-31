@@ -78,17 +78,19 @@ if (urlParams.get("id") && urlParams.get("server")) {
 
 Meting 需要一层 API 把「网易云歌单 id」翻译成真实音频地址。主题默认的 `api.metowise.cn` 之类，国内经常超时；就算能连，返回的音频链接也可能被拦。
 
-站点现在用的是：
+站点现在用的是（2027-01-01 起改成同域反代）：
 
 ```yaml
 # _config.anzhiyu.yml → theme.asset
 meting_js: /js/Meting2.min.js
-meting_api: https://api.injahow.cn/meting/?server=:server&type=:type&id=:id&r=:r
+meting_api: /api/meting/?server=:server&type=:type&id=:id&r=:r
 ```
 
 `api.injahow.cn` 是腾讯云北京节点，国内直连、CORS 全开，音频返回 **302 跳到 126.net 源站**——浏览器拿到的是网易云的音频，不走中间代理。这一跳很关键：如果 API 直接代理音频流，那点流量全压在 API 服务商身上，免费接口迟早挂。
 
-备用接口写在配置注释里：
+现在浏览器请求的是 `hexnote.cv/api/meting/`，由 `functions/api/meting/[[path]].js` 剥掉前缀转发到 `https://api.injahow.cn/meting/`，302 原样透传（`redirect: 'manual'`），所以上面这一跳没变；变的是浏览器只碰自家域，`connect-src` 可以收成 `'self'`，也不再有跨域预检。`source/json/music.json` 里 150 条 url/cover/lrc 同步换成了 `/api/meting/` 前缀。
+
+上游挂了改反代里的 `UPSTREAM` 即可，不用动前端：
 
 ```
 https://api.moeyao.cn/meting/?server=:server&type=:type&id=:id
