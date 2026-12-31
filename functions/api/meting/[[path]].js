@@ -120,5 +120,8 @@ export async function onRequest(context) {
 async function responseBody(upstream, out) {
   if (!/json/i.test(out.get('content-type') || '')) return upstream.arrayBuffer();
   const text = await upstream.text();
-  return text.replace(/(?:https?:)?\/\/api\.injahow\.cn\/meting\//g, '/api/meting/');
+  // 上游把 JSON 里的斜杠转义成 \/（"https:\/\/api.injahow.cn\/meting\/"），
+  // 所以正则里每个 / 都要允许可选的转义反斜杠，否则 459 处一处都匹配不到。
+  const upstreamUrl = /(?:https?:)?(?:\\?\/){2}api\.injahow\.cn(?:\\?\/)meting(?:\\?\/)/g;
+  return text.replace(upstreamUrl, '/api/meting/');
 }
