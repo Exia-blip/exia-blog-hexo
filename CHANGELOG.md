@@ -4,6 +4,28 @@
 
 ---
 
+## [2027-01-02] — aside_weixin / single_card / greeting_box 按需化
+
+对应提交：`68f5bed`。
+
+### 背景
+
+`index-tail.css` 里还留着 `_extra` 的主题样式：`aside_weixin`（微信卡片）、`greeting_box`（首页欢迎语）、`single_card`（页面置顶卡片）。前两项对应 DOM 在本站不存在或仅在中文首页出现，`single_card` 需要页面 front-matter 设 `top_single` 才会渲染。
+
+### Changed
+
+- `scripts/events/a-css-split.js` 读取主题开关快照：`aside.card_weixin.enable: false` 时 `aside_weixin` 整段不进产物；`greetingBox.enable` 关闭时同样剔除。
+- `greeting_box` 归入 `extra-home` 分块，随首页装配；中文首页渲染 `#greetingBox`，英文首页无此 DOM（仅多付 560B，不额外增加请求）。
+- `aside_weixin`、`single_card` 改为构建期 DOM 条件分块：产物页面出现 `#card-wechat` / `#single_top` 才引用对应分块，否则不落盘；pjax 换页后由 `/js/css-chunks.js` 按新页面 DOM 补载，并用 `ORD`（原始级联首现序号）排序保证层叠顺序。
+
+### 数据
+
+- `index-tail.css` 41719 → 39610 字节；首页主题自有 CSS 245.7KB（`index.css` 168.2KB + `page-common` 2.3KB + `page-home` 12.3KB + `index-tail` 39.6KB + `extra-home` 23.3KB）。
+- 首页全部 13 个样式表合计 389.8KB（br 60.4KB / gzip 71.6KB）。
+- 无头 Chrome：6 条路由 × 1440/768/390 宽度 × 明暗模式，横向溢出与 body 溢出均为 0，CSS 请求 0 失败。
+
+---
+
 ## [2027-01-02] — room 死残留清理 + console/commentBarrage/clock 按需化
 
 对应提交：`b29aa26`。
