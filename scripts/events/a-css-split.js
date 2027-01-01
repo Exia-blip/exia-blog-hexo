@@ -42,6 +42,9 @@ const { stripLegacyCss } = require('../lib/strip-legacy-css');
 const MARK_RE = /\/\*@@CSS_SPLIT:([a-zA-Z0-9_./-]+)@@\*\//g;
 const PLACEHOLDER = '<!--CSS_CHUNKS-->';
 const MAIN_CSS_RE = /(<link\s+rel="stylesheet"\s+href=")(\/css\/index\.css)(?:\?v=[0-9a-f]+)?(")/g;
+// css-chunks.js 由本钩子在 exit 时写出，不能依赖 asset-version 的执行顺序（Linux 下目录遍历顺序可能相反），
+// 这里在装配 HTML 时直接补上内容哈希，已带 query 也统一覆盖成最新哈希。
+const CLIENT_JS_RE = /(<script[^>]*\ssrc=")(\/js\/css-chunks\.js)(?:\?v=[0-9a-f]+)?(")/g;
 
 // _page/<name>.styl -> 桶
 const PAGE_ROLE = {
@@ -474,7 +477,9 @@ function applySplit() {
   for (const name of Object.keys(version)) if (firstIdx[name] !== undefined) ord[name] = firstIdx[name];
   const cond = CONDITIONAL_CHUNKS.map(c => ({ chunk: c.chunk, id: c.id }));
   fs.mkdirSync(path.join(pub, 'js'), { recursive: true });
-  fs.writeFileSync(path.join(pub, 'js/css-chunks.js'), clientScript(wantByRole, version, version['lazy-console'], ord, cond));
+  const clientJs = clientScript(wantByRole, version, version['lazy-console'], ord, cond);
+  fs.writeFileSync(path.join(pub, 'js/css-chunks.js'), clientJs);
+  const clientHash = hash(clientJs);
 
   let pages = 0;
   for (const { file, html, list } of pending) {
@@ -483,6 +488,7 @@ function applySplit() {
       .join('\n');
     let out = html.replace(PLACEHOLDER, links);
     out = out.replace(MAIN_CSS_RE, (_, a, b, c) => `${a}${b}?v=${version.index}${c}`);
+    out = out.replace(CLIENT_JS_RE, (_, a, b, c) => `${a}${b}?v=${clientHash}${c}`);
     fs.writeFileSync(file, out);
     pages++;
   }
