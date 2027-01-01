@@ -6,7 +6,7 @@
 
 ## [2027-01-02] — aside_weixin / single_card / greeting_box 按需化
 
-对应提交：`68f5bed`。
+对应提交：`68f5bed`、`8a968fa`、`f8ddfc7`。
 
 ### 背景
 
@@ -17,6 +17,10 @@
 - `scripts/events/a-css-split.js` 读取主题开关快照：`aside.card_weixin.enable: false` 时 `aside_weixin` 整段不进产物；`greetingBox.enable` 关闭时同样剔除。
 - `greeting_box` 归入 `extra-home` 分块，随首页装配；中文首页渲染 `#greetingBox`，英文首页无此 DOM（仅多付 560B，不额外增加请求）。
 - `aside_weixin`、`single_card` 改为构建期 DOM 条件分块：产物页面出现 `#card-wechat` / `#single_top` 才引用对应分块，否则不落盘；pjax 换页后由 `/js/css-chunks.js` 按新页面 DOM 补载，并用 `ORD`（原始级联首现序号）排序保证层叠顺序。
+
+### Fixed
+
+- `/js/css-chunks.js` 改由 `a-css-split.js` 在装配 HTML 时自行写入内容哈希（`CLIENT_JS_RE`），不再依赖 `asset-version.js` 的 exit 钩子执行顺序。此前 Windows 本地目录顺序恰好让 asset-version 后跑而通过，CI（Linux）下顺序相反导致 410 个页面留下裸引用、Verify 步骤失败（`f8ddfc7`）。
 
 ### 数据
 
