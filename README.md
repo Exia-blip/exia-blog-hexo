@@ -152,6 +152,7 @@ git clone --depth 1 -b <目标tag> https://github.com/anzhiyu-c/hexo-theme-anzhi
 
 | 日期 | 时间 | 提交 | 更新内容 |
 | --- | --- | --- | --- |
+| 2027-01-02 | 02:55 | `cd14bb9` | `/service-worker.js` 补 `max-age=0, must-revalidate`（原来落进 zone 默认缓存，边缘 7 天发旧 SW）；`workbox-*.js` immutable；purge 清单补 SW URL；裸 CDP 离线 E2E 通过（断网刷新首页 0 异常） |
 | 2027-01-02 | 02:30 | `c4c7ca8` | SW 预缓存清单改为 exit 阶段按 `public/` 最终状态重建（修复 CSS 分块 / `site-*.js` 进不了预缓存的离线回归，本地 111 条 vs CI 89 条的清单漂移一并根治）；预缓存收敛为壳 120 条 947.7KB，waline/swiper/fancybox/APlayer 等大件改 CacheFirst；顺带修 images 运行时缓存正则匹配不到带 `?v=` URL 的 bug |
 | 2027-01-02 | 01:25 | `68f5bed` | `_extra` 三段主题样式按需化：`aside_weixin`（开关关闭）与 `single_card`（无 `single_top`）不进产物，`greeting_box` 并入 `extra-home` 仅首页加载；`index-tail` 41.7→39.6KB，首页主题 CSS 245.7KB，桌面/平板/手机横向溢出均为 0 |
 | 2027-01-02 | 00:22 | `b29aa26` | 清理 room 死残留（图片 / 模板 / 样式 / 410），`console` / `commentBarrage` / `clock` 样式按需化（`index-tail` 70→41.7KB，中控台 22KB 点开才加载）；顺带修关于页 CountUp 插值报错 |

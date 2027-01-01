@@ -22,11 +22,14 @@ hexo-offline 5 在 `after_generate`（priority 100）用 route 列表生成 Serv
 ### Fixed
 
 - images 运行时缓存正则以 `$` 结尾，带 `?v=` 的 URL 永远匹配不上——图片 CacheFirst 实际从未生效，改为 `(?:\?|$)`。
+- `/service-worker.js` 无专属缓存头，落进 zone 对 `.js` 的默认缓存（`max-age=14400, s-maxage=604800`），边缘副本 Age 526113 仍发 89 条旧清单——部署后 SW 最长 7 天不换新。补 `max-age=0, must-revalidate`（`cd14bb9`），边缘转为逐请求回源校验；`workbox-*.js` 哈希命名给 immutable；`service-worker.js` 加入 `tools/purge-targets.txt` 兜底。
 - 预缓存清单跨构建不可复现的问题随重建根治：同一产物两次构建 SW 逐字节一致（md5 实测相同）。
 
 ### Verification
 
 - 11 道闸门全绿；清单回读校验 120 条、revision 与磁盘内容全量一致、must-have（css-chunks.js / site-*.js / 全部分块 CSS / woff 字体）齐、denylist 全无；`node --check` 通过；两次构建 SW md5 相同。
+- 线上抽检：`/service-worker.js` 120 条、CacheFirst 规则生效、`cf-cache-status: REVALIDATED`。
+- 裸 CDP 离线 E2E（真实 Chrome）：在线首访装 SW → `Network.emulateNetworkConditions` 断网 → 刷新首页——15 个样式表、4 个分块 link、`GLOBAL_CONFIG` 已定义、页面高度正常、0 个 JS 异常；仅 3 个 API 请求失败（vercount 统计、waline 评论数），属断网预期。
 
 ---
 
