@@ -71,6 +71,10 @@ if (theme.pwa && theme.pwa.enable)
 if (theme.icons && theme.icons.fontawesome_animation_css)
   link(rel="stylesheet", href=url_for(theme.icons.fontawesome_animation_css))
 
+//- 中控台样式按需加载：未点开前先藏住 #console，避免未样式化 DOM 露出；lazy-console.css 加载后由 css-chunks.js 移除
+if theme.centerConsole && theme.centerConsole.enable
+  style#console-css-guard.
+    #console{display:none!important}
 //- main css
 link(rel='stylesheet', href=url_for(theme.asset.main_css))
 //- CSS 按需分块：构建期 exit 钩子在此插入当前页需要的 <link>；pjax 由 css-chunks.js 补载

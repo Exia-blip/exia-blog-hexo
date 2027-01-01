@@ -7,6 +7,7 @@
  * 6) /tags/ /categories/ 大小写不敏感 301
  * 7) 已删除的 /js/pug.js 回 410，绕过边缘里那份 immortal 旧副本
  * 8) 已删除的旧栏目封面 cover-23..31 回 410（配一次显式 purge）
+ * 9) 已删除的 room 页面配套图片 /img/room/* 回 410（配一次显式 purge）
  *
  * 为什么用 Pages Functions 而不是 Bulk Redirects：
  *   Bulk Redirects 需要账号级 API token（Bulk URL Redirects: Edit + Filter Lists: Edit），
@@ -60,6 +61,11 @@ const GONE_PATHS = new Set(['/js/pug.js', '/js/pug.min.js']);
 // 边缘旧副本不会自然过期。这里按路径永久拦成 410，purge 一次后即不再复活。
 // 只匹配 23..31，新编号 32..40 照常放行。
 const GONE_COVER = /^\/img\/cover-(?:2[3-9]|3[01])\.(?:jpg|webp|og\.jpg|16x9\.jpg|4x3\.jpg|1x1\.jpg)$/;
+
+// room 页本站并不存在，room.css 已不进产物；其配套的电视画面三张图
+// （7c22edd 为本地化外链而下载）随 CSS 拆分一并移除。/img/* 是 1 年 immutable，
+// 同样先拦 410 再精确 purge，避免边缘旧副本复活。
+const GONE_ROOM = /^\/img\/room\//;
 
 function gone() {
   return new Response('410 Gone: this file was removed.\n', {
@@ -287,7 +293,7 @@ export async function onRequest(context) {
 
   // 正式域（hexnote.cv）、预览部署、以及将来的其他 host 一律放行
   if (!LEGACY_HOSTS.has(url.hostname)) {
-    if (GONE_PATHS.has(url.pathname) || GONE_COVER.test(url.pathname)) return gone();
+    if (GONE_PATHS.has(url.pathname) || GONE_COVER.test(url.pathname) || GONE_ROOM.test(url.pathname)) return gone();
     if (UNPUBLISHED_PATHS.has(url.pathname)) return unpublished();
 
     const moved = movedTarget(url.pathname);

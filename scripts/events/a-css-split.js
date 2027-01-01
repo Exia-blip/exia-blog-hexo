@@ -10,13 +10,19 @@
  * 其中 room.css 58KB、about.styl 编译后数十 KB、_tags/* 45KB 在多数页面根本用不到。
  *
  * 做法：
- * 1. before_render 给 index.styl 的每个 @import 注入保留型注释标记；
+ * 1. before_generate 包装 styl renderer，给 index.styl 的每个 @import 注入保留型注释标记；
  *    把 _page 与 _extra 下的通配导入展开为逐文件 import，得到精确到源文件的段。
  * 2. after_render:css 按标记把一次编译的完整 CSS 切成原子段，
  *    只把「全站核心（normalize → _layout）」作为 index.css 返回给 Hexo 写盘。
  * 3. exit 按段所属的桶写出 page-common / page-<role> / index-tail / extra-<role>，
  *    并在 HTML 的 <!--CSS_CHUNKS--> 占位处按原级联顺序插入当前页需要的 <link>（自带 ?v=）。
  *    同时生成 /js/css-chunks.js，pjax:complete 时补载目标角色缺失的分块。
+ *
+ * 配置驱动的剔除与延迟加载：
+ * - 主题里关闭的功能（nav.clock → clock/clock + fix/clock，
+ *   comment_barrage_config.enable → commentBarrage/commentBarrage）直接不进任何分块。
+ * - centerConsole.enable 时把 console/console（22.9KB）单独写成 lazy-console.css，
+ *   首屏不引用，点击中控台入口或按 Shift+A 时才由 css-chunks.js 按需加载。
  *
  * 关键约束：
  * - 只切一次编译的产物，绝不二次编译，避免 Stylus @extend / hexo-config 条件产生偏差。
@@ -53,6 +59,7 @@ const EXTRA_ROLE = {
   'album/album': 'album',
   'album/album_detail': 'album-detail',
   'categoryBar/categoryBar': 'home',
+  'console/console': 'lazy-console',
   'essay_page/essay_page': 'essay',
   'essay_page/home_essay_bar': 'home',
   'fix/fcircle_page': 'fcircle',
@@ -64,9 +71,32 @@ const EXTRA_ROLE = {
   'home_top/swiperstyle': 'home',
   'home_top/top_group_banner': 'home',
   'reward/about-reward': 'about',
-  'room/room': 'room',
   'tag/link': 'link',
 };
+
+// 按主题配置决定哪些功能样式根本不该进产物。
+// hexo.theme.config 在 generate 阶段才加载完毕，exit 时可能已不可靠，
+// 因此在 after_render:css 先缓存开关快照，exit 复用这份快照。
+// 若将来重新启用 clock 或留言弹幕，改 _config.anzhiyu.yml 后这里会自动放行。
+function readFeatureFlags() {
+  const cfg = (hexo.theme && hexo.theme.config) || {};
+  return {
+    clock: !!(cfg.nav && cfg.nav.clock),
+    barrage: !!(cfg.comment_barrage_config && cfg.comment_barrage_config.enable),
+    console: !!(cfg.centerConsole && cfg.centerConsole.enable),
+  };
+}
+
+function disabledExtras(flags) {
+  const skip = new Set();
+  if (!flags.clock) {
+    skip.add('extra/clock/clock');
+    skip.add('extra/fix/clock');
+  }
+  if (!flags.barrage) skip.add('extra/commentBarrage/commentBarrage');
+  if (!flags.console) skip.add('extra/console/console');
+  return skip;
+}
 
 // import 目标 -> 标记名；null 表示不打标记（跟随下一段）
 function keyForImport(target) {
@@ -153,7 +183,9 @@ function bucketOf(name) {
   }
   if (name.startsWith('extra/')) {
     const role = EXTRA_ROLE[name.slice(6)];
-    return role ? `extra-${role}` : 'index-tail';
+    if (!role) return 'index-tail';
+    // lazy-* 是独立延迟加载文件，不参与按页面角色装配
+    return role.startsWith('lazy-') ? role : `extra-${role}`;
   }
   return 'index-tail';
 }
@@ -214,12 +246,12 @@ const EXTRA_BY_ROLE = {
   album: ['extra-album'],
   'album-detail': ['extra-album-detail'],
   fcircle: ['extra-fcircle'],
-  room: ['extra-room'],
 };
 
-// 缓存一次编译切出的全部原子段
+// 缓存一次编译切出的全部原子段与主题功能开关
 let splitSegments = null;
 let coreCss = null;
+let featureFlags = null;
 
 // Hexo 8 没有 before_render filter：包装 styl renderer，在源码进 Stylus 前注入标记，
 // 不改磁盘上的 index.styl，也不影响其它 .styl 文件。
@@ -243,16 +275,18 @@ hexo.extend.filter.register('after_render:css', function (str, data) {
   // a- 前缀使本钩子先于 filters/strip-legacy-css-prefix.js 执行，
   // 因此这里先做同一份前缀剥离，再切分，保证每个分块都是最终产物。
   splitSegments = splitCss(stripLegacyCss(str));
+  featureFlags = readFeatureFlags();
   coreCss = splitSegments.filter(s => bucketOf(s.name) === 'index').map(s => s.body).join('');
   hexo.log.info('[css-split] ' + splitSegments.length + ' 个原子段，index.css 核心 ' + Buffer.byteLength(coreCss) + ' 字节');
   return coreCss;
 });
 
-function clientScript(wantByRole, version) {
-  return `/* 构建期生成：pjax 换页时补载当前页面角色所需的 CSS 分块 */
+function clientScript(wantByRole, version, lazyHash) {
+  return `/* 构建期生成：pjax 补载角色 CSS 分块 + 中控台样式按需加载 */
 (function () {
   var WANT = ${JSON.stringify(wantByRole)};
   var V = ${JSON.stringify(version)};
+  var LAZY_CONSOLE = ${JSON.stringify(lazyHash || '')};
 
   function roleOf(url) {
     var clean = String(url || '').replace(/^https?:\\/\\/[^/]+/, '').split(/[?#]/)[0]
@@ -296,6 +330,52 @@ function clientScript(wantByRole, version) {
     });
   }
 
+  // 中控台（22.9KB）首屏不下载：点开入口时再拉 lazy-console.css，
+  // 期间由 head 里的 #console-css-guard 隐藏未样式化的 #console。
+  // 加载完成（或失败）后移除 guard，并放行/重放这次点击，保证中控台照常打开。
+  var consoleLoaded = !LAZY_CONSOLE;
+  function ensureConsoleCss(done) {
+    if (consoleLoaded) { done && done(); return; }
+    consoleLoaded = true;
+    var link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = '/css/lazy-console.css?v=' + LAZY_CONSOLE;
+    function finish() {
+      var guard = document.getElementById('console-css-guard');
+      if (guard) guard.remove();
+      done && done();
+    }
+    link.onload = finish;
+    link.onerror = finish;
+    document.head.appendChild(link);
+  }
+
+  if (LAZY_CONSOLE) {
+    document.addEventListener('click', function (e) {
+      if (consoleLoaded) return;
+      var t = e.target;
+      if (!t || !t.closest) return;
+      var trigger = t.closest('#center-console, label[for="center-console"], #TA-con, [onclick*="switchConsole"], [onclick*="rewardShowConsole"]');
+      if (!trigger) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      ensureConsoleCss(function () { trigger.click(); });
+    }, true);
+
+    // Shift+A 快捷键经延迟回调直接调用 switchConsole，预加载样式但不拦事件
+    document.addEventListener('keydown', function (e) {
+      if (consoleLoaded) return;
+      if (e.shiftKey && (e.keyCode === 65 || e.key === 'A')) ensureConsoleCss();
+    }, true);
+
+    document.addEventListener('pjax:complete', function () {
+      if (consoleLoaded) {
+        var guard = document.getElementById('console-css-guard');
+        if (guard) guard.remove();
+      }
+    });
+  }
+
   document.addEventListener('pjax:complete', sync);
 })();
 `;
@@ -308,8 +388,10 @@ function applySplit() {
   }
   const pub = hexo.public_dir;
   const cssDir = path.join(pub, 'css');
+  const skip = disabledExtras(featureFlags || readFeatureFlags());
   const buckets = new Map();
   for (const seg of splitSegments) {
+    if (skip.has(seg.name)) continue;
     const key = bucketOf(seg.name);
     if (key === 'index' || !seg.body.trim()) continue;
     buckets.set(key, (buckets.get(key) || '') + seg.body);
@@ -317,7 +399,7 @@ function applySplit() {
 
   const listFor = role => ['page-common'].concat(PAGE_BY_ROLE[role] || [], ['index-tail'], EXTRA_BY_ROLE[role] || []);
 
-  // 先收集所有页面实际需要的分块，避免生成无任何页面引用的死文件（如 room/album_detail）
+  // 先收集所有页面实际需要的分块，避免生成无任何页面引用的死文件（如 album_detail）
   const pending = [];
   const used = new Set();
   for (const file of walkHtml(pub)) {
@@ -329,10 +411,10 @@ function applySplit() {
     pending.push({ file, html, list });
   }
 
-  // 写出被引用的分块与它们的 ?v= 哈希
+  // 写出被引用的分块（lazy-console 单独落盘，不进任何页面的首屏 <link>）与它们的 ?v= 哈希
   const version = {};
   for (const [key, body] of buckets) {
-    if (!used.has(key)) continue;
+    if (!used.has(key) && key !== 'lazy-console') continue;
     fs.writeFileSync(path.join(cssDir, key + '.css'), body);
     version[key] = hash(body);
   }
@@ -342,12 +424,12 @@ function applySplit() {
 
   const wantByRole = {};
   const allRoles = Object.keys(PAGE_BY_ROLE).concat(Object.keys(EXTRA_BY_ROLE),
-    ['post', 'home', 'archive', 'essay', 'album', 'album-detail', 'fcircle', '404', 'room', 'reward', 'link', 'music', 'equipment', 'about']);
+    ['post', 'home', 'archive', 'essay', 'album', 'album-detail', 'fcircle', '404', 'reward', 'link', 'music', 'equipment', 'about']);
   for (const role of new Set(allRoles)) {
     wantByRole[role] = listFor(role).filter(name => version[name]);
   }
   fs.mkdirSync(path.join(pub, 'js'), { recursive: true });
-  fs.writeFileSync(path.join(pub, 'js/css-chunks.js'), clientScript(wantByRole, version));
+  fs.writeFileSync(path.join(pub, 'js/css-chunks.js'), clientScript(wantByRole, version, version['lazy-console']));
 
   let pages = 0;
   for (const { file, html, list } of pending) {

@@ -427,35 +427,38 @@ if aboutData
             });
         }
 
-        // 出生年份动画
-            const selfInfoContentYear = new CountUp("selfInfo-content-year", 0, #{selfInfoContentYear}, 0, 2, {
-              useEasing: true,
-              useGrouping: false,
-              separator: ",",
-              decimal: ".",
-              prefix: "",
-              suffix: "",
-            });
+        // 出生年份动画：该字段偶尔被借用作 CPU 型号等非数字文本，非数字时跳过动画，避免拼出非法 JS
+            const yearTarget = Number(!{JSON.stringify(String(selfInfoContentYear || ''))});
+            if (Number.isFinite(yearTarget) && yearTarget > 0) {
+              const selfInfoContentYear = new CountUp("selfInfo-content-year", 0, yearTarget, 0, 2, {
+                useEasing: true,
+                useGrouping: false,
+                separator: ",",
+                decimal: ".",
+                prefix: "",
+                suffix: "",
+              });
 
-            let selfInfoContentYearElement = document.querySelector(".author-content-item.selfInfo.single");
-            function selfInfoContentYearUp() {
-              if (!selfInfoContentYearElement) return;
+              let selfInfoContentYearElement = document.querySelector(".author-content-item.selfInfo.single");
+              function selfInfoContentYearUp() {
+                if (!selfInfoContentYearElement) return;
 
-              const callback = (entries, observer) => {
-                entries.forEach(entry => {
-                  if (entry.isIntersecting) {
-                    selfInfoContentYear.start();
-                observer.disconnect();
-                  }
-                });
-              };
+                const callback = (entries, observer) => {
+                  entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                      selfInfoContentYear.start();
+                      observer.disconnect();
+                    }
+                  });
+                };
 
-          const options = { root: null, rootMargin: "0px", threshold: 0 };
-              const observer = new IntersectionObserver(callback, options);
-              observer.observe(selfInfoContentYearElement);
+                const options = { root: null, rootMargin: "0px", threshold: 0 };
+                const observer = new IntersectionObserver(callback, options);
+                observer.observe(selfInfoContentYearElement);
+              }
+
+              selfInfoContentYearUp();
             }
-
-            selfInfoContentYearUp();
 
         var pursuitInterval = null;
         pursuitInterval = setInterval(function () {

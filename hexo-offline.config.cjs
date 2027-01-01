@@ -16,6 +16,8 @@ module.exports = {
     '**/pug.js',
     '**/friends/index.js',
     '**/friends.css',
+    // 中控台 22.9KB 按需加载，点开时才请求并由下面的 CacheFirst 缓存
+    '**/lazy-console.css',
   ],
   // 兜住将来新增的大文件；当前 css/index.css 474 KB 是预缓存里最大的一项。
   maximumFileSizeToCacheInBytes: 600 * 1024,
@@ -34,6 +36,14 @@ module.exports = {
         cacheName: 'pages',
         networkTimeoutSeconds: 5,
         expiration: { maxEntries: 50, maxAgeSeconds: 60 * 60 * 24 * 7 }
+      }
+    },
+    {
+      urlPattern: /\/css\/lazy-console\.css(?:\?|$)/,
+      handler: 'CacheFirst',
+      options: {
+        cacheName: 'lazy-css',
+        expiration: { maxEntries: 5, maxAgeSeconds: 60 * 60 * 24 * 30 }
       }
     },
     {
