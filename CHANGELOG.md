@@ -4,6 +4,38 @@
 
 ---
 
+## [2027-01-02] — room 死残留清理 + console/commentBarrage/clock 按需化
+
+对应提交：`b29aa26`。
+
+### 背景
+
+上一轮拆分 `index.css` 时发现主题自带 room 页面（3D 房间）本站并不存在，但 `room.css` 58KB 被全站加载。继续排查发现还有几处同源残留：`source/img/room/` 三张电视画面（71KB，在第二批 CDN 自托管时下载）仍部署到线上、`page.pug` 的 `when 'room'` 分支与 `room.pug`/`room.css` 主题死文件、拆分器与产物 `/js/css-chunks.js` 里的 `room` 角色映射。同时全站 `index-tail.css` 还在加载 `console/console.css` 22.9KB、`commentBarrage` 3.4KB、`clock` 3.1KB 与 `fix/clock` 164B，其中后两项对应的主题开关本就关闭。
+
+### Removed
+
+- 删除 `source/img/room/{tv-black.jpg,tv-red.jpg,tv-screen.gif}`、`themes/anzhiyu/layout/includes/page/room.pug`、`themes/anzhiyu/source/css/_extra/room/room.css`，以及 `themes/anzhiyu/layout/page.pug` 的 `when 'room'` 分支（共减 3189 行）。
+- 删除 `scripts/events/a-css-split.js` 中全部 room 映射，产物 `/js/css-chunks.js` 不再输出 `"room"` 死角色。
+- `functions/_middleware.js` 增加 `GONE_ROOM = /^\/img\/room\//` 判 410 + `no-store`；按固定顺序先部署 middleware，再在控制台按前缀 `hexnote.cv/img/room/` 精确 purge。
+
+### Changed
+
+- `scripts/events/a-css-split.js` 按主题配置剔除关闭功能的样式：`nav.clock: false` → `clock/clock` + `fix/clock`；`comment_barrage_config.enable: false` → `commentBarrage/commentBarrage`。开关快照在 `after_render:css` 采集（`hexo.theme.config` 在 `exit` 阶段不可靠），为 `lazy-*` 保留独立桶名不加 `extra-` 前缀。
+- `console/console.css` 拆为独立的 `/css/lazy-console.css`（21927 字节，自带内容哈希），首屏零 `<link>`；`themes/anzhiyu/layout/includes/head.pug` 注入 1 条 `#console{display:none!important}` 守卫样式，`/js/css-chunks.js` 在点击中控台入口或 Shift+A 时按需加载 CSS，加载完成（或失败）后移除守卫并重放点击，pjax 后不重复请求。
+- `hexo-offline.config.cjs` 将 `lazy-console.css` 移出 SW 预缓存，改为 CacheFirst 按需缓存，离线二次打开中控台仍可用。
+- `index-tail.css` 从 70069 降至 41719 字节（-28350）；首页装配从 278KB 降至约 255KB。
+
+### Fixed
+
+- 验收时顺带发现关于页原有语法错误：`source/_data/about.yml` 把 `selfInfoContentYear` 借用来显示 CPU 型号 `i7-14700K`，而 `about.pug` 把它当数字直接拼进 `new CountUp(...)`，导致 `/about/` 与 pjax 进关于页均报 `SyntaxError`。改为 `Number(!{JSON.stringify(...)})` 并加有限正数守卫，非数字文本跳过动画、正常显示。
+
+### Verification
+
+- 11 道闸门全绿；无头 Chrome / CDP 实测中英文首页、文章、关于、朋友圈：首屏零 `lazy-console.css` 请求、守卫生效、`#console` `display:none`、零横向溢出、CSS 零 4xx；点击中控台后 CSS 200、守卫移除、`#console.show` 正常展示；pjax 到关于页后守卫不复现且不重复请求；关于页与 pjax 的 `SyntaxError` 全部消失。
+- 线上抽检：首页 200、`lazy-console.css` 200（21927 字节）、三张 `img/room/*` 全部 410、`/css/index-tail.css` 新哈希 200。
+
+---
+
 ## [2027-01-01] — index.css 按页面角色拆分
 
 对应提交：`85b5791`（代码）、见 README 版本表（文档）。
