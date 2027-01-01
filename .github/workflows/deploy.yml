@@ -30,7 +30,7 @@ jobs:
       # key 跟 package-lock.json 绑定，lockfile 一变自动失效重装。
       - name: Restore node_modules
         id: node_modules
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: node_modules
           key: ${{ runner.os }}-node-${{ hashFiles('package-lock.json') }}
