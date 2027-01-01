@@ -4,6 +4,32 @@
 
 ---
 
+## [2027-01-02] — SW 预缓存清单重建 + 离线回归修复
+
+对应提交：`c4c7ca8`。
+
+### 背景
+
+hexo-offline 5 在 `after_generate`（priority 100）用 route 列表生成 Service Worker，早于本仓库所有 `hexo.on('exit')` 后处理：`a-css-split` 的分块 CSS、`css-chunks.js`、`a-site-init-extract` 的 `site-*.js` 都写在其后，永远进不了预缓存。且 route → 临时目录的复制结果不稳定（实测本地 111 条、CI 89 条）。后果：断网打开缓存过的页面会缺分块样式，`GLOBAL_CONFIG` 未定义。
+
+### Changed
+
+- 新增 `scripts/lib/sw-manifest.js` + `scripts/events/sw-precache.js`：构建收尾按 `public/` 最终目录状态全量重算 `precacheAndRoute` 清单并回写 SW，revision 用文件内容 md5。幂等；`a-css-split` / `a-site-init-extract` 写盘完成后显式调用一次（exit 监听器注册顺序跨平台不可靠，靠「两个写盘方都调用」保证最后一步完整），`sw-precache.js` 自身的 exit 监听器兜底。
+- 预缓存收敛为「任意页面离线可渲染的壳」：120 条 / 947.7KB（原 111 条 / 1.31MB）。CSS 分块按角色 union 全量预缓存；`waline.js`(178KB)、`swiper`(139KB)、`fancybox`(136KB)、`APlayer`(71KB)、`sharejs`、`qrcode`、朋友圈三件套、`login-logo.svg`、ai_abstract/people/comment_barrage/algolia 等大件或单页件进 `RUNTIME_ONLY` 名单，走 CacheFirst。
+- 字体只预缓存两个 iconfont 家族的 woff/woff2（42KB），eot/ttf/svg 格式走运行时。
+- `hexo-offline.config.cjs` 新增 `/js/`、`/css/` 的 CacheFirst（缓存键含 `?v=` 内容哈希，新部署自然产生新条目）与字体规则。
+
+### Fixed
+
+- images 运行时缓存正则以 `$` 结尾，带 `?v=` 的 URL 永远匹配不上——图片 CacheFirst 实际从未生效，改为 `(?:\?|$)`。
+- 预缓存清单跨构建不可复现的问题随重建根治：同一产物两次构建 SW 逐字节一致（md5 实测相同）。
+
+### Verification
+
+- 11 道闸门全绿；清单回读校验 120 条、revision 与磁盘内容全量一致、must-have（css-chunks.js / site-*.js / 全部分块 CSS / woff 字体）齐、denylist 全无；`node --check` 通过；两次构建 SW md5 相同。
+
+---
+
 ## [2027-01-02] — aside_weixin / single_card / greeting_box 按需化
 
 对应提交：`68f5bed`、`8a968fa`、`f8ddfc7`。
