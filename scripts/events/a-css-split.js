@@ -18,9 +18,14 @@
  *    并在 HTML 的 <!--CSS_CHUNKS--> 占位处按原级联顺序插入当前页需要的 <link>（自带 ?v=）。
  *    同时生成 /js/css-chunks.js，pjax:complete 时补载目标角色缺失的分块。
  *
- * 配置驱动的剔除与延迟加载：
+ * 配置与 DOM 驱动的剔除与延迟加载：
  * - 主题里关闭的功能（nav.clock → clock/clock + fix/clock，
- *   comment_barrage_config.enable → commentBarrage/commentBarrage）直接不进任何分块。
+ *   comment_barrage_config.enable → commentBarrage/commentBarrage，
+ *   aside.card_weixin.enable → aside_weixin，greetingBox.enable → greeting_box）
+ *   直接不进任何分块。
+ * - greeting_box（欢迎语，仅在中文首页渲染）并入 extra-home，只在首页加载。
+ * - aside_weixin / single_card 按构建产物里的 DOM 标记按需装配：
+ *   页面有 #card-wechat / #single_top 才引对应分块，没有页面用就不落盘。
  * - centerConsole.enable 时把 console/console（22.9KB）单独写成 lazy-console.css，
  *   首屏不引用，点击中控台入口或按 Shift+A 时才由 css-chunks.js 按需加载。
  *
@@ -58,12 +63,14 @@ const PAGE_ROLE = {
 const EXTRA_ROLE = {
   'album/album': 'album',
   'album/album_detail': 'album-detail',
+  'aside_weixin/aside_weixin': 'aside-weixin',
   'categoryBar/categoryBar': 'home',
   'console/console': 'lazy-console',
   'essay_page/essay_page': 'essay',
   'essay_page/home_essay_bar': 'home',
   'fix/fcircle_page': 'fcircle',
   'friends/friends': 'fcircle',
+  'greeting_box/greeting_box': 'home',
   'home_top/categorygroup': 'home',
   'home_top/home_top': 'home',
   'home_top/home_top_post_group': 'home',
@@ -71,8 +78,17 @@ const EXTRA_ROLE = {
   'home_top/swiperstyle': 'home',
   'home_top/top_group_banner': 'home',
   'reward/about-reward': 'about',
+  'single_card/single_card': 'single-card',
   'tag/link': 'link',
 };
+
+// 只在页面实际渲染了对应 DOM 时才加载的分块（按构建产物里的标记判定）。
+// aside_weixin 还受 card_weixin 开关约束（关闭时整段不进产物），
+// single_card 只在页面 front-matter 设了 top_single 时才会出现 #single_top。
+const CONDITIONAL_CHUNKS = [
+  { chunk: 'extra-aside-weixin', marker: 'id="card-wechat"', id: 'card-wechat' },
+  { chunk: 'extra-single-card', marker: 'id="single_top"', id: 'single_top' },
+];
 
 // 按主题配置决定哪些功能样式根本不该进产物。
 // hexo.theme.config 在 generate 阶段才加载完毕，exit 时可能已不可靠，
@@ -84,6 +100,8 @@ function readFeatureFlags() {
     clock: !!(cfg.nav && cfg.nav.clock),
     barrage: !!(cfg.comment_barrage_config && cfg.comment_barrage_config.enable),
     console: !!(cfg.centerConsole && cfg.centerConsole.enable),
+    cardWeixin: !!(cfg.aside && cfg.aside.card_weixin && cfg.aside.card_weixin.enable),
+    greeting: !!(cfg.greetingBox && cfg.greetingBox.enable),
   };
 }
 
@@ -95,6 +113,8 @@ function disabledExtras(flags) {
   }
   if (!flags.barrage) skip.add('extra/commentBarrage/commentBarrage');
   if (!flags.console) skip.add('extra/console/console');
+  if (!flags.cardWeixin) skip.add('extra/aside_weixin/aside_weixin');
+  if (!flags.greeting) skip.add('extra/greeting_box/greeting_box');
   return skip;
 }
 
@@ -281,11 +301,13 @@ hexo.extend.filter.register('after_render:css', function (str, data) {
   return coreCss;
 });
 
-function clientScript(wantByRole, version, lazyHash) {
-  return `/* 构建期生成：pjax 补载角色 CSS 分块 + 中控台样式按需加载 */
+function clientScript(wantByRole, version, lazyHash, ord, cond) {
+  return `/* 构建期生成：pjax 补载角色 CSS 分块 + 中控台样式按需加载 + 条件分块 */
 (function () {
   var WANT = ${JSON.stringify(wantByRole)};
   var V = ${JSON.stringify(version)};
+  var ORD = ${JSON.stringify(ord)};
+  var COND = ${JSON.stringify(cond)};
   var LAZY_CONSOLE = ${JSON.stringify(lazyHash || '')};
 
   function roleOf(url) {
@@ -306,7 +328,13 @@ function clientScript(wantByRole, version, lazyHash) {
   }
 
   function sync() {
-    var want = WANT[roleOf(location.pathname)] || WANT.post || [];
+    var want = (WANT[roleOf(location.pathname)] || WANT.post || []).slice();
+    // 条件分块：pjax 换页后 DOM 已替换，按新页面里是否存在对应元素决定是否补载
+    COND.forEach(function (c) {
+      if (V[c.chunk] && document.getElementById(c.id) && want.indexOf(c.chunk) === -1) want.push(c.chunk);
+    });
+    var rank = function (name) { return ORD[name] == null ? 1e9 : ORD[name]; };
+    want.sort(function (a, b) { return rank(a) - rank(b); });
     var head = document.head;
     // 按 want 顺序锚定前一块，保证 pjax 补载的层叠顺序与首屏一致，
     // 且始终位于 custom.css 之前。
@@ -390,14 +418,28 @@ function applySplit() {
   const cssDir = path.join(pub, 'css');
   const skip = disabledExtras(featureFlags || readFeatureFlags());
   const buckets = new Map();
-  for (const seg of splitSegments) {
+  // 记录每个分块在原始 index.styl 级联里的首次出现位置，装配与 pjax 补载都按它排序
+  const firstIdx = {};
+  for (let i = 0; i < splitSegments.length; i++) {
+    const seg = splitSegments[i];
     if (skip.has(seg.name)) continue;
     const key = bucketOf(seg.name);
     if (key === 'index' || !seg.body.trim()) continue;
+    if (firstIdx[key] === undefined) firstIdx[key] = i;
     buckets.set(key, (buckets.get(key) || '') + seg.body);
   }
 
-  const listFor = role => ['page-common'].concat(PAGE_BY_ROLE[role] || [], ['index-tail'], EXTRA_BY_ROLE[role] || []);
+  const baseListFor = role => ['page-common'].concat(PAGE_BY_ROLE[role] || [], ['index-tail'], EXTRA_BY_ROLE[role] || []);
+  const byOrder = names => names.slice().sort((a, b) => {
+    const x = firstIdx[a] === undefined ? 1e9 : firstIdx[a];
+    const y = firstIdx[b] === undefined ? 1e9 : firstIdx[b];
+    return x - y;
+  });
+  const chunksFor = (role, html) => {
+    const names = new Set(baseListFor(role));
+    for (const c of CONDITIONAL_CHUNKS) if (html.includes(c.marker)) names.add(c.chunk);
+    return byOrder([...names]).filter(name => buckets.has(name));
+  };
 
   // 先收集所有页面实际需要的分块，避免生成无任何页面引用的死文件（如 album_detail）
   const pending = [];
@@ -406,7 +448,7 @@ function applySplit() {
     const html = fs.readFileSync(file, 'utf8');
     if (!html.includes(PLACEHOLDER)) continue;
     const url = '/' + path.relative(pub, file).split(path.sep).join('/');
-    const list = listFor(roleOf(url));
+    const list = chunksFor(roleOf(url), html);
     for (const name of list) if (buckets.has(name)) used.add(name);
     pending.push({ file, html, list });
   }
@@ -426,10 +468,13 @@ function applySplit() {
   const allRoles = Object.keys(PAGE_BY_ROLE).concat(Object.keys(EXTRA_BY_ROLE),
     ['post', 'home', 'archive', 'essay', 'album', 'album-detail', 'fcircle', '404', 'reward', 'link', 'music', 'equipment', 'about']);
   for (const role of new Set(allRoles)) {
-    wantByRole[role] = listFor(role).filter(name => version[name]);
+    wantByRole[role] = byOrder(baseListFor(role)).filter(name => version[name]);
   }
+  const ord = {};
+  for (const name of Object.keys(version)) if (firstIdx[name] !== undefined) ord[name] = firstIdx[name];
+  const cond = CONDITIONAL_CHUNKS.map(c => ({ chunk: c.chunk, id: c.id }));
   fs.mkdirSync(path.join(pub, 'js'), { recursive: true });
-  fs.writeFileSync(path.join(pub, 'js/css-chunks.js'), clientScript(wantByRole, version, version['lazy-console']));
+  fs.writeFileSync(path.join(pub, 'js/css-chunks.js'), clientScript(wantByRole, version, version['lazy-console'], ord, cond));
 
   let pages = 0;
   for (const { file, html, list } of pending) {
