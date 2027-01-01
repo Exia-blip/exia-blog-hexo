@@ -61,3 +61,8 @@ https://hexnote.cv/img/equipment/ssd-intel.svg
 https://hexnote.cv/img/equipment/ssd-kioxia.svg
 https://hexnote.cv/img/equipment/ssd-samsung.svg
 https://hexnote.cv/img/equipment/ssd-ztszq.svg
+
+# --- service-worker.js：2027-01-02 起源站给 max-age=0, must-revalidate， ---
+# 但旧边缘副本带 s-maxage=604800（Age 526113 仍发 89 条旧清单），必须清一次；
+# 之后按新头边缘不再缓存，理论上无需再清，保留在此兜底。
+https://hexnote.cv/service-worker.js

@@ -48,6 +48,17 @@ const ASSET_RULES = `# 注意：多个规则命中同一路径时 CF 会「追�
 
 /manifest.*.json
   Cache-Control: public, max-age=31536000, immutable
+
+# service-worker.js 必须可即时换新：没有专属规则时会落进 zone 对 .js 的默认
+# 缓存（实测 max-age=14400, s-maxage=604800），部署后边缘最长 7 天继续发旧
+# SW（实测 Age 526113 仍是 89 条旧清单）。max-age=0 + must-revalidate 让浏览器
+# 每次导航重新校验（middleware 重算的 ETag 回 304），边缘不缓存。
+# workbox-*.js 是 workbox 版本哈希命名的运行时块，内容不变，可以 immutable。
+/service-worker.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/workbox-*.js
+  Cache-Control: public, max-age=31536000, immutable
 `;
 
 // 与路径无关的全站安全头。CF 对**同名**头是追加，对不同名头就是并列，
