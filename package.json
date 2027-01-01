@@ -31,7 +31,7 @@
     "hexo-server": "^3.0.0",
     "hexo-theme-landscape": "^1.0.0",
     "hexo-wordcount": "^6.0.1",
-    "markdown-it-footnote": "^4.0.0",
+    "markdown-it-footnote": "^4.2.0",
     "markdown-it-mathjax3": "^5.2.0",
     "markdown-it-task-lists": "^2.1.1"
   },
