@@ -233,6 +233,9 @@ script.
     },
     copyright: !{copyright},
     lightbox: '!{ theme.medium_zoom ? "mediumZoom" : (theme.fancybox ? "fancybox" : "null" )}',
+    //- 灯箱/即刻轮播的大件改按需加载（utils.js 首次点击或 #bbTimeList 存在时才拉取），这里下发地址
+    lightboxAssets: !{theme.fancybox && !theme.medium_zoom ? JSON.stringify({ js: url_for(theme.asset.fancybox), css: url_for(theme.asset.fancybox_css) }) : 'null'},
+    swiperAssets: !{(i18n_data('essay') || theme.home_top.swiper.enable) ? JSON.stringify({ js: url_for(theme.home_top.swiper.swiper_js), css: url_for(theme.home_top.swiper.swiper_css) }) : 'null'},
     Snackbar: !{Snackbar},
     source: {
       justifiedGallery: {

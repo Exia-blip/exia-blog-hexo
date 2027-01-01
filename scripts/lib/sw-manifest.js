@@ -35,9 +35,10 @@ const MARKER = 'precacheAndRoute([';
 const RUNTIME_ONLY = new Set([
   // 评论区：评论容器存在时才动态注入
   'js/waline.js',
-  // 首页轮播（26 页引用）
+  // 首页即刻轮播：utils.js 检测到 #bbTimeList 才按需拉取
   'js/third-party/swiper/swiper.min.js',
-  // 灯箱：data-fancybox 由 utils.js 运行时给文章内图片添加，HTML 里恒为 0
+  'css/third-party/swiper.min.css',
+  // 灯箱：utils.js 首次点击灯箱图片才按需拉取（HTML 里恒为 0 引用）
   'js/third-party/fancybox/fancybox.umd.js',
   'css/third-party/fancybox/fancybox.css',
   // 音乐组件：离线缺失时播放器不可用，页面其余功能正常

@@ -194,6 +194,25 @@ const anzhiyu = {
     return actualTop;
   },
 
+  // 按需加载 JS+CSS 资源对（fancybox / swiper 等大件不再全站引入时共用）
+  loadAssetPair: assets => {
+    if (!assets) return Promise.reject(new Error("no assets"));
+    return Promise.all(
+      [
+        { tag: "script", attrs: { src: assets.js } },
+        { tag: "link", attrs: { rel: "stylesheet", href: assets.css } },
+      ].map(({ tag, attrs }) => {
+        return new Promise((res, rej) => {
+          const el = document.createElement(tag);
+          for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+          el.onload = res;
+          el.onerror = rej;
+          document.head.appendChild(el);
+        });
+      })
+    );
+  },
+
   loadLightbox: ele => {
     const service = GLOBAL_CONFIG.lightbox;
 
@@ -222,13 +241,35 @@ const anzhiyu = {
       });
 
       if (!window.fancyboxRun) {
-        Fancybox.bind("[data-fancybox]", {
-          Hash: false,
-          Thumbs: {
-            autoStart: false,
-          },
-        });
         window.fancyboxRun = true;
+        // 按需加载：fancybox（104KB JS + 32KB CSS）不再全站引入。首访不下载，
+        // 首次点击灯箱图片时才拉取资源、绑定后再补一次点击交由 Fancybox 打开。
+        document.addEventListener(
+          "click",
+          function (e) {
+            if (window.Fancybox) return; // 资源已就绪，交给 Fancybox 自己的委托
+            const link = e.target.closest("[data-fancybox]");
+            if (!link || !GLOBAL_CONFIG.lightboxAssets) return;
+            e.preventDefault();
+            e.stopPropagation();
+            anzhiyu
+              .loadAssetPair(GLOBAL_CONFIG.lightboxAssets)
+              .then(() => {
+                Fancybox.bind("[data-fancybox]", {
+                  Hash: false,
+                  Thumbs: {
+                    autoStart: false,
+                  },
+                });
+                link.click();
+              })
+              .catch(() => {
+                // 加载失败时退化为直接打开原图
+                window.location.href = link.getAttribute("href");
+              });
+          },
+          true
+        );
       }
     }
   },
@@ -471,26 +512,34 @@ const anzhiyu = {
   initIndexEssay: function () {
     if (!document.getElementById("bbTimeList")) return;
     setTimeout(() => {
-      let essay_bar_swiper = new Swiper(".essay_bar_swiper_container", {
-        passiveListeners: true,
-        direction: "vertical",
-        loop: true,
-        autoplay: {
-          disableOnInteraction: true,
-          delay: 3000,
-        },
-        mousewheel: true,
-      });
+      const startEssay = () => {
+        let essay_bar_swiper = new Swiper(".essay_bar_swiper_container", {
+          passiveListeners: true,
+          direction: "vertical",
+          loop: true,
+          autoplay: {
+            disableOnInteraction: true,
+            delay: 3000,
+          },
+          mousewheel: true,
+        });
 
-      let essay_bar_comtainer = document.getElementById("bbtalk");
-      if (essay_bar_comtainer !== null) {
-        essay_bar_comtainer.onmouseenter = function () {
-          essay_bar_swiper.autoplay.stop();
-        };
-        essay_bar_comtainer.onmouseleave = function () {
-          essay_bar_swiper.autoplay.start();
-        };
-      }
+        let essay_bar_comtainer = document.getElementById("bbtalk");
+        if (essay_bar_comtainer !== null) {
+          essay_bar_comtainer.onmouseenter = function () {
+            essay_bar_swiper.autoplay.stop();
+          };
+          essay_bar_comtainer.onmouseleave = function () {
+            essay_bar_swiper.autoplay.start();
+          };
+        }
+      };
+
+      // 按需加载：swiper（139KB JS + 18KB CSS）只有即刻轮播用到，
+      // 有 #bbTimeList 的页面才拉取（pjax 进首页同样走这里）
+      const assets = GLOBAL_CONFIG.swiperAssets;
+      if (window.Swiper || !assets) return startEssay();
+      anzhiyu.loadAssetPair(assets).then(startEssay).catch(() => {});
     }, 100);
   },
   scrollByMouseWheel: function ($list, $target) {

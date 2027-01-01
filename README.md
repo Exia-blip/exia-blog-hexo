@@ -152,6 +152,7 @@ git clone --depth 1 -b <目标tag> https://github.com/anzhiyu-c/hexo-theme-anzhi
 
 | 日期 | 时间 | 提交 | 更新内容 |
 | --- | --- | --- | --- |
+| 2027-01-02 | 03:25 | （本次） | fancybox / swiper 改按需加载：fancybox 133.4KB（gzip 40.8KB）不再全站引入，首次点击灯箱图片才拉取并绑定；swiper 仅存在即刻轮播的页面按需拉取（非首页省 18.1KB）；`apple-icon-180.png` 压缩 56.5→20.9KB；SW 预缓存 932.8KB。CDP 实测：文章页首访 0 灯箱请求、点击后灯箱正常打开，首页轮播按需拉取并初始化，0 异常 |
 | 2027-01-02 | 02:55 | `cd14bb9` | `/service-worker.js` 补 `max-age=0, must-revalidate`（原来落进 zone 默认缓存，边缘 7 天发旧 SW）；`workbox-*.js` immutable；purge 清单补 SW URL；裸 CDP 离线 E2E 通过（断网刷新首页 0 异常） |
 | 2027-01-02 | 02:30 | `c4c7ca8` | SW 预缓存清单改为 exit 阶段按 `public/` 最终状态重建（修复 CSS 分块 / `site-*.js` 进不了预缓存的离线回归，本地 111 条 vs CI 89 条的清单漂移一并根治）；预缓存收敛为壳 120 条 947.7KB，waline/swiper/fancybox/APlayer 等大件改 CacheFirst；顺带修 images 运行时缓存正则匹配不到带 `?v=` URL 的 bug |
 | 2027-01-02 | 01:25 | `68f5bed` | `_extra` 三段主题样式按需化：`aside_weixin`（开关关闭）与 `single_card`（无 `single_top`）不进产物，`greeting_box` 并入 `extra-home` 仅首页加载；`index-tail` 41.7→39.6KB，首页主题 CSS 245.7KB，桌面/平板/手机横向溢出均为 0 |

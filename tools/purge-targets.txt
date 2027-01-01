@@ -66,3 +66,7 @@ https://hexnote.cv/img/equipment/ssd-ztszq.svg
 # 但旧边缘副本带 s-maxage=604800（Age 526113 仍发 89 条旧清单），必须清一次；
 # 之后按新头边缘不再缓存，理论上无需再清，保留在此兜底。
 https://hexnote.cv/service-worker.js
+
+# --- apple-icon-180.png：2027-01-02 压缩换内容（56.5KB→20.9KB）， --- 
+# /img/* immutable，换内容必须显式 purge 一次；同文件被 4 个 link 标签引用故不改名。
+https://hexnote.cv/img/siteicon/apple-icon-180.png

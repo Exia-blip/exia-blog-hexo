@@ -19,8 +19,7 @@ div
 
   if theme.medium_zoom
     script(src=url_for(theme.asset.medium_zoom))
-  else if theme.fancybox
-    script(src=url_for(theme.asset.fancybox))
+  //- fancybox 改按需加载：不再全站引入，utils.js 首次点击灯箱图片时才拉取
 
   if theme.instantpage
     script(src=url_for(theme.asset.instantpage), type='module')

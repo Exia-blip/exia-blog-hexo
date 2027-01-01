@@ -4,6 +4,29 @@
 
 ---
 
+## [2027-01-02] — fancybox / swiper 按需加载 + 图标压缩
+
+对应提交：见 git log（本轮）。
+
+### Changed
+
+- **fancybox 改按需加载**：不再全站引入 101.8KB JS + 31.6KB CSS（gzip 合计 40.8KB）。`head/config.pug` 新增 `GLOBAL_CONFIG.lightboxAssets` 下发地址；`utils.js` 的 `loadLightbox` 改为装一个 capture 相位的 click 监听，首次点击灯箱图片时才拉取资源、`Fancybox.bind` 后补一次点击打开；加载失败退化为直接打开原图。`head.pug` 的 CSS 链接与 `additional-js.pug` 的 script 标签移除。
+- **swiper 改按需加载**：139KB JS 原本就只在首页由 `bbTimeList.pug` 引入，18.1KB CSS 原本全站加载；现在改为 `GLOBAL_CONFIG.swiperAssets` 下发地址，`utils.js` 的 `initIndexEssay` 检测到 `#bbTimeList` 才拉取 js+css 并初始化（pjax 进首页同样走这里）。非首页省 18.1KB。
+- **`apple-icon-180.png` 压缩**：56.5→20.9KB（-63%）。180×180 无透明通道，sharp 调色板量化（quality 88 + dither 1.0）视觉无损；同文件被 4 个 link 标签引用故不改名，URL 已加入 purge 清单（`/img/*` immutable）。
+- SW 预缓存清单同步：`css/third-party/swiper.min.css` 加入 RUNTIME_ONLY（按需大件），预缓存 119 条 / 932.8KB。
+
+### 坑
+
+- `hexo generate` 的日志**不能管道截断**（`| grep | head`）：head 提前关管道触发 SIGPIPE，会把 exit 阶段的 `asset-version` / `overview-stats` 钩子打断，产物缺 `?v=` 与 token 替换、闸门连锁假红。日志落盘后再 grep。
+- 本地静态测试服务器必须回 `Content-Type`：动态 `import()` 强制校验 MIME，无类型头会报 "Failed to fetch dynamically imported module"——是测试环境假象，不是站点 bug（waline 懒加载即此路径）。
+
+### Verification
+
+- 11 道闸门全绿；`node --check` 通过；SW 预缓存里 swiper/fancybox 均已移出。
+- CDP 实测（本地起服 + 无头 Chrome）：文章页首访 fancybox 请求 0，点击正文图片后资源按需拉取且 `.fancybox__container` 打开；首页按需拉取 swiper js+css 并完成初始化、样式生效；文章页 swiper/fancybox 请求 0；console 异常 0、失败请求 0。
+
+---
+
 ## [2027-01-02] — SW 预缓存清单重建 + 离线回归修复
 
 对应提交：`c4c7ca8`。

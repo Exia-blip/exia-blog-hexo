@@ -89,11 +89,8 @@ if (theme.icons && theme.icons.fontawesome)
 if (theme.snackbar && theme.snackbar.enable)
   link(rel='stylesheet', href=url_for(theme.asset.snackbar_css) media="print" onload="this.media='all'")
 
-if theme.fancybox
-  link(rel='stylesheet' href=url_for(theme.asset.fancybox_css) media="print" onload="this.media='all'")
-
-if i18n_data('essay') || theme.home_top.swiper.enable
-  link(rel='stylesheet' href=url_for(theme.home_top.swiper.swiper_css) media="print" onload="this.media='all'")
+//- fancybox 与 swiper 的样式不再全站引入：JS/CSS 由 utils.js 按需加载
+//- （fancybox 首次点击灯箱图片时拉取，swiper 在存在即刻轮播的页面拉取）
 
 //- google_adsense
 !=partial('includes/head/google_adsense', {}, {cache: true})
