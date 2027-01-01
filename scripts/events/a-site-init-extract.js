@@ -37,6 +37,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { rebuildSwPrecache } = require('../lib/sw-manifest');
 
 const SCRIPT_RE = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi;
 
@@ -207,6 +208,8 @@ function applyExtract() {
       `[site-init] 外置 ${filesWritten} 个共享脚本文件，改写 ${pagesRewritten} 页，内联脚本净减 ${(bytesSaved / 1024).toFixed(1)}KB`
     );
   }
+  // site-*.js 刚写盘：立即重建 SW 预缓存清单（幂等，见 sw-manifest.js）
+  rebuildSwPrecache(hexo);
 }
 
 hexo.on('exit', applyExtract);

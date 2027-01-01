@@ -38,6 +38,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { stripLegacyCss } = require('../lib/strip-legacy-css');
+const { rebuildSwPrecache } = require('../lib/sw-manifest');
 
 const MARK_RE = /\/\*@@CSS_SPLIT:([a-zA-Z0-9_./-]+)@@\*\//g;
 const PLACEHOLDER = '<!--CSS_CHUNKS-->';
@@ -493,6 +494,8 @@ function applySplit() {
     pages++;
   }
   hexo.log.info(`[css-split] 生成 ${buckets.size} 个分块 + /js/css-chunks.js，装配 ${pages} 个页面（核心 index.css ${Buffer.byteLength(coreCss)} 字节）`);
+  // 分块 CSS 与 css-chunks.js 刚写盘：立即重建 SW 预缓存清单（幂等，见 sw-manifest.js）
+  rebuildSwPrecache(hexo);
 }
 
 hexo.on('exit', applySplit);
